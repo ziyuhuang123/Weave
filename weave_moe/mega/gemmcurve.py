@@ -68,6 +68,21 @@ def curve_path(hw_id: str, H: int, I: int, precision: str,
     return exact
 
 
+def curve_doc(hw_id: str, H: int, I: int, precision: str,
+              directory: Optional[Path] = None) -> Optional[Dict[str, Any]]:
+    """The measured curve document ``GemmCurve.load`` would read, or ``None`` for Route A.
+
+    Used by the cross-rank plan digest: the curve content is part of the plan identity.
+    """
+    p = curve_path(hw_id, H, I, precision, directory)
+    if not p.is_file():
+        return None
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
 def cfg_key(cfg: Dict[str, Any]) -> str:
     """Canonical identity of a GEMM config: the six quantities the kernel is compiled for."""
     return ":".join(str(int(cfg[k])) for k in

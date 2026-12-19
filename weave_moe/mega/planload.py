@@ -146,11 +146,21 @@ def hwmodel_plan(env, hw: HardwareFingerprint, sym_buffer, mma_type: str, kb: st
                 table = hwmodel.pack_hw_table(hp, l0, variants, dims)
                 vmap = {v.name: v for v in variants}
                 ordered = [vmap[str(n)] for n in table.names] if hasattr(table, "names") else list(variants)
+                from . import gemmcurve as _gc
+                curve_docs = [_gc.curve_doc(str(doc.get("hw_id", hw.hw_id) or hw.hw_id),
+                                            H, I, mma_type)]
+                digest = agreement.hwmodel_plan_digest(
+                    hw_id=hw.hw_id, lag=env.effective_lag, dims=dims, doc=doc, l0=l0,
+                    curve_docs=curve_docs,
+                    candidates=[(v.name, var_cfgs[v.name].to_env_dict()) for v in ordered],
+                    guard_residual=float(doc.get("guard_residual", 0.0)),
+                    default_preferred=bool(doc.get("default_preferred", False)),
+                    kernel_base=kb, table=table)
                 loaded = _LoadedProfile(
                     profile=prof,
                     path=doc_path,
                     bms=bms_t, variant_configs=var_cfgs,
-                    digest=agreement.plan_digest(None, hw.hw_id, env.effective_lag) + ":hwmodel",
+                    digest=digest,
                     coeff_table=None, variant_list=tuple(var_cfgs[v.name] for v in ordered),
                     hwmodel=dict(hp=hp, hw=l0, variants=ordered, dims=dims,
                                  guard_residual=float(doc.get("guard_residual", 0.0)),
@@ -176,11 +186,16 @@ def fallback_plan(env, hw: HardwareFingerprint, sym_buffer, mma_type: str, lock,
     loaded, distrust = hwmodel_plan(env, hw, sym_buffer, mma_type, kb, lock, hw_cache)
     if loaded is not None:
         return "hwmodel", loaded.digest, loaded
-    key = (hw.hw_id, env.effective_lag)
+    dims = dict(E=int(sym_buffer.num_experts), K=int(sym_buffer.num_topk),
+                H=int(sym_buffer.hidden), I=int(sym_buffer.intermediate_hidden),
+                shared=int(getattr(sym_buffer, "num_shared_experts", 0)),
+                mma_type=mma_type, ep=hw.ep)
+    key = (hw.hw_id, env.effective_lag, model_key(dims["E"], dims["K"], dims["H"], dims["I"],
+                                                 dims["shared"], mma_type), kb)
     if distrust is not None:
-        return "hwmodel", agreement.plan_digest(None, *key) + ":hwmodel-distrust", None
+        return "hwmodel", agreement.no_plan_digest(*key[:2], dims, kb, ":hwmodel-distrust"), None
     if key not in no_profile_digest:
-        no_profile_digest[key] = agreement.plan_digest(None, *key)
+        no_profile_digest[key] = agreement.no_plan_digest(*key[:2], dims, kb)
     return "compiled_default", no_profile_digest[key], None
 
 
