@@ -56,11 +56,20 @@ def _fingerprint_from_l0(doc: Dict[str, Any], ep: int) -> HardwareFingerprint:
     ``HardwareFingerprint.hw_id`` is built from.
     """
     src = doc.get("source") or {}
-    cc = str(src.get("cc", "10.0")).split(".")
-    major, minor = int(cc[0]), int(cc[1] if len(cc) > 1 else 0)
     nsm = int(doc["num_sms"])
-    name = normalize_device_name(str(src.get("device", "")), major, minor, nsm, "")
-    return HardwareFingerprint(major, minor, name, nsm, 0, 0, int(ep), "")
+    # CDNA3 records a GCN target ("gfx942") instead of a numeric compute capability;
+    # int("gfx942") used to abort every MI308X explanation.
+    gcn = str(src.get("gcn_arch") or "")
+    cc_raw = str(src.get("cc", "10.0"))
+    if not gcn and not cc_raw[:1].isdigit():
+        gcn = cc_raw
+    if gcn:
+        major, minor = 0, 0
+    else:
+        cc = cc_raw.split(".")
+        major, minor = int(cc[0]), int(cc[1] if len(cc) > 1 else 0)
+    name = normalize_device_name(str(src.get("device", "")), major, minor, nsm, gcn)
+    return HardwareFingerprint(major, minor, name, nsm, 0, 0, int(ep), gcn)
 
 
 def _hist_and_comm_from_topk(topk: Sequence[Sequence[int]], E: int, W: int
