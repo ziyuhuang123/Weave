@@ -523,16 +523,29 @@ def build_explanation(*, E: int, K: int, H: int, I: int, ep: int, mma_type: str,
             c["measured_score_us"] = mscores[c["name"]]
     by_name = {c["name"]: c for c in cands}
     if sel_name not in by_name and sel_name in ("compiled_default", "default"):
-        # The measured table can select the empty-env compiled default, which is not one of the
-        # roofline variants. Decompose it with the same physics formula at the heuristic's own
-        # block_m so the explanation still carries every term and bottleneck.
         from . import periodic as pe
         from . import costmodel as cm
         bm0 = pe._cpp_default_block_m(mma_type, kernel_base, E, K, W, float(S), cap)
-        if bm0 is None:
-            bm0 = max(int(v.block_m) for v in variants)
-        c0 = _candidate_terms(cm.Variant(name=sel_name, env={}, block_m=int(bm0)),
-                              feats, dims, hp, hwl0)
+        if hp is None or hwl0 is None:
+            # No hardware-model plan exists for this shape (e.g. LOO-distrusted or
+            # uncalibrated); report the fallback honestly without crashing on None hp/hw.
+            c0 = {
+                "name": sel_name,
+                "env": {},
+                "block_m": int(bm0) if bm0 is not None else None,
+                "predicted_us": None,
+                "terms": {},
+                "per_rank": [],
+                "bottleneck": "unavailable",
+                "decomposition_available": False,
+            }
+            decision["decomposition_available"] = False
+        else:
+            if bm0 is None:
+                bm0 = max(int(v.block_m) for v in variants) if variants else 16
+            c0 = _candidate_terms(cm.Variant(name=sel_name, env={}, block_m=int(bm0)),
+                                  feats, dims, hp, hwl0)
+            c0["decomposition_available"] = True
         cands.append(c0)
         by_name[sel_name] = c0
     selected = dict(by_name.get(sel_name) or {})
@@ -540,14 +553,16 @@ def build_explanation(*, E: int, K: int, H: int, I: int, ep: int, mma_type: str,
                      "env": (sel_cfg.to_env_dict() if sel_cfg is not None else selected.get("env", {})),
                      "formula_predicted_us": (by_name.get(sel_name) or {}).get("predicted_us"),
                      "layer": decision.get("layer")})
+    if "decomposition_available" not in selected:
+        selected["decomposition_available"] = bool(selected.get("terms"))
     if mt is not None and sel_name in (decision.get("measured_scores") or {}):
         selected["measured_score_us"] = decision["measured_scores"][sel_name]
 
     # ---- advantage over the runner-up and over compiled_default ----
     # Compare like with like: when the deployed layer is the measured table, both sides of
     # every ratio are measured-table scores; the formula's own ranking is reported separately.
-    ranked = sorted(cands, key=lambda c: c["predicted_us"])
-    formula_scores = {c["name"]: c["predicted_us"] for c in cands}
+    ranked = sorted(cands, key=lambda c: float("inf") if c["predicted_us"] is None else float(c["predicted_us"]))
+    formula_scores = {c["name"]: c["predicted_us"] for c in cands if c["predicted_us"] is not None}
     layer = decision.get("layer") or ""
     deployed = (decision.get("measured_scores") or {}) if layer.startswith("measured") else formula_scores
     decision["deployed_layer_scores"] = "measured_table" if layer.startswith("measured") else "hwmodel_formula"
