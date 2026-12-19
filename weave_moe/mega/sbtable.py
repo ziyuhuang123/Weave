@@ -333,8 +333,8 @@ def _scan(hist: Sequence[int], cid: int, rho: float, m_max: int,
     return tsum, float(kg), q
 
 
-def _predict_vec(table: SbTable, vals: Sequence[int], E: int, W: int) -> List[float]:
-    """Predicted whole-op time of every variant (max over ranks), no guards."""
+def _predict_vec_terms(table: SbTable, vals: Sequence[int], E: int, W: int) -> List[Dict[str, Any]]:
+    """Per-rank Scheme B decomposition of every variant (single production evaluator)."""
     epr = E // W
     gp = table.gparams
     c_cont, alpha, s_sm, t0 = gp[0], gp[1], gp[2], gp[3]
@@ -342,7 +342,7 @@ def _predict_vec(table: SbTable, vals: Sequence[int], E: int, W: int) -> List[fl
     rho0, kappa, c_l2, w_act, num_sms = gp[9], gp[10], gp[11], gp[12], gp[13]
     hb_a, hb_o, c_str = gp[14], gp[15], gp[16]
     m_max = int(table.gints[2])
-    out: List[float] = []
+    out: List[Dict[str, Any]] = []
     for v in range(table.num_variants):
         po = v * SB_COEFF_STRIDE
         c1 = int(table.params_buf[po + C_CURVE1])
@@ -357,6 +357,8 @@ def _predict_vec(table: SbTable, vals: Sequence[int], E: int, W: int) -> List[fl
         vhead = table.params_buf[po + C_VHEAD]
         cold2 = table.params_buf[po + C_COLD2]
         worst = 0.0
+        worst_j = 0
+        per_rank: List[Dict[str, Any]] = []
         for j in range(W):
             hist = vals[j * epr:(j + 1) * epr]
             n_act = 0
@@ -394,10 +396,24 @@ def _predict_vec(table: SbTable, vals: Sequence[int], E: int, W: int) -> List[fl
             if hot > bm2:
                 mid += c_str * cold2
             total = t_head + mid
+            bn = "compute" if comp > comm else ("communicate" if comm > comp else "balanced")
+            per_rank.append({
+                "T_mma_mem": 0.0, "T_wpass": 0.0, "T_act": 0.0, "T_store": 0.0,
+                "T_mma_tc": tg, "T_epi": 0.0, "T_comp": comp, "T_pull": t_pull,
+                "T_scat": t_scat, "T_hoff": 0.0, "T0": t_head,
+                "T_comm": comm, "T_mid": mid, "predicted_us": total,
+                "bottleneck": bn, "rows": d_in, "tiles": float(kg1),
+            })
             if total > worst:
                 worst = total
-        out.append(worst)
+                worst_j = j
+        out.append({"predicted_us": worst, "bottleneck_rank": worst_j, "per_rank": per_rank})
     return out
+
+
+def _predict_vec(table: SbTable, vals: Sequence[int], E: int, W: int) -> List[float]:
+    """Predicted whole-op time of every variant (max over ranks), no guards."""
+    return [float(d["predicted_us"]) for d in _predict_vec_terms(table, vals, E, W)]
 
 
 def _select_sb_vec_py(table: SbTable, vec: Any, num_experts: int, world: int,

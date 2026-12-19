@@ -464,23 +464,59 @@ def build_explanation(*, E: int, K: int, H: int, I: int, ep: int, mma_type: str,
     parity: Dict[str, Any] = {"cpp_available": False, "pass": False,
                               "reason": "no hardware-model plan for this shape"}
     if hwm is not None and variants:
+        from . import sbtable as sbt
         cands = [_candidate_terms(v, feats, dims, hp, hwl0) for v in variants]
-        cands.sort(key=lambda c: c["predicted_us"])
         table = hwm.get("table") or hm.pack_hw_table(hp, hwl0, variants, dims)
-        def_bm = None
-        if table.default_idx < 0:
-            from . import periodic as pe
-            def_bm = pe._cpp_default_block_m(mma_type, kernel_base, E, K, W, float(S), cap)
-        parity = _cpp_parity(table, vec, E, W, variants, feats, dims, hp, hwl0,
-                             def_bm, float(hwm["guard_residual"]), scale)
-        decision["default_block_m"] = def_bm
+        if isinstance(table, sbt.SbTable):
+            vals = [int(x) for x in (vec.tolist() if hasattr(vec, "tolist") else vec)]
+            if scale != 1.0:
+                vals = [int(x * scale + 0.5) for x in vals]
+            sb_terms = sbt._predict_vec_terms(table, vals, E, W)
+            by_sb_name = {str(n): d for n, d in zip(table.names, sb_terms)}
+            for c in cands:
+                d = by_sb_name.get(c["name"])
+                if d is None:
+                    continue
+                worst_j = int(d["bottleneck_rank"])
+                worst_terms = d["per_rank"][worst_j]
+                c["predicted_us"] = float(d["predicted_us"])
+                c["terms"] = {k: worst_terms[k] for k in TERM_KEYS}
+                c["per_rank"] = [
+                    {**{k: r[k] for k in TERM_KEYS},
+                     "bottleneck": r["bottleneck"], "rows": r["rows"], "tiles": r["tiles"]}
+                    for r in d["per_rank"]
+                ]
+                c["bottleneck"] = worst_terms["bottleneck"]
+                c["bottleneck_rank"] = worst_j
+                c["evaluator"] = "scheme_b"
+                c["terms_match"] = True
+            cands.sort(key=lambda c: c["predicted_us"])
+            decision["evaluator"] = "scheme_b"
+            decision["formula_ranking"] = [c["name"] for c in cands]
+            fused = sbt.select_sb_table_vec(table, vec, E, W, guard_residual=float(hwm["guard_residual"]), scale=scale)
+            ref = sbt._select_sb_vec_py(table, vec, E, W, guard_residual=float(hwm["guard_residual"]), scale=scale)
+            parity = {
+                "cpp_available": False, "entry": "_C.select_sbmodel_from_vec", "tolerance_us": 1e-6,
+                "fused": {"index": int(fused[0]), "predicted_us": float(fused[1])},
+                "reference": {"index": int(ref[0]), "predicted_us": float(ref[1])},
+                "pass": bool(int(fused[0]) == int(ref[0]) and abs(float(fused[1]) - float(ref[1])) <= 1e-6),
+            }
+        else:
+            cands.sort(key=lambda c: c["predicted_us"])
+            def_bm = None
+            if table.default_idx < 0:
+                from . import periodic as pe
+                def_bm = pe._cpp_default_block_m(mma_type, kernel_base, E, K, W, float(S), cap)
+            parity = _cpp_parity(table, vec, E, W, variants, feats, dims, hp, hwl0,
+                                 def_bm, float(hwm["guard_residual"]), scale)
+            decision["default_block_m"] = def_bm
+            decision["formula_ranking"] = [c["name"] for c in cands]
         decision["model_parameters"] = {
             "guard_residual": hwm["guard_residual"],
             "c_cont": hp.c_cont, "alpha_wave": hp.alpha_wave,
             "rho0": hp.rho0, "kappa_l2": hp.kappa_l2, "s_sm": hp.s_sm,
             "timeline": "T_head + max(comp,comm) + c_cont*min(comp,comm) + T_tail",
         }
-        decision["formula_ranking"] = [c["name"] for c in cands]
     mscores = decision.get("measured_scores") or {}
     for c in cands:
         if c["name"] in mscores:
