@@ -1406,6 +1406,28 @@ def precompile_mega_moe_variants(sym_buffer: Any,
 
     H = int(sym_buffer.hidden)
     dev = sym_buffer.buffer.device if hasattr(sym_buffer, "buffer") else sym_buffer.device
+    pairs = [(cfg, nt) for cfg in unique for nt in reps]
+
+    if isinstance(sym_buffer, SM90SymmBuffer):
+        # H20 exposes an explicit compile-only entry point. Route SM90 startup
+        # precompilation directly through it rather than launching the collective
+        # weave_mega_moe from a threadpool or mutating WEAVE_JIT_COMPILE_ONLY.
+        # Default clamp must match sm90_mega.hpp's value_or(+inf) kernel identity.
+        clamp = float("inf") if activation_clamp is None else float(activation_clamp)
+        inter = int(sym_buffer.intermediate_hidden)
+
+        def build_sm90(pair):
+            cfg, nt = pair
+            _C.fp8_mega_moe_compile_only(
+                ep, E, cap, K, H, inter, nt, clamp, True,
+                cfg.to_cpp_config(), nt * ep)
+
+        with concurrent.futures.ThreadPoolExecutor(
+                max_workers=max_workers,
+                initializer=torch.cuda.set_device, initargs=(dev,)) as pool:
+            list(pool.map(build_sm90, pairs))
+        return len(pairs)
+
     ys = {nt: torch.empty((nt, H), dtype=torch.bfloat16, device=dev) for nt in reps}
 
     def build_one(pair):
@@ -1417,7 +1439,6 @@ def precompile_mega_moe_variants(sym_buffer: Any,
             ys[nt], l1_weights, l2_weights, sym_buffer,
             config=cfg, num_global_tokens=nt * ep, tokens_uniform=True, **kwargs)
 
-    pairs = [(cfg, nt) for cfg in unique for nt in reps]
     prev = os.environ.get("WEAVE_JIT_COMPILE_ONLY")
     os.environ["WEAVE_JIT_COMPILE_ONLY"] = "1"
     try:
