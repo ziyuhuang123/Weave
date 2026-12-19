@@ -10,6 +10,7 @@ call only the symbols exported here:
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from typing import Any, Optional, Tuple, Union
 
@@ -92,6 +93,7 @@ def supports_moe_config(
     activation: str = "swiglu",
     device: Optional[Any] = None,
     backend_override: Optional[str] = None,
+    kernel_base: Optional[str] = None,
 ) -> CapabilityReport:
     """Side-effect-free capability check for inference framework routing and fallback."""
     if backend_override is not None:
@@ -145,6 +147,23 @@ def supports_moe_config(
     if backend == "sm100":
         if act != "swiglu":
             return CapabilityReport(False, backend, canon, f"SM10x Weave supports swiglu only, got {activation!r}")
+        raw_kb = kernel_base if kernel_base is not None else os.environ.get("WEAVE_KERNEL_BASE")
+        kb_s = str(raw_kb or "").strip().lower()
+        if not kb_s or kb_s == "auto":
+            eff_kb = "v1" if canon == "fp4xfp4" else "v2"
+        elif kb_s in ("v1", "legacy"):
+            eff_kb = "v1"
+        elif kb_s in ("v2", "v2_inference", "inference"):
+            eff_kb = "v2"
+        elif kb_s in ("v2_sgl", "sgl", "upstream"):
+            eff_kb = "v2_sgl"
+        else:
+            return CapabilityReport(False, backend, canon, f"Unsupported SM10x kernel_base={raw_kb!r}")
+        if canon == "fp8xfp4" and eff_kb == "v1":
+            return CapabilityReport(
+                False, backend, canon,
+                "WEAVE_KERNEL_BASE=v1 is no longer supported for SM10x fp8xfp4; use v2 or v2_sgl",
+            )
         if canon == "fp4xfp4":
             if H % 512 != 0 or I % 512 != 0:
                 return CapabilityReport(
@@ -154,11 +173,7 @@ def supports_moe_config(
             if K + (1 if shared > 0 else 0) > 32:
                 return CapabilityReport(False, backend, canon, f"SM10x NVFP4 requires top_k + has_shared <= 32, got K={K}")
         elif canon == "fp8xfp4":
-            # hidden/32 must be 16B TMA aligned on both bases. The intermediate
-            # alignment depends on the base: v1's M-major per-32 scale rows need
-            # I%512, the v2 bases only need I%block_k (128 by default). Applying the
-            # v1 rule everywhere wrongly rejected I=768 on the default v2 base.
-            i_align = _precision.fp8xfp4_intermediate_align()
+            i_align = 512 if eff_kb == "v1" else _precision.fp8xfp4_intermediate_align()
             if H % 512 != 0 or I % i_align != 0:
                 return CapabilityReport(
                     False, backend, canon,
@@ -167,7 +182,7 @@ def supports_moe_config(
                 )
             # Pull config caps the hidden row at 16384 activation bytes:
             # v2 pulls 1B FP8 elements (up to H=16384), v1 stages 2B BF16 (up to H=8192).
-            elem_bytes = 2 if i_align >= 512 else 1
+            elem_bytes = 2 if eff_kb == "v1" else 1
             if elem_bytes * H > 16384:
                 return CapabilityReport(
                     False, backend, canon,
@@ -584,6 +599,7 @@ def allocate_symm_buffer(
         precision_mode=precision_mode,
         num_shared_experts=num_shared_experts,
         activation=activation,
+        kernel_base=kernel_base,
     )
     if not report.supported or report.backend is None or report.canonical_precision is None:
         raise WeaveUnsupportedConfigError(report.reason)
@@ -889,22 +905,33 @@ def transform_moe_weights(
         n2, k2 = int(w2_weight.shape[1]), int(w2_weight.shape[2])
         compress_fp4 = wfmt in ("fp4", "mxfp4", "fp8xfp4")
 
-        # Native MXFP8 (uint8 E8M0 per-32 scales) without compression
-        if (
-            not compress_fp4
-            and w13_weight.dtype == torch.float8_e4m3fn
-            and w13_scale is not None
-            and w13_scale.dtype == torch.uint8
-            and tuple(w13_scale.shape) == (e_local, n1, k1 // 32)
-        ):
-            sf1_f = (w13_scale.to(torch.int32) << 23).view(torch.float32)
-            sf2_f = (w2_scale.to(torch.int32) << 23).view(torch.float32)
-            sf1_t = _C.transform_sf_into_required_layout(sf1_f, n1, k1, (1, 32), e_local)
-            sf2_t = _C.transform_sf_into_required_layout(sf2_f, n2, k2, (1, 32), e_local)
-            l1_t, l2_t = transform_weights_for_mega_moe(
-                (w13_weight.contiguous(), sf1_t), (w2_weight.contiguous(), sf2_t), activation=act
+        # Detect native per-32 MXFP8 scales across ALL scale dtypes (uint8, float8_e8m0fnu,
+        # float32) on either w13_scale or w2_scale BEFORE entering block-FP8 dequantization.
+        is_per32_w13 = (
+            w13_scale is not None and tuple(w13_scale.shape) == (e_local, n1, k1 // 32)
+        )
+        is_per32_w2 = (
+            w2_scale is not None and tuple(w2_scale.shape) == (e_local, n2, k2 // 32)
+        )
+        if w13_weight.dtype == torch.float8_e4m3fn and (is_per32_w13 or is_per32_w2):
+            if compress_fp4:
+                raise NotImplementedError(
+                    "Native per-32 MXFP8 -> MXFP4 weight compression is not implemented yet; "
+                    "pass weight_format='fp8' or dequantize per-32 weights explicitly first."
+                )
+            if is_per32_w13 and is_per32_w2 and w13_scale.dtype == torch.uint8 and w2_scale.dtype == torch.uint8:
+                sf1_f = (w13_scale.to(torch.int32) << 23).view(torch.float32)
+                sf2_f = (w2_scale.to(torch.int32) << 23).view(torch.float32)
+                sf1_t = _C.transform_sf_into_required_layout(sf1_f, n1, k1, (1, 32), e_local)
+                sf2_t = _C.transform_sf_into_required_layout(sf2_f, n2, k2, (1, 32), e_local)
+                l1_t, l2_t = transform_weights_for_mega_moe(
+                    (w13_weight.contiguous(), sf1_t), (w2_weight.contiguous(), sf2_t), activation=act
+                )
+                return TransformedMoEWeights(l1_t, l2_t, precision_mode="fp8xfp4", backend_name="sm100")
+            raise NotImplementedError(
+                f"Native per-32 MXFP8 lossless transform requires uint8 E8M0 scales on both w13 and w2 "
+                f"(got w13_scale={getattr(w13_scale, 'dtype', None)}, w2_scale={getattr(w2_scale, 'dtype', None)})"
             )
-            return TransformedMoEWeights(l1_t, l2_t, precision_mode="fp8xfp4", backend_name="sm100")
 
         # Streaming per-expert conversion from Block-FP8 (128,128) or BF16 to (1,32) UE8M0 FP8 or MXFP4
         bn, bk = block_size if block_size is not None else (128, 128)

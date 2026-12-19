@@ -144,15 +144,13 @@ def test_supports_moe_config_matrix(monkeypatch):
     )
     assert r.supported and r.backend == "sm100" and r.canonical_precision == "fp8xfp4"
 
-    # I=768 is base-dependent: v1's M-major per-32 scale rows must be 16B TMA aligned
-    # (I%512), the v2 bases only need I%128. Measured on b300 -- v1 fails to build at
-    # I=768, v2 matches the reference (results/mega_moe/fp8xfp4_i_alignment_v1_v2.json).
+    # SM10x fp8xfp4 v1 is retired; supports_moe_config must reject v1 upfront (matching factory).
     monkeypatch.setenv("WEAVE_KERNEL_BASE", "v1")
     r_bad_i = weave_moe.supports_moe_config(
         num_experts=128, top_k=8, hidden_size=2048, intermediate_size=768,
         ep_size=4, precision_mode="fp8xfp4", backend_override="sm100",
     )
-    assert not r_bad_i.supported and "512" in r_bad_i.reason
+    assert not r_bad_i.supported and ("v1" in r_bad_i.reason or "512" in r_bad_i.reason)
 
     monkeypatch.setenv("WEAVE_KERNEL_BASE", "v2")
     r_v2_i = weave_moe.supports_moe_config(
