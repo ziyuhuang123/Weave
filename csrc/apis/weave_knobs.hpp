@@ -153,8 +153,10 @@ static py::list weave_knob_schema() {
 }
 
 static void register_apis(py::module_& m) {
+    // module_local(): prevent pybind11 global type-registry collisions when
+    // weave_moe and upstream deep_gemm are imported in the same Python process.
     auto cfg_cls = py::class_<WeaveLaunchConfig>(
-        m, "WeaveLaunchConfig",
+        m, "WeaveLaunchConfig", py::module_local(),
         "Immutable per-launch Weave knob configuration passed explicitly to C++ kernels")
         .def(py::init<>())
         .def(py::init(&WeaveLaunchConfig::from_map), py::arg("entries"))

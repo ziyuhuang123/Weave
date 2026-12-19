@@ -31,13 +31,13 @@ public:
 #define DG_HOST_ASSERT(cond) \
 do { \
     if (not (cond)) { \
-        throw DGException("Assertion", __FILE__, __LINE__, #cond); \
+        throw ::deep_gemm::DGException("Assertion", __FILE__, __LINE__, #cond); \
     } \
 } while (0)
 #endif
 
 #ifndef DG_HOST_UNREACHABLE
-#define DG_HOST_UNREACHABLE(reason) (throw DGException("Assertion", __FILE__, __LINE__, reason))
+#define DG_HOST_UNREACHABLE(reason) (throw ::deep_gemm::DGException("Assertion", __FILE__, __LINE__, reason))
 #endif
 
 #ifndef DG_NVRTC_CHECK
@@ -45,7 +45,7 @@ do { \
 do { \
     const auto e = (cmd); \
     if (e != NVRTC_SUCCESS) { \
-        throw DGException("NVRTC", __FILE__, __LINE__, nvrtcGetErrorString(e)); \
+        throw ::deep_gemm::DGException("NVRTC", __FILE__, __LINE__, nvrtcGetErrorString(e)); \
     } \
 } while (0)
 #endif
@@ -59,7 +59,7 @@ do { \
         const char *name, *info; \
         lazy_cuGetErrorName(e, &name), lazy_cuGetErrorString(e, &info); \
         ss << static_cast<int>(e) << " (" << name << ", " << info << ")"; \
-        throw DGException("CUDA driver", __FILE__, __LINE__, ss.str()); \
+        throw ::deep_gemm::DGException("CUDA driver", __FILE__, __LINE__, ss.str()); \
     } \
 } while (0)
 #endif
@@ -71,7 +71,7 @@ do { \
     if (e != cudaSuccess) { \
         std::stringstream ss; \
         ss << static_cast<int>(e) << " (" << cudaGetErrorName(e) << ", " << cudaGetErrorString(e) << ")"; \
-        throw DGException("CUDA runtime", __FILE__, __LINE__, ss.str()); \
+        throw ::deep_gemm::DGException("CUDA runtime", __FILE__, __LINE__, ss.str()); \
     } \
 } while (0)
 #endif
@@ -83,7 +83,7 @@ do { \
     if (e != CUBLAS_STATUS_SUCCESS) { \
         std::ostringstream ss; \
         ss << static_cast<int>(e) << " (" << cublasGetStatusString(e) << ")"; \
-        throw DGException("cuBLASLt", __FILE__, __LINE__, ss.str()); \
+        throw ::deep_gemm::DGException("cuBLASLt", __FILE__, __LINE__, ss.str()); \
     } \
 } while (0)
 #endif
