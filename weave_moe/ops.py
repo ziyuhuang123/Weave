@@ -125,6 +125,13 @@ def supports_moe_config(
         return CapabilityReport(False, backend, canon, f"hidden_size ({H}) and intermediate_size ({I}) must be positive")
     if shared < 0:
         return CapabilityReport(False, backend, canon, f"num_shared_experts ({shared}) must be >= 0")
+    if shared > 0:
+        # No backend fuses shared experts yet and transform_moe_weights refuses the
+        # weights, so capability must not advertise a config that silently drops them.
+        return CapabilityReport(
+            False, backend, canon,
+            f"shared experts are not implemented (num_shared_experts={shared}); "
+            "run them as a separate dense path")
 
     if backend == "sm100":
         if act != "swiglu":
@@ -632,6 +639,12 @@ def transform_moe_weights(
     activation: str = "swiglu",
 ) -> TransformedMoEWeights:
     """Convert framework-loaded MoE weights into the hardware layout required by Weave."""
+    if shared_w13 is not None or shared_w2 is not None:
+        # No backend fuses shared experts yet. Accepting and dropping them silently
+        # returns numerically wrong output, so refuse until the path is implemented.
+        raise NotImplementedError(
+            "transform_moe_weights does not support shared experts yet "
+            "(shared_w13 / shared_w2 were provided); run them as a separate dense path")
     try:
         torch = _get_torch()
     except Exception as exc:
@@ -940,6 +953,16 @@ def weave_mega_moe(
     """
     if sym_buffer is None:
         raise WeaveUnsupportedConfigError("sym_buffer must be provided to weave_mega_moe")
+    if int(getattr(sym_buffer, "num_shared_experts", 0) or 0) > 0:
+        raise NotImplementedError(
+            "weave_mega_moe does not fuse shared experts yet "
+            f"(buffer num_shared_experts={sym_buffer.num_shared_experts}); "
+            "run them as a separate dense path")
+    if isinstance(l1_weights, TransformedMoEWeights) and (
+            l1_weights.shared_l1_weights is not None or l1_weights.shared_l2_weights is not None):
+        raise NotImplementedError(
+            "weave_mega_moe does not fuse shared experts yet (shared weights were provided); "
+            "run them as a separate dense path")
 
     # Unpack TransformedMoEWeights metadata when passed as the 2nd argument.
     eff_input_scale_quant = input_scale_quant
