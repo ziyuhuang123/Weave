@@ -17,7 +17,7 @@ from __future__ import annotations
 import inspect
 import threading
 from dataclasses import dataclass
-from typing import Any, Dict, Iterable, Mapping, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple
 
 from weave_moe import ops as weave_ops
 
@@ -589,3 +589,218 @@ def run_weave_moe(backend: WeaveMoEBackend, *args: Any, **kwargs: Any) -> Any:
 
 def forward_weave_moe(backend: WeaveMoEBackend, *args: Any, **kwargs: Any) -> Any:
     return backend.forward(*args, **kwargs)
+
+
+def allocate_weave_moe_buffers(
+    model_or_ep_group: Any = None,
+    layer_configs: Optional[Iterable[Mapping[str, Any]]] = None,
+    *,
+    max_tokens_per_rank: Optional[int] = None,
+    precision_mode: str = "auto",
+    activation: str = "swiglu",
+    kernel_base: Optional[str] = None,
+    decode_buckets: Optional[Iterable[int]] = None,
+    model: Any = None,
+    ep_group: Any = None,
+) -> WeaveMoEBackend:
+    """Startup hook: validate layers, allocate the shared pool(s), bind ``layer._weave_buffer``."""
+    if model_or_ep_group is not None:
+        if callable(getattr(model_or_ep_group, "modules", None)):
+            model = model_or_ep_group if model is None else model
+        elif ep_group is None:
+            ep_group = model_or_ep_group
+    configs: List[Mapping[str, Any]] = list(layer_configs or ())
+    if model is not None:
+        configs.extend(_scan_model_layers(model))
+    if not configs:
+        raise ValueError(
+            "allocate_weave_moe_buffers found no MoE layers: pass layer_configs= or a model= "
+            "whose MoE modules expose num_experts/hidden_size/intermediate_size(_per_partition)"
+        )
+    cap = int(
+        max_tokens_per_rank
+        if max_tokens_per_rank is not None
+        else resolve_weave_max_tokens_per_rank()
+    )
+    if ep_group is None:
+        ep_group = _sglang_ep_group()
+    backend = WeaveMoEBackend(
+        ep_group,
+        max_tokens_per_rank=cap,
+        precision_mode=precision_mode,
+        activation=activation,
+        kernel_base=kernel_base,
+        decode_buckets=decode_buckets,
+        precompile=False,
+    )
+    for cfg in configs:
+        spec = BufferSpec(
+            num_experts=int(cfg["num_experts"]),
+            num_max_tokens_per_rank=cap,
+            num_topk=int(cfg.get("num_topk", cfg.get("top_k"))),
+            hidden_size=int(cfg["hidden_size"]),
+            intermediate_size=int(
+                cfg.get("intermediate_size", cfg.get("intermediate_size_per_partition"))
+            ),
+            precision_mode=str(cfg.get("precision_mode", precision_mode)),
+            num_shared_experts=int(cfg.get("num_shared_experts", 0)),
+            activation=_activation_name(cfg.get("activation", activation)),
+            kernel_base=cfg.get("kernel_base", kernel_base),
+        )
+        validate_weave_layer(
+            ep_group,
+            num_experts=spec.num_experts,
+            num_topk=spec.num_topk,
+            hidden_size=spec.hidden_size,
+            intermediate_size=spec.intermediate_size,
+            precision_mode=spec.precision_mode,
+            num_shared_experts=spec.num_shared_experts,
+            activation=spec.activation,
+            kernel_base=spec.kernel_base,
+            backend_override=cfg.get("backend_override"),
+        )
+        pool = get_shared_buffer(ep_group, spec)
+        backend._acquire_pool(pool)
+        mod = cfg.get("_module")
+        if mod is not None:
+            mod._weave_buffer = pool.buffer
+    return backend
+
+
+def _scan_model_layers(model: Any) -> List[Dict[str, Any]]:
+    """Collect prepared Weave MoE layer shapes from an ``nn.Module`` tree."""
+    out: List[Dict[str, Any]] = []
+    modules = model.modules() if hasattr(model, "modules") else [model]
+    for m in modules:
+        if not hasattr(m, "num_experts") or not hasattr(m, "hidden_size"):
+            continue
+        inter = getattr(m, "intermediate_size_per_partition", None)
+        if inter is None:
+            inter = getattr(m, "intermediate_size", None)
+        if inter is None:
+            continue
+        cfg = getattr(m, "moe_runner_config", None)
+        topk = getattr(cfg, "top_k", None) or getattr(m, "top_k", None)
+        if topk is None:
+            continue
+        qm = getattr(m, "quant_method", None)
+        qm_runner = getattr(qm, "runner", None)
+        qm_backend = getattr(qm_runner, "runner_backend", None)
+        is_weave_fn = getattr(qm_backend, "is_weave", None)
+        if callable(is_weave_fn) and not is_weave_fn():
+            continue
+        backends = []
+        for obj in (m, getattr(m, "moe_runner", None), getattr(m, "runner", None), qm, qm_runner, cfg):
+            if obj is None:
+                continue
+            if isinstance(obj, str):
+                backends.append(obj.strip().lower())
+                continue
+            for attr in ("moe_runner_backend", "runner_backend", "backend"):
+                val = getattr(obj, attr, None)
+                if val is not None:
+                    backends.append(str(getattr(val, "value", val)).strip().lower())
+        explicit_backends = [b for b in backends if b and b not in ("auto", "default")]
+        if explicit_backends and not any("weave" in b for b in explicit_backends):
+            continue
+        prec = getattr(m, "_weave_precision", None)
+        weights = getattr(m, "_weave_weights", None)
+        if prec is None and weights is not None:
+            prec = getattr(weights, "precision_mode", None)
+        layer_id = getattr(m, "layer_id", None)
+        if weights is None or prec is None or not str(prec).strip():
+            raise ValueError(
+                f"weave_moe layer {layer_id!r} has not run prepare_moe_weights_for_weave: "
+                "convert its weights (setting both layer._weave_weights and layer._weave_precision) "
+                "before allocate_weave_moe_buffers"
+            )
+        out.append(
+            dict(
+                num_experts=int(m.num_experts),
+                hidden_size=int(m.hidden_size),
+                intermediate_size=int(inter),
+                num_topk=int(topk),
+                precision_mode=str(prec),
+                activation=getattr(cfg, "activation", "swiglu"),
+                layer_id=layer_id,
+                _module=m,
+            )
+        )
+    return out
+
+
+def resolve_weave_max_tokens_per_rank() -> int:
+    """Per-rank capacity: 0/auto derives from the schedule bound, negative is rejected."""
+    import os
+
+    raw = os.environ.get("SGLANG_WEAVE_MAX_TOKENS_PER_RANK", "").strip()
+    configured = int(raw) if raw else 0
+    if configured < 0:
+        raise ValueError(
+            f"SGLANG_WEAVE_MAX_TOKENS_PER_RANK={configured} must be 0 (auto) or positive."
+        )
+    if configured > 0:
+        return configured
+    try:  # pragma: no cover - requires an SGLang install
+        from sglang.srt.runtime_context import cutedsl_moe_max_num_tokens
+        derived = int(cutedsl_moe_max_num_tokens())
+        if derived > 0:
+            return derived
+    except Exception:
+        pass
+    return max(DEFAULT_DECODE_BUCKETS)
+
+
+def _sglang_ep_group() -> Any:
+    from sglang.srt.runtime_context import get_parallel
+    return get_parallel().moe_ep_group.device_group
+
+
+def is_weave_moe_available() -> bool:
+    """True when the optional ``weave_moe`` package is importable."""
+    import importlib.util
+    import sys
+
+    if "weave_moe" in sys.modules:
+        return sys.modules["weave_moe"] is not None
+    try:
+        return importlib.util.find_spec("weave_moe") is not None
+    except (ModuleNotFoundError, ValueError):
+        return False
+
+
+_PRECISION_OVERRIDES: Dict[str, Tuple[str, str]] = {
+    "fp8xfp4": ("fp8xfp4", "mxfp4"),
+    "mxfp4": ("fp8xfp4", "mxfp4"),
+    "fp8xfp8": ("fp8xfp8", "fp8"),
+    "fp8": ("fp8xfp8", "fp8"),
+    "mxfp8": ("fp8xfp8", "fp8"),
+    "fp4xfp4": ("fp4xfp4", "auto"),
+    "nvfp4": ("fp4xfp4", "auto"),
+    "bf16": ("bf16", "auto"),
+}
+
+
+def _sglang_env(name: str, default: str = "") -> str:
+    """Read an SGLang env knob via ``sglang.srt.environ.envs`` when present, else os.environ."""
+    try:  # pragma: no cover - requires an SGLang install
+        from sglang.srt.environ import envs
+        return str(getattr(envs, name).get())
+    except Exception:
+        import os
+        return os.environ.get(name, default)
+
+
+def validate_weave_envs() -> None:
+    """Eagerly validate the Weave env knobs at server argument resolution."""
+    configured = int(_sglang_env("SGLANG_WEAVE_MAX_TOKENS_PER_RANK", "0") or "0")
+    if configured < 0:
+        raise ValueError(
+            f"SGLANG_WEAVE_MAX_TOKENS_PER_RANK={configured} must be 0 (auto) or positive."
+        )
+    override = _sglang_env("SGLANG_WEAVE_PRECISION", "").strip().lower()
+    if override not in ("", "auto") and override not in _PRECISION_OVERRIDES:
+        raise ValueError(
+            f"SGLANG_WEAVE_PRECISION must be one of auto/{'/'.join(_PRECISION_OVERRIDES)}, "
+            f"got {override!r}."
+        )
