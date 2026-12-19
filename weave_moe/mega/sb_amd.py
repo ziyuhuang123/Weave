@@ -1093,6 +1093,8 @@ class HwTable:
     adtab_buf: Any
     num_variants: int
     default_idx: int
+    epr: int = 0
+    world: int = 0
 
 
 def pack_hw_table(hp: HwParams, hw: HwProfile, variants: Sequence[Variant],
@@ -1132,8 +1134,13 @@ def pack_hw_table(hp: HwParams, hw: HwProfile, variants: Sequence[Variant],
                        c["gamma_epi"], c["cold_exp_w"], c["psi_head"], 0.0))
         flags = (HW_FLAG_ADAPTIVE if adaptive else 0) | (HW_FLAG_OWNER_COMM if owner_comm else 0)
         meta.extend((bm_idx[bm1], bm_idx[bm2], flags, ad_off, bm1))
+    E_dim = int(dims.get("E", 0) or 0)
+    W_raw = int(dims.get("ep", 0) or 0)
+    W_eff = W_raw if W_raw > 0 else 1
+    epr = E_dim // W_eff if (E_dim > 0 and E_dim % W_eff == 0) else 0
     return HwTable(bms=bms, names=tuple(names), params_buf=params, meta_buf=meta,
-                   adtab_buf=adtab, num_variants=len(names), default_idx=default_idx)
+                   adtab_buf=adtab, num_variants=len(names), default_idx=default_idx,
+                   epr=epr, world=W_raw)
 
 
 def _constants_from_params(params, meta, adtab, v: int) -> Dict[str, Any]:
@@ -1219,9 +1226,26 @@ def _select_hw_rows_py(table: HwTable, rows: Sequence[Sequence[int]],
 
 def select_hw_table_rows(table: HwTable, rows: Sequence[Sequence[int]],
                          default_block_m: Optional[int] = None,
-                         guard_residual: float = 0.0) -> Tuple[int, float, float]:
+                         guard_residual: float = 0.0,
+                         hists: Optional[Sequence[int]] = None,
+                         hist_epr: int = 0) -> Tuple[int, float, float]:
     if not rows:
         raise ValueError("empty feature matrix")
+    row_w = len(rows[0])
+    if any(len(r) != row_w for r in rows):
+        raise ValueError("inconsistent feature row widths")
+    if row_w < 8 + len(table.bms):
+        raise ValueError(f"feature row width {row_w} < minimum {8 + len(table.bms)}")
+    epr_arg = int(hist_epr)
+    if hists is not None or epr_arg != 0:
+        expected_epr = int(getattr(table, "epr", 0) or 0)
+        if (hists is None or epr_arg <= 0
+                or (expected_epr > 0 and epr_arg != expected_epr)
+                or len(hists) != len(rows) * epr_arg):
+            raise ValueError(
+                "select_hw_table_rows (tiered5): invalid hists/hist_epr "
+                f"(expected hist_epr={expected_epr}, len={len(rows) * (expected_epr or epr_arg)}; "
+                f"got hists={'None' if hists is None else len(hists)}, hist_epr={epr_arg})")
     def_bm = int(default_block_m) if default_block_m is not None else -1
     if _CPP_HW_ROWS is not None:
         return _CPP_HW_ROWS([list(map(int, r)) for r in rows], table.params_buf, table.meta_buf,

@@ -20,6 +20,7 @@
 #include <cstdint>
 #include <format>
 #include <limits>
+#include <optional>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -726,7 +727,9 @@ static std::tuple<int, double, double> select_hwmodel_from_rows(
         int n_bm,
         int default_idx,
         int default_block_m,
-        double guard_residual) {
+        double guard_residual,
+        const std::optional<std::vector<int64_t>>& hists_opt = std::nullopt,
+        int hist_epr = 0) {
     DG_HOST_ASSERT(not rows.empty());
     DG_HOST_ASSERT(static_cast<int>(bms.size()) == n_bm);
     const int world = static_cast<int>(rows.size());
@@ -752,13 +755,31 @@ static std::tuple<int, double, double> select_hwmodel_from_rows(
         std::copy(rows[static_cast<size_t>(j)].begin(), rows[static_cast<size_t>(j)].end(),
                   flat + static_cast<size_t>(j) * static_cast<size_t>(row_stride));
     }
+    const double* params = static_cast<const double*>(pinfo.ptr);
+    const int32_t* meta = static_cast<const int32_t*>(minfo.ptr);
+    bool needs_hist = false;
+    for (int v = 0; v < num_variants; ++v) {
+        const int32_t flags = meta[v * kHwMetaStride + 2];
+        needs_hist = needs_hist or ((flags & kHwFlagPerExpert) != 0)
+                     or (((flags & kHwFlagUnifiedTile) != 0) and ((flags & kHwFlagSplit) != 0));
+    }
+    const int expected_epr = num_variants > 0 ? static_cast<int>(params[20]) : 0;
+    if (needs_hist) {
+        DG_HOST_ASSERT(expected_epr > 0 and hists_opt.has_value() and hist_epr == expected_epr);
+        DG_HOST_ASSERT(static_cast<int>(hists_opt->size()) == world * expected_epr);
+    } else if (hists_opt.has_value() or hist_epr != 0) {
+        DG_HOST_ASSERT(hists_opt.has_value() and hist_epr > 0);
+        DG_HOST_ASSERT(expected_epr <= 0 or hist_epr == expected_epr);
+        DG_HOST_ASSERT(static_cast<int>(hists_opt->size()) == world * hist_epr);
+    }
     return select_hwmodel_core(
         flat, world, row_stride, n_bm,
-        static_cast<const double*>(pinfo.ptr),
-        static_cast<const int32_t*>(minfo.ptr),
+        params,
+        meta,
         static_cast<const double*>(ainfo.ptr),
         bms.data(),
-        num_variants, default_idx, default_block_m, guard_residual);
+        num_variants, default_idx, default_block_m, guard_residual,
+        hists_opt.has_value() ? hists_opt->data() : nullptr, hist_epr);
 }
 static std::tuple<int, double, double> select_hwmodel_from_vec(
         const torch::Tensor& cpu_vec,
@@ -1432,7 +1453,9 @@ static void register_apis(py::module_& m) {
           py::arg("n_bm"),
           py::arg("default_idx") = -1,
           py::arg("default_block_m") = -1,
-          py::arg("guard_residual") = 0.0);
+          py::arg("guard_residual") = 0.0,
+          py::arg("hists") = std::nullopt,
+          py::arg("hist_epr") = 0);
     m.def("select_hwmodel_from_vec", &select_hwmodel_from_vec,
           py::arg("cpu_vec"),
           py::arg("num_experts"),

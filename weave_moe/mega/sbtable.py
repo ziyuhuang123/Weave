@@ -64,6 +64,9 @@ class SbTable:
     m_max: int
     num_curves: int
     guards: Tuple[float, float] = (0.0, 0.0)   # (guard_residual, knob_guard)
+    bms: Tuple[int, ...] = ()
+    epr: int = 0
+    world: int = 0
 
 
 def _dense_curve(curve: sb.Curve, m_max: int) -> Tuple[List[float], List[float]]:
@@ -180,6 +183,7 @@ def pack_sb_table(hp: Any, hw: Any, variants: Sequence[Any], dims: Dict[str, Any
     params = array.array("d")
     meta = array.array(_I32)
     names: List[str] = []
+    bms_set = set()
     default_idx = -1
 
     def _curve(rid: Dict[str, int], key: str, bm: int, bn: int, n_cols: int) -> int:
@@ -206,6 +210,8 @@ def pack_sb_table(hp: Any, hw: Any, variants: Sequence[Any], dims: Dict[str, Any
             default_idx = len(names) - 1
         sv = r["sv"]
         bm1, bm2 = r["bm1"], r["bm2"]
+        bms_set.add(int(bm1))
+        bms_set.add(int(bm2))
         bn1, bn2 = r["bn1"], r["bn2"]
         nblk1 = max(1, int(math.ceil(2 * I / float(bn1))))
         nblk2 = max(1, int(math.ceil(H / float(bn2))))
@@ -283,11 +289,16 @@ def pack_sb_table(hp: Any, hw: Any, variants: Sequence[Any], dims: Dict[str, Any
     gparams[15] = H * sb_byte_o(dims) / 1e3     # us per scattered row at 1 GB/s
     gparams[16] = float(p.c_str)
     gints = array.array(_I32, (len(names), default_idx, m_max, n_curves))
+    E_dim = int(dims.get("E", 0) or 0)
+    W_raw = int(dims.get("ep", 0) or 0)
+    W_eff = W_raw if W_raw > 0 else 1
+    epr = E_dim // W_eff if (E_dim > 0 and E_dim % W_eff == 0) else 0
     return SbTable(names=tuple(names), params_buf=params, meta_buf=meta,
                    curve_buf=curve_buf, curve_meta=curve_meta, gparams=gparams,
                    gints=gints, num_variants=len(names), default_idx=default_idx,
                    m_max=m_max, num_curves=n_curves,
-                   guards=(float(gparams[8]), float(getattr(hp, "knob_guard", 0.0))))
+                   guards=(float(gparams[8]), float(getattr(hp, "knob_guard", 0.0))),
+                   bms=tuple(sorted(bms_set)), epr=epr, world=W_raw)
 
 
 _BASE_NAMES = ("h_split", "h16", "h16x32", "h16x64", "h32", "h32x64", "h64", "h128")
@@ -443,6 +454,45 @@ def _select_sb_vec_py(table: SbTable, vec: Any, num_experts: int, world: int,
         if us > d_us * (1.0 - guard_residual):
             idx, us = table.default_idx, d_us
     return idx, us, 0.0
+
+
+def select_sb_table_rows(table: SbTable, rows: Sequence[Sequence[int]],
+                         default_block_m: Optional[int] = None,
+                         guard_residual: float = 0.0,
+                         hists: Optional[Sequence[int]] = None,
+                         hist_epr: int = 0) -> Tuple[int, float, float]:
+    """Rows-form Scheme B selector: reconstruct ``[hist(E), r_in(W), u_in(W)]`` bit-for-bit."""
+    if not rows:
+        raise ValueError("empty feature matrix")
+    row_w = len(rows[0])
+    if any(len(r) != row_w for r in rows):
+        raise ValueError("inconsistent Scheme B feature row widths")
+    world = len(rows)
+    if table.world > 0 and world != table.world:
+        raise ValueError(
+            f"Scheme B rows selector world mismatch: expected {table.world}, got {world}")
+    epr = int(hist_epr)
+    expected_epr = int(getattr(table, "epr", 0) or 0)
+    if hists is None or epr <= 0 or (expected_epr > 0 and epr != expected_epr) or len(hists) != world * epr:
+        raise ValueError(
+            "Scheme B rows selector requires hists= and exact hist_epr "
+            f"(expected hist_epr={expected_epr or '>0'}, len={world * (expected_epr or epr)}; "
+            f"got hists={'None' if hists is None else len(hists)}, hist_epr={epr}, world={world})")
+    # features.reduce_routing_vec emits 18 + n_bm columns (2 + n_bm + 6 + tiers[5] + firsts[5]);
+    # C++ _C.reduce_routing_vec emits 8 + n_bm columns (without trailing tiers/firsts).
+    tbms = getattr(table, "bms", ()) or ()
+    if row_w in (18 + len(tbms), 8 + len(tbms)):
+        n_bm = len(tbms)
+    elif row_w >= 18:
+        n_bm = row_w - 18
+    elif row_w >= 8:
+        n_bm = row_w - 8
+    else:
+        raise ValueError(f"Scheme B rows have unexpected width {row_w}")
+    r_in = [int(r[2 + n_bm]) for r in rows]
+    u_in = [int(r[3 + n_bm]) for r in rows]
+    vec = [int(h) for h in hists] + r_in + u_in
+    return _select_sb_vec_py(table, vec, len(hists), world, guard_residual=float(guard_residual))
 
 
 def select_sb_table_vec(table: SbTable, cpu_vec: Any, num_experts: int, world: int,

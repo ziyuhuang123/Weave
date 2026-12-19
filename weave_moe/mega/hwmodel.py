@@ -1621,26 +1621,69 @@ def _select_hw_rows_py(table: HwTable, rows: Sequence[Sequence[int]],
 
 def select_hw_table_rows(table: HwTable, rows: Sequence[Sequence[int]],
                          default_block_m: Optional[int] = None,
-                         guard_residual: float = 0.0) -> Tuple[int, float, float]:
+                         guard_residual: float = 0.0,
+                         hists: Optional[Sequence[int]] = None,
+                         hist_epr: int = 0) -> Tuple[int, float, float]:
     """Rows-form twin of ``select_hw_table_vec``, for calibration and C++/Python parity.
 
     Takes the already-reduced per-rank feature matrix instead of the flat routing vector, so
     the offline study and the parity tests can drive the C++ rows entry point
     (``_C.select_hwmodel_from_rows``) against this reference. The runtime hot path uses the
     vec form; this one is not called per step.
+
+    Per-expert-curve and Scheme B candidates require ``hists`` and ``hist_epr`` matching
+    the packed table's experts-per-rank so an exact replay cannot silently drift.
     """
-    from . import sb_amd
-    if isinstance(table, sb_amd.HwTable):
-        return sb_amd.select_hw_table_rows(table, rows, default_block_m=default_block_m,
-                                           guard_residual=guard_residual)
     if not rows:
         raise ValueError("empty feature matrix")
+    row_w = len(rows[0])
+    if any(len(r) != row_w for r in rows):
+        raise ValueError("inconsistent feature row widths")
+    from . import sb_amd
+    if isinstance(table, sb_amd.HwTable):
+        return sb_amd.select_hw_table_rows(
+            table, rows, default_block_m=default_block_m,
+            guard_residual=guard_residual, hists=hists, hist_epr=hist_epr)
+    if getattr(table, "curve_buf", None) is not None:
+        from . import sbtable
+        return sbtable.select_sb_table_rows(
+            table, rows, default_block_m=default_block_m,
+            guard_residual=guard_residual, hists=hists, hist_epr=hist_epr)
+    if row_w < 8 + len(table.bms):
+        raise ValueError(f"feature row width {row_w} < minimum {8 + len(table.bms)}")
     def_bm = int(default_block_m) if default_block_m is not None else -1
+    epr_arg = int(hist_epr)
+    needs_hist = any(
+        (int(table.meta_buf[v * HW_META_STRIDE + 2]) & HW_FLAG_PER_EXPERT)
+        or (
+            (int(table.meta_buf[v * HW_META_STRIDE + 2]) & HW_FLAG_UNIFIED_TILE)
+            and (int(table.meta_buf[v * HW_META_STRIDE + 2]) & HW_FLAG_SPLIT)
+        )
+        for v in range(table.num_variants)
+    )
+    expected_epr = int(table.params_buf[20]) if table.num_variants > 0 else 0
+    if needs_hist:
+        if (hists is None or expected_epr <= 0 or epr_arg != expected_epr
+                or len(hists) != len(rows) * expected_epr):
+            raise ValueError(
+                "select_hw_table_rows: per-expert-curve candidate requires "
+                f"hist_epr={expected_epr} and len(hists)={len(rows) * expected_epr} "
+                f"(got hists={'None' if hists is None else len(hists)}, hist_epr={epr_arg})")
+    elif hists is not None or epr_arg != 0:
+        if (hists is None or epr_arg <= 0
+                or (expected_epr > 0 and epr_arg != expected_epr)
+                or len(hists) != len(rows) * epr_arg):
+            raise ValueError(
+                f"select_hw_table_rows: invalid hists/hist_epr "
+                f"(expected hist_epr={expected_epr}, len={len(rows) * expected_epr}; "
+                f"got hists={'None' if hists is None else len(hists)}, hist_epr={epr_arg})")
     if _CPP_HW_ROWS is not None:
         return _CPP_HW_ROWS([list(map(int, r)) for r in rows], table.params_buf, table.meta_buf,
                             table.adtab_buf, list(table.bms), table.num_variants, len(table.bms),
-                            table.default_idx, def_bm, float(guard_residual))
-    return _select_hw_rows_py(table, rows, def_bm, float(guard_residual))
+                            table.default_idx, def_bm, float(guard_residual),
+                            None if hists is None else [int(h) for h in hists], epr_arg)
+    return _select_hw_rows_py(table, rows, def_bm, float(guard_residual),
+                              hists=hists, epr=epr_arg)
 
 
 def select_hw_table_vec(table: HwTable, cpu_vec: Any, num_experts: int, world: int,
