@@ -28,6 +28,72 @@ def plan_digest(profile: Optional[Any], hw_id: str, lag: int) -> str:
     return hashlib.sha256(f"{hw_id}|lag={int(lag)}|{body}".encode("utf-8")).hexdigest()[:32]
 
 
+def no_plan_digest(hw_id: str, lag: int, dims: Dict[str, Any], kernel_base: str,
+                   suffix: str = "") -> str:
+    """Shape-aware identity for the plans that load no document.
+
+    A distrust fallback or a bare compiled default still launches a shape-specific
+    collective kernel, so its digest must not collapse every shape onto one constant.
+    """
+    shape = {k: dims[k] for k in ("E", "K", "H", "I", "shared", "mma_type", "ep") if k in dims}
+    body = {"kind": "no-plan", "hw_id": str(hw_id), "lag": int(lag),
+            "kernel_base": str(kernel_base), "shape": shape}
+    raw = json.dumps(body, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:32] + suffix
+
+
+def _buf_digest(buf: Any) -> str:
+    """Binary identity of a packed coefficient buffer (exact bytes, no float repr drift)."""
+    if buf is None:
+        return ""
+    try:
+        raw = memoryview(buf).tobytes()
+    except (TypeError, ValueError):
+        raw = json.dumps(list(buf), sort_keys=True).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()[:16]
+
+
+def hwmodel_plan_digest(*, hw_id: str, lag: int, dims: Dict[str, Any],
+                        doc: Dict[str, Any], l0: Optional[Any],
+                        curve_docs: Any, candidates: Any,
+                        guard_residual: float, default_preferred: bool,
+                        kernel_base: str, table: Optional[Any] = None) -> str:
+    """Canonical identity of a hardware-model plan.
+
+    Covers every parameter that steers collective kernel selection: model shape,
+    effective hwmodel document, L0 hardware profile, measured GEMM curves,
+    ordered candidate list with configs, guard parameters, kernel base, and lag.
+    """
+    shape = {k: dims[k] for k in ("E", "K", "H", "I", "shared", "mma_type", "ep") if k in dims}
+    body: Dict[str, Any] = {
+        "kind": "hwmodel",
+        "hw_id": str(hw_id),
+        "lag": int(lag),
+        "kernel_base": str(kernel_base),
+        "shape": shape,
+        "hwmodel_doc": doc,
+        "l0": None if l0 is None else l0.to_dict(),
+        "curves": list(curve_docs),
+        "candidates": [[str(name), dict(cfg)] for name, cfg in candidates],
+        "guard_residual": float(guard_residual),
+        "default_preferred": bool(default_preferred),
+    }
+    if table is not None:
+        body["table"] = {
+            "layout": str(getattr(table, "layout", "")),
+            "names": list(getattr(table, "names", ())),
+            "bms": list(getattr(table, "bms", ())),
+            "default_idx": int(getattr(table, "default_idx", -1)),
+            "guards": list(getattr(table, "guards", ())),
+            "params": _buf_digest(getattr(table, "params_buf", None)),
+            "meta": _buf_digest(getattr(table, "meta_buf", None)),
+            "adtab": _buf_digest(getattr(table, "adtab_buf", None)),
+            "curve": _buf_digest(getattr(table, "curve_buf", None)),
+        }
+    raw = json.dumps(body, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:32]
+
+
 # GC-safe per-buffer cache (same convention as selector.py): keying on id() would
 # let a freed buffer's address be reused by a new one and inherit a stale count.
 _SM90_GLOBAL_TOKENS_CACHE: "weakref.WeakKeyDictionary[Any, Dict[int, int]]" = (
