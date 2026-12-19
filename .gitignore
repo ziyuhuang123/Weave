@@ -1,0 +1,37 @@
+cmake-build-*
+.idea
+.DS_Store
+build
+build_asan
+build_release
+dist
+*.egg-info
+*.pyc
+
+# Third-party links created by `setup.py develop`
+weave_moe/include/cute
+weave_moe/include/cutlass
+
+# VS Code settings
+/.vscode
+
+# clangd settings
+/.clang*
+/.cache
+
+# Generated stub files
+stubs/
+
+# Symlinks to compiled extensions
+weave_moe/*.so
+weave_moe/include/deep_gemm/impls/amd/ep8/runtime/*.so
+weave_moe/include/deep_gemm/impls/amd/ep8/support/*.so
+
+# Agent scratch space (remote harnesses, pulled artifacts, compile probes)
+.qwen_tmp/
+# Empty file the shared gpu_accum.sh helper drops in the cwd when it releases an
+# empty GPU hold list (`eval "exec $((200 + g))>&-"` with g unset).
+/&-
+# Local wheel builds
+dist_local/
+tools/libaborttrace.so

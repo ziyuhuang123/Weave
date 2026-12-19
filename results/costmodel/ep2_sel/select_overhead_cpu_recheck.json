@@ -1,0 +1,46 @@
+{
+  "qwen38": {
+    "route": "qwen38max_S262144.pt",
+    "table_points": 36,
+    "candidates": 42,
+    "fixed_s": {
+      "median_us": 2.8834999999999997,
+      "p90_us": 3.901,
+      "p99_us": 9.268,
+      "n": 500
+    },
+    "varying_s": {
+      "median_us": 3.0125,
+      "p90_us": 3.695,
+      "p99_us": 5.626,
+      "n": 500
+    }
+  },
+  "kimik3": {
+    "route": "kimi_k3_S262144.pt",
+    "table_points": 21,
+    "candidates": 22,
+    "fixed_s": {
+      "median_us": 3.386,
+      "p90_us": 4.588,
+      "p99_us": 6.02,
+      "n": 500
+    },
+    "varying_s": {
+      "median_us": 3.2965,
+      "p90_us": 3.994,
+      "p99_us": 5.878,
+      "n": 500
+    }
+  },
+  "uncalibrated_E256_K8_H4096_I1024": {
+    "table": false,
+    "candidates": 42,
+    "mixed_s": {
+      "median_us": 0.273,
+      "p90_us": 0.305,
+      "p99_us": 0.406,
+      "n": 500
+    }
+  }
+}

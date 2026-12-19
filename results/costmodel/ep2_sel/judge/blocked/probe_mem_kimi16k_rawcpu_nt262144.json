@@ -1,0 +1,128 @@
+{
+  "model": "kimik3",
+  "ntok": 262144,
+  "tmax_requested": 65536,
+  "steps": [
+    {
+      "step": "start",
+      "alloc_gib": 0.0,
+      "reserved_gib": 0.0,
+      "peak_gib": 0.0,
+      "card_free_gib": 40.01898193359375
+    },
+    {
+      "step": "quant w1/s1",
+      "alloc_gib": 11.484375,
+      "reserved_gib": 12.16796875,
+      "peak_gib": 12.15087890625,
+      "card_free_gib": 27.74749755859375,
+      "w1_gib": 9.1875,
+      "s1_gib": 2.296875
+    },
+    {
+      "step": "quant w2/s2",
+      "alloc_gib": 17.2265625,
+      "reserved_gib": 17.580078125,
+      "peak_gib": 17.559814453125,
+      "card_free_gib": 22.33538818359375,
+      "w2_gib": 4.59375,
+      "s2_gib": 1.1484375
+    },
+    {
+      "step": "sf->required layout",
+      "alloc_gib": 14.642578125,
+      "reserved_gib": 17.814453125,
+      "peak_gib": 17.80078125,
+      "card_free_gib": 22.10101318359375,
+      "t1_gib": 0.57421875,
+      "t2_gib": 0.287109375,
+      "t1_dtype": "torch.int32",
+      "t1_shape": [
+        448,
+        6144,
+        56
+      ],
+      "t1_stride": [
+        344064,
+        1,
+        6144
+      ]
+    },
+    {
+      "step": "transform_weights (peak reset)",
+      "alloc_gib": 14.642578125,
+      "reserved_gib": 14.66796875,
+      "peak_gib": 29.28515625,
+      "card_free_gib": 25.24749755859375,
+      "l1w_gib": 9.1875,
+      "l1sf_gib": 0.57421875,
+      "l2sf_gib": 0.287109375,
+      "l1w_stride": [
+        22020096,
+        3584,
+        1
+      ],
+      "l1sf_stride": [
+        344064,
+        1,
+        6144
+      ]
+    },
+    {
+      "step": "xs = rand(ntok,H) (peak reset)",
+      "alloc_gib": 18.142578125,
+      "reserved_gib": 28.671875,
+      "peak_gib": 28.642578125,
+      "card_free_gib": 11.24359130859375,
+      "xs_gib": 3.5
+    },
+    {
+      "step": "activation casts",
+      "alloc_gib": 21.916015625,
+      "reserved_gib": 22.421875,
+      "peak_gib": 28.642578125,
+      "card_free_gib": 17.49359130859375,
+      "x8_gib": 1.75,
+      "xsf_gib": 0.0546875,
+      "xsu_gib": 0.21875,
+      "discarded_dup_fp8_gib": 1.75,
+      "dup_is_x8": false
+    },
+    {
+      "step": "del xs + flush + empty_cache",
+      "alloc_gib": 18.654434204101562,
+      "reserved_gib": 18.73046875,
+      "peak_gib": 28.642578125,
+      "card_free_gib": 21.18499755859375
+    },
+    {
+      "step": "after size query",
+      "alloc_gib": 18.654434204101562,
+      "reserved_gib": 18.73046875,
+      "peak_gib": 28.642578125,
+      "card_free_gib": 21.18499755859375
+    },
+    {
+      "step": "after screen budget",
+      "alloc_gib": 18.654434204101562,
+      "reserved_gib": 18.73046875,
+      "peak_gib": 28.642578125,
+      "card_free_gib": 21.18499755859375
+    }
+  ],
+  "token_alignment": 1920,
+  "tmax_aligned": 67200,
+  "buffer_gib": 19.04013764858246,
+  "y_gib": 0.875,
+  "total_needed_gib": 38.56957185268402,
+  "screen_budget": {
+    "isfinite_fp32_copy_gib": 1.75,
+    "card_free_now_gib": 21.18499755859375,
+    "pytorch_resident_gib": 18.654434204101562,
+    "symm_buffer_gib": 19.04013764858246,
+    "y_gib": 0.875,
+    "needed_after_this_point_gib": 21.66513764858246,
+    "headroom_gib": -0.4801400899887085,
+    "headroom_if_the_discarded_dup_were_freed_gib": 1.2698599100112915
+  }
+}

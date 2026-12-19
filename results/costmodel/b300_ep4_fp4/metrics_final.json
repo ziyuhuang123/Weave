@@ -1,0 +1,487 @@
+{
+ "qwen3.8-2.4t_fp4": {
+  "calib": {
+   "n_points": 44,
+   "kinds": [
+    "comm",
+    "concentrated",
+    "grid",
+    "imbalanced"
+   ],
+   "skipped": [],
+   "natural": false,
+   "has_routing_field": false,
+   "holdout_S_in_calib": [
+    6144,
+    12288
+   ],
+   "bms": [
+    16,
+    32,
+    64,
+    96,
+    128,
+    192
+   ]
+  },
+  "holdout": {
+   "n_cells": 9,
+   "n": 9,
+   "geomean_oracle": 1.0023289991442197,
+   "max_regret": 0.0072200408865237264,
+   "geomean_cd": 0.997644474750442,
+   "geomean_hw": 0.997644474750442,
+   "pred_abs_rel_err_median": 0.02075,
+   "spearman_min": 0.8545,
+   "mismatches": [],
+   "skipped_arms": 0,
+   "bad_accuracy": 0,
+   "runtime_check_failures": 5,
+   "runtime_wiring_ok": false,
+   "exact_feat_leakage": 0,
+   "group": "holdout"
+  },
+  "reference": {
+   "n_cells": 24,
+   "n": 24,
+   "geomean_oracle": 1.001142216873493,
+   "max_regret": 0.0068725547900148065,
+   "geomean_cd": 0.9978254920008426,
+   "geomean_hw": 0.9978254920008426,
+   "pred_abs_rel_err_median": 0.03434,
+   "spearman_min": 0.697,
+   "mismatches": [],
+   "skipped_arms": 0,
+   "bad_accuracy": 0,
+   "runtime_check_failures": 15,
+   "runtime_wiring_ok": false,
+   "exact_feat_leakage": 0,
+   "group": "reference"
+  }
+ },
+ "qwen3.5-397b_fp4": {
+  "calib": {
+   "n_points": 44,
+   "kinds": [
+    "comm",
+    "concentrated",
+    "grid",
+    "imbalanced"
+   ],
+   "skipped": [],
+   "natural": false,
+   "has_routing_field": false,
+   "holdout_S_in_calib": [
+    6144,
+    12288
+   ],
+   "bms": [
+    16,
+    32,
+    64,
+    96,
+    128,
+    192
+   ]
+  },
+  "holdout": {
+   "n_cells": 9,
+   "n": 9,
+   "geomean_oracle": 1.0093801553624666,
+   "max_regret": 0.020120091797918738,
+   "geomean_cd": 0.9989962958091753,
+   "geomean_hw": 0.9989962958091753,
+   "pred_abs_rel_err_median": 0.02048,
+   "spearman_min": 0.7818,
+   "mismatches": [],
+   "skipped_arms": 0,
+   "bad_accuracy": 0,
+   "runtime_check_failures": 4,
+   "runtime_wiring_ok": false,
+   "exact_feat_leakage": 0,
+   "group": "holdout"
+  },
+  "reference": {
+   "n_cells": 24,
+   "n": 24,
+   "geomean_oracle": 1.0023146254345594,
+   "max_regret": 0.01255747268502505,
+   "geomean_cd": 0.9982419600628515,
+   "geomean_hw": 0.9982419600628515,
+   "pred_abs_rel_err_median": 0.02795,
+   "spearman_min": 0.7576,
+   "mismatches": [],
+   "skipped_arms": 0,
+   "bad_accuracy": 0,
+   "runtime_check_failures": 16,
+   "runtime_wiring_ok": false,
+   "exact_feat_leakage": 0,
+   "group": "reference"
+  }
+ },
+ "qwen3.5-122b_fp4": {
+  "calib": {
+   "n_points": 46,
+   "kinds": [
+    "comm",
+    "concentrated",
+    "grid",
+    "imbalanced"
+   ],
+   "skipped": [],
+   "natural": false,
+   "has_routing_field": false,
+   "holdout_S_in_calib": [
+    2048,
+    6144,
+    12288
+   ],
+   "bms": [
+    16,
+    32,
+    64,
+    96,
+    128,
+    192
+   ]
+  },
+  "holdout": {
+   "n_cells": 9,
+   "n": 9,
+   "geomean_oracle": 1.0029535174844189,
+   "max_regret": 0.008566620774055345,
+   "geomean_cd": 0.9960049374917243,
+   "geomean_hw": 0.9960049374917243,
+   "pred_abs_rel_err_median": 0.01233,
+   "spearman_min": 0.7939,
+   "mismatches": [],
+   "skipped_arms": 0,
+   "bad_accuracy": 0,
+   "runtime_check_failures": 9,
+   "runtime_wiring_ok": false,
+   "exact_feat_leakage": 0,
+   "group": "holdout"
+  },
+  "reference": {
+   "n_cells": 24,
+   "n": 24,
+   "geomean_oracle": 1.0052246420199038,
+   "max_regret": 0.041611313477608824,
+   "geomean_cd": 0.9927739377457351,
+   "geomean_hw": 0.9927739377457351,
+   "pred_abs_rel_err_median": 0.02843,
+   "spearman_min": 0.2121,
+   "mismatches": [],
+   "skipped_arms": 0,
+   "bad_accuracy": 0,
+   "runtime_check_failures": 19,
+   "runtime_wiring_ok": false,
+   "exact_feat_leakage": 0,
+   "group": "reference"
+  }
+ },
+ "qwen3.5-35b_fp4": {
+  "calib": {
+   "n_points": 46,
+   "kinds": [
+    "comm",
+    "concentrated",
+    "grid",
+    "imbalanced"
+   ],
+   "skipped": [],
+   "natural": false,
+   "has_routing_field": false,
+   "holdout_S_in_calib": [
+    2048,
+    6144,
+    12288
+   ],
+   "bms": [
+    16,
+    32,
+    64,
+    96,
+    128,
+    192
+   ]
+  },
+  "holdout": {
+   "n_cells": 9,
+   "n": 9,
+   "geomean_oracle": 1.001246303685004,
+   "max_regret": 0.005434474950467116,
+   "geomean_cd": 0.9947587750586027,
+   "geomean_hw": 0.9947587750586027,
+   "pred_abs_rel_err_median": 0.01759,
+   "spearman_min": 0.903,
+   "mismatches": [],
+   "skipped_arms": 0,
+   "bad_accuracy": 0,
+   "runtime_check_failures": 4,
+   "runtime_wiring_ok": false,
+   "exact_feat_leakage": 0,
+   "group": "holdout"
+  },
+  "reference": {
+   "n_cells": 24,
+   "n": 24,
+   "geomean_oracle": 1.0040872774433836,
+   "max_regret": 0.014803590162023372,
+   "geomean_cd": 0.9932574185520022,
+   "geomean_hw": 0.9932574185520022,
+   "pred_abs_rel_err_median": 0.01955,
+   "spearman_min": 0.5636,
+   "mismatches": [],
+   "skipped_arms": 0,
+   "bad_accuracy": 0,
+   "runtime_check_failures": 17,
+   "runtime_wiring_ok": false,
+   "exact_feat_leakage": 0,
+   "group": "reference"
+  }
+ },
+ "minimax-m3_fp4": {
+  "calib": {
+   "n_points": 46,
+   "kinds": [
+    "comm",
+    "concentrated",
+    "grid",
+    "imbalanced"
+   ],
+   "skipped": [],
+   "natural": false,
+   "has_routing_field": false,
+   "holdout_S_in_calib": [
+    2048,
+    6144,
+    12288
+   ],
+   "bms": [
+    16,
+    32,
+    64,
+    96,
+    128,
+    192
+   ]
+  },
+  "holdout": {
+   "n_cells": 9,
+   "n": 9,
+   "geomean_oracle": 1.0035855415760675,
+   "max_regret": 0.021888750987250516,
+   "geomean_cd": 0.9971401610246963,
+   "geomean_hw": 0.9971401610246963,
+   "pred_abs_rel_err_median": 0.02445,
+   "spearman_min": 0.903,
+   "mismatches": [],
+   "skipped_arms": 0,
+   "bad_accuracy": 0,
+   "runtime_check_failures": 6,
+   "runtime_wiring_ok": false,
+   "exact_feat_leakage": 0,
+   "group": "holdout"
+  },
+  "reference": {
+   "n_cells": 24,
+   "n": 24,
+   "geomean_oracle": 1.009284693235767,
+   "max_regret": 0.07116701423668692,
+   "geomean_cd": 1.0006569482696883,
+   "geomean_hw": 1.0006569482696883,
+   "pred_abs_rel_err_median": 0.03775,
+   "spearman_min": 0.6,
+   "mismatches": [],
+   "skipped_arms": 0,
+   "bad_accuracy": 0,
+   "runtime_check_failures": 20,
+   "runtime_wiring_ok": false,
+   "exact_feat_leakage": 0,
+   "group": "reference"
+  }
+ },
+ "dskv4-flash_fp4": {
+  "calib": {
+   "n_points": 45,
+   "kinds": [
+    "comm",
+    "concentrated",
+    "grid",
+    "imbalanced"
+   ],
+   "skipped": [],
+   "natural": false,
+   "has_routing_field": false,
+   "holdout_S_in_calib": [],
+   "bms": [
+    16,
+    32,
+    64,
+    96,
+    128,
+    192
+   ]
+  },
+  "holdout": {
+   "n_cells": 9,
+   "n": 9,
+   "geomean_oracle": 1.0021124908984909,
+   "max_regret": 0.01917386672979071,
+   "geomean_cd": 0.9903949195359822,
+   "geomean_hw": 0.9903949195359822,
+   "pred_abs_rel_err_median": 0.02875,
+   "spearman_min": 0.7697,
+   "mismatches": [],
+   "skipped_arms": 0,
+   "bad_accuracy": 0,
+   "runtime_check_failures": 6,
+   "runtime_wiring_ok": false,
+   "exact_feat_leakage": 0,
+   "group": "holdout"
+  },
+  "reference": {
+   "n_cells": 24,
+   "n": 24,
+   "geomean_oracle": 1.0061362019442333,
+   "max_regret": 0.04814900242186604,
+   "geomean_cd": 1.00169282319053,
+   "geomean_hw": 1.00169282319053,
+   "pred_abs_rel_err_median": 0.03467,
+   "spearman_min": 0.1636,
+   "mismatches": [],
+   "skipped_arms": 0,
+   "bad_accuracy": 0,
+   "runtime_check_failures": 15,
+   "runtime_wiring_ok": false,
+   "exact_feat_leakage": 0,
+   "group": "reference"
+  }
+ },
+ "qwen3.8-2.4t_bf16": {
+  "calib": {
+   "n_points": 64,
+   "kinds": [
+    "comm",
+    "concentrated",
+    "grid",
+    "imbalanced"
+   ],
+   "skipped": [],
+   "natural": false,
+   "has_routing_field": false,
+   "holdout_S_in_calib": [
+    6144,
+    12288
+   ],
+   "bms": [
+    16,
+    32,
+    64,
+    80,
+    96,
+    128,
+    192,
+    240
+   ]
+  },
+  "holdout": {
+   "n_cells": 9,
+   "n": 9,
+   "geomean_oracle": 1.0059784385252852,
+   "max_regret": 0.031287758646729946,
+   "geomean_cd": 0.9785851279666562,
+   "geomean_hw": 0.9785851279666562,
+   "pred_abs_rel_err_median": 0.01962,
+   "spearman_min": 0.9218,
+   "mismatches": [],
+   "skipped_arms": 0,
+   "bad_accuracy": 0,
+   "runtime_check_failures": 4,
+   "runtime_wiring_ok": false,
+   "exact_feat_leakage": 0,
+   "group": "holdout"
+  },
+  "reference": {
+   "n_cells": 24,
+   "n": 24,
+   "geomean_oracle": 1.0062449075808435,
+   "max_regret": 0.026238548200726353,
+   "geomean_cd": 0.9863293278565349,
+   "geomean_hw": 0.9863293278565349,
+   "pred_abs_rel_err_median": 0.01899,
+   "spearman_min": 0.8571,
+   "mismatches": [],
+   "skipped_arms": 0,
+   "bad_accuracy": 0,
+   "runtime_check_failures": 19,
+   "runtime_wiring_ok": false,
+   "exact_feat_leakage": 0,
+   "group": "reference"
+  }
+ },
+ "minimax-m3_bf16": {
+  "calib": {
+   "n_points": 66,
+   "kinds": [
+    "comm",
+    "concentrated",
+    "grid",
+    "imbalanced"
+   ],
+   "skipped": [],
+   "natural": false,
+   "has_routing_field": false,
+   "holdout_S_in_calib": [
+    2048,
+    6144,
+    12288
+   ],
+   "bms": [
+    16,
+    32,
+    64,
+    80,
+    96,
+    128,
+    192,
+    240
+   ]
+  },
+  "holdout": {
+   "n_cells": 9,
+   "n": 9,
+   "geomean_oracle": 1.0111637665430848,
+   "max_regret": 0.0290900423534588,
+   "geomean_cd": 0.9796483639994837,
+   "geomean_hw": 0.9796483639994837,
+   "pred_abs_rel_err_median": 0.51895,
+   "spearman_min": 0.9128,
+   "mismatches": [],
+   "skipped_arms": 0,
+   "bad_accuracy": 0,
+   "runtime_check_failures": 8,
+   "runtime_wiring_ok": false,
+   "exact_feat_leakage": 0,
+   "group": "holdout"
+  },
+  "reference": {
+   "n_cells": 24,
+   "n": 24,
+   "geomean_oracle": 1.0093528763229738,
+   "max_regret": 0.04525547445255462,
+   "geomean_cd": 0.9850281927495326,
+   "geomean_hw": 0.9850281927495326,
+   "pred_abs_rel_err_median": 0.04228,
+   "spearman_min": 0.8752,
+   "mismatches": [],
+   "skipped_arms": 0,
+   "bad_accuracy": 0,
+   "runtime_check_failures": 24,
+   "runtime_wiring_ok": false,
+   "exact_feat_leakage": 0,
+   "group": "reference"
+  }
+ }
+}

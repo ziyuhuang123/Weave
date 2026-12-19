@@ -1,0 +1,51 @@
+=== granted CVD=2,3 2026-12-08T04:26:44Z
+0, 16584
+1, 17150
+2, 41474
+3, 41474
+4, 41472
+5, 41474
+6, 41474
+7, 42106
+=== equivalence tests 2026-12-08T04:26:45Z
+         [ 0.0625,  0.2500],
+         [ 1.0000,  0.0625],
+         [ 0.1250, 16.0000]]], device='cuda:0')
+args = (128, 64, (1, 32), 2), kwargs = {}
+
+    def transform_sf_into_required_layout(sf, *args, **kwargs):
+>       transformed = _native_transform_sf_into_required_layout(sf, *args, **kwargs)
+E       RuntimeError: Panic error (third-party/deep_jit/include/deep_jit/backend/cuda/kernel.hpp:55): missing CUDA CUBIN: <cache-root>/weave_moe/jit/cache/transpose_and_pack_fp32_into_ue8m0.fe0106b4cfaf938dcd48e10ebb87ba97/kernel.cubin
+E       C++ trace (most recent call first):
+E         #0 <bench-root>/SEL/SEL_q4/weave/weave_moe/_C.cpython-312-x86_64-linux-gnu.so+0xbfef1 deep_jit::cuda::Kernel::load(std::filesystem::__cxx11::path const&, deep_jit::Env const&) at third-party/deep_jit/include/deep_jit/backend/cuda/kernel.hpp:55
+E         #1 <bench-root>/SEL/SEL_q4/weave/weave_moe/_C.cpython-312-x86_64-linux-gnu.so+0x1cd132 deep_jit::Runtime<deep_jit::CUDA>::compile(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, deep_jit::cuda::CompilerOptions const&) at third-party/deep_jit/include/deep_jit/backend/cuda/backend.hpp:171
+E         #2 <bench-root>/SEL/SEL_q4/weave/weave_moe/_C.cpython-312-x86_64-linux-gnu.so+0x155f3d deep_gemm::get_mn_major_tma_aligned_packed_ue8m0_tensor(at::Tensor const&, std::optional<at::Tensor> const&) at csrc/apis/../jit_kernels/impls/smxx_layout.hpp:173
+E         #3 <bench-root>/SEL/SEL_q4/weave/weave_moe/_C.cpython-312-x86_64-linux-gnu.so+0x156ac1 deep_gemm::layout::transform_sf_into_required_layout(at::Tensor const&, int const&, int const&, std::variant<std::tuple<int, int, int>, std::tuple<int, int> > const&, std::optional<int> const&, std::optional<bool> const&, bool const&, std::optional<at::Tensor> const&) at csrc/apis/layout.hpp:74
+E         #4 <bench-root>/SEL/SEL_q4/weave/weave_moe/_C.cpython-312-x86_64-linux-gnu.so+0x211732 pybind11::cpp_function::initialize<at::Tensor (*&)(at::Tensor const&, int const&, int const&, std::variant<std::tuple<int, int, int>, std::tuple<int, int> > const&, std::optional<int> const&, std::optional<bool> const&, bool const&, std::optional<at::Tensor> const&), at::Tensor, at::Tensor const&, int const&, int const&, std::variant<std::tuple<int, int, int>, std::tuple<int, int> > const&, std::optional<int> const&, std::optional<bool> const&, bool const&, std::optional<at::Tensor> const&, pybind11::name, pybind11::scope, pybind11::sibling, pybind11::arg, pybind11::arg, pybind11::arg, pybind11::arg, pybind11::arg_v, pybind11::arg_v, pybind11::arg_v, pybind11::arg_v>(at::Tensor (*&)(at::Tensor const&, int const&, int const&, std::variant<std::tuple<int, int, int>, std::tuple<int, int> > const&, std::optional<int> const&, std::optional<bool> const&, bool const&, std::optional<at::Tensor> const&), at::Tensor (*)(at::Tensor const&, int const&, int const&, std::variant<std::tuple<int, int, int>, std::tuple<int, int> > const&, std::optional<int> const&, std::optional<bool> const&, bool const&, std::optional<at::Tensor> const&), pybind11::name const&, pybind11::scope const&, pybind11::sibling const&, pybind11::arg const&, pybind11::arg const&, pybind11::arg const&, pybind11::arg const&, pybind11::arg_v const&, pybind11::arg_v const&, pybind11::arg_v const&, pybind11::arg_v const&)::{lambda(pybind11::detail::function_call&)#3}::operator()(pybind11::detail::function_call&) const at /usr/local/lib/python3.12/dist-packages/torch/include/pybind11/cast.h:2195
+E         #5 <bench-root>/SEL/SEL_q4/weave/weave_moe/_C.cpython-312-x86_64-linux-gnu.so+0x947b9 pybind11::cpp_function::dispatcher(_object*, _object* const*, unsigned long, _object*) at /usr/local/lib/python3.12/dist-packages/torch/include/pybind11/pybind11.h:1209
+
+weave_moe/__init__.py:169: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/test_reference_on_cpu.py::test_opt_in_reference_on_cpu_is_bit_exact
+1 failed, 2 passed in 6.94s
+=== 18th cell with x8-park 2026-12-08T04:27:15Z
+card 2 free=41474 MiB (need >= 41000)
+card 3 free=41474 MiB (need >= 41000)
+=== attempt 1/1 2026-12-08T04:27:27Z
+judge f0a21e2bea05 hw=b300 arms=['weave'] gpus=['2', '3'] cells=1
+  weave screen default FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.25 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 524083 has 718.00 MiB memory in use. Including non-PyTorch memory, this process has 37.86 GiB memory in use. Proces
+  weave screen bm16 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.25 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 524083 has 718.00 MiB memory in use. Including non-PyTorch memory, this process has 37.86 GiB memory in use. Proces
+  weave screen bm32 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.25 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 524083 has 718.00 MiB memory in use. Including non-PyTorch memory, this process has 37.86 GiB memory in use. Proces
+  weave screen bm64 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.25 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 524083 has 718.00 MiB memory in use. Including non-PyTorch memory, this process has 37.86 GiB memory in use. Proces
+  weave screen bm80 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.25 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 524083 has 718.00 MiB memory in use. Including non-PyTorch memory, this process has 37.86 GiB memory in use. Proces
+  weave screen bm96 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.24 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 524083 has 718.00 MiB memory in use. Including non-PyTorch memory, this process has 37.86 GiB memory in use. Proces
+  weave screen bm128 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.25 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 524083 has 718.00 MiB memory in use. Including non-PyTorch memory, this process has 37.86 GiB memory in use. Proces
+  weave screen bm192 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.24 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 524083 has 718.00 MiB memory in use. Including non-PyTorch memory, this process has 37.86 GiB memory in use. Proces
+  weave screen bm240 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.25 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 524083 has 718.00 MiB memory in use. Including non-PyTorch memory, this process has 37.86 GiB memory in use. Proces
+  weave screen bm16+bk256 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.24 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 524083 has 718.00 MiB memory in use. Including non-PyTorch memory, this process has 37.86 GiB memory in use. Proces
+  weave screen bm32+bk256 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.25 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 524083 has 718.00 MiB memory in use. Including non-PyTorch memory, this process has 37.86 GiB memory in use. Proces
+  weave screen bm240asym FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.24 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 524083 has 718.00 MiB memory in use. Including non-PyTorch memory, this process has 37.86 GiB memory in use. Proces
+[1/1] kimik3_prefill_16384: FAILED FAIL (113s)
+done: 1 cells, 1 failed -> <bench-root>/SEL/SEL_q4/work/judge_kimi_16k_x8park.jsonl
+=== all 1 attempts without a measured median
+=== lease_x8park done 2026-12-08T04:29:57Z

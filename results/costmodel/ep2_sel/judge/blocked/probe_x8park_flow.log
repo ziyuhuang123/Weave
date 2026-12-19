@@ -1,0 +1,5 @@
+after xs 3.5
+after casts+del xs 1.859 x8.is_cuda True tracked True
+after xdq cat (x8 consumed) 2.735 x8.is_cuda True
+after reference loop 1.016 x8.is_cuda False x8.device cpu
+FINITE OK True free_gib 33.884

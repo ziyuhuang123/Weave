@@ -1,0 +1,1898 @@
+{
+ "reports": [
+  {
+   "path": "results/costmodel/knobs_amd/step9_hold_qwen3.8-2.4t.json",
+   "n_cells": 9,
+   "expected_cells": 9,
+   "cell_errors": [],
+   "skipped_arms": [],
+   "compiled_default_bad": [],
+   "arm_artifact_bad": [],
+   "runtime_bad": [],
+   "device_error_bad": [],
+   "bad_spearman_cells": [
+    {
+     "cell": "S=6144 zipf:0.7",
+     "spearman": 0.7212
+    },
+    {
+     "cell": "S=6144 zipf:1.2",
+     "spearman": 0.4667
+    },
+    {
+     "cell": "S=6144 zipf:2.0",
+     "spearman": 0.5758
+    },
+    {
+     "cell": "S=12288 zipf:0.7",
+     "spearman": 0.7091
+    },
+    {
+     "cell": "S=12288 zipf:1.2",
+     "spearman": 0.3818
+    },
+    {
+     "cell": "S=12288 zipf:2.0",
+     "spearman": 0.5758
+    }
+   ],
+   "variant_errors": {
+    "a16": {
+     "n": 9,
+     "median_abs": 0.04705,
+     "p90_abs": 0.05257,
+     "max_abs": 0.05485,
+     "median_signed": 0.04705,
+     "pass": true
+    },
+    "a32": {
+     "n": 9,
+     "median_abs": 0.02806,
+     "p90_abs": 0.036968,
+     "max_abs": 0.03856,
+     "median_signed": 0.02806,
+     "pass": true
+    },
+    "a64": {
+     "n": 9,
+     "median_abs": 0.00815,
+     "p90_abs": 0.020648000000000003,
+     "max_abs": 0.0312,
+     "median_signed": 0.00815,
+     "pass": true
+    },
+    "auto": {
+     "n": 9,
+     "median_abs": 0.07157,
+     "p90_abs": 0.103392,
+     "max_abs": 0.10968,
+     "median_signed": 0.07157,
+     "pass": false
+    },
+    "auto+bn2": {
+     "n": 9,
+     "median_abs": 0.07984,
+     "p90_abs": 0.09965800000000001,
+     "max_abs": 0.10229,
+     "median_signed": 0.07984,
+     "pass": false
+    },
+    "auto+sm0": {
+     "n": 9,
+     "median_abs": 0.08817,
+     "p90_abs": 0.11741800000000001,
+     "max_abs": 0.12105,
+     "median_signed": 0.08817,
+     "pass": false
+    },
+    "auto+w0-8": {
+     "n": 9,
+     "median_abs": 0.08874,
+     "p90_abs": 0.10328,
+     "max_abs": 0.11088,
+     "median_signed": 0.08874,
+     "pass": false
+    },
+    "f64": {
+     "n": 9,
+     "median_abs": 0.02109,
+     "p90_abs": 0.026014000000000002,
+     "max_abs": 0.03207,
+     "median_signed": 0.02109,
+     "pass": true
+    },
+    "f64+sm0": {
+     "n": 9,
+     "median_abs": 0.00922,
+     "p90_abs": 0.018746000000000002,
+     "max_abs": 0.02025,
+     "median_signed": 0.00922,
+     "pass": true
+    },
+    "f64+sm0+d16": {
+     "n": 9,
+     "median_abs": 0.03125,
+     "p90_abs": 0.050277999999999996,
+     "max_abs": 0.05183,
+     "median_signed": 0.03125,
+     "pass": true
+    }
+   },
+   "variant_metrics_pass": false,
+   "geomean_model_over_oracle": 1.0081614831484131,
+   "max_regret": 0.03303999999999996,
+   "spearman_min": 0.3818,
+   "geomean_model_over_compiled_default": 1.0,
+   "geomean_oracle_over_compiled_default": 0.9919065595394007,
+   "max_model_over_compiled_default": 1.0,
+   "n_cells_slower_than_compiled_default": 0,
+   "oracle_hits": 1,
+   "performance_pass": false,
+   "gates": {
+    "geomean_le_1_02": true,
+    "max_regret_le_5pct": true,
+    "not_slower_than_compiled_default": true,
+    "spearman_min_ge_0_8": false,
+    "variant_metrics": false
+   },
+   "integrity_pass": true,
+   "pass": false,
+   "worst_cells": [
+    {
+     "S": 12288,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 17069.931,
+     "oracle_us": 16523.973,
+     "compiled_default_us": 17069.931,
+     "regret": 0.03304,
+     "spearman": 0.5758
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 3021.155,
+     "oracle_us": 2966.435,
+     "compiled_default_us": 3021.155,
+     "regret": 0.01845,
+     "spearman": 0.903
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 3374.034,
+     "oracle_us": 3349.074,
+     "compiled_default_us": 3374.034,
+     "regret": 0.00745,
+     "spearman": 0.9273
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 6918.649,
+     "oracle_us": 6874.508,
+     "compiled_default_us": 6918.649,
+     "regret": 0.00642,
+     "spearman": 0.7212
+    }
+   ],
+   "pick_histogram": {
+    "auto": 9
+   },
+   "oracle_histogram": {
+    "auto": 1,
+    "auto+sm0": 2,
+    "auto+w0-8": 5,
+    "f64+sm0": 1
+   },
+   "holdout_coverage_ok": true,
+   "model": "qwen3.8-2.4t",
+   "set": "holdout",
+   "cells": [
+    {
+     "S": 2048,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 3021.155,
+     "oracle_us": 2966.435,
+     "compiled_default_us": 3021.155,
+     "regret": 0.01845,
+     "spearman": 0.903,
+     "model_over_oracle": 1.01845,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 3372.194,
+     "oracle_us": 3358.675,
+     "compiled_default_us": 3372.194,
+     "regret": 0.00403,
+     "spearman": 0.9273,
+     "model_over_oracle": 1.00403,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 3374.034,
+     "oracle_us": 3349.074,
+     "compiled_default_us": 3374.034,
+     "regret": 0.00745,
+     "spearman": 0.9273,
+     "model_over_oracle": 1.00745,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 6918.649,
+     "oracle_us": 6874.508,
+     "compiled_default_us": 6918.649,
+     "regret": 0.00642,
+     "spearman": 0.7212,
+     "model_over_oracle": 1.00642,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 8692.585,
+     "oracle_us": 8688.105,
+     "compiled_default_us": 8692.585,
+     "regret": 0.00052,
+     "spearman": 0.4667,
+     "model_over_oracle": 1.00052,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 9209.764,
+     "oracle_us": 9204.925,
+     "compiled_default_us": 9209.764,
+     "regret": 0.00053,
+     "spearman": 0.5758,
+     "model_over_oracle": 1.00053,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 12302.899,
+     "oracle_us": 12302.899,
+     "compiled_default_us": 12302.899,
+     "regret": 0.0,
+     "spearman": 0.7091,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 16089.613,
+     "oracle_us": 16033.894,
+     "compiled_default_us": 16089.613,
+     "regret": 0.00348,
+     "spearman": 0.3818,
+     "model_over_oracle": 1.00348,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 17069.931,
+     "oracle_us": 16523.973,
+     "compiled_default_us": 17069.931,
+     "regret": 0.03304,
+     "spearman": 0.5758,
+     "model_over_oracle": 1.03304,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    }
+   ],
+   "raw_sha256": "e2f012594ce56ada600b76b7f43ef084a16bc51fcb136400282da7004f566c5f",
+   "raw_source": "calibration source branch (raw per-round receipt not shipped)"
+  },
+  {
+   "path": "results/costmodel/knobs_amd/step9_hold_qwen3.5-35b.json",
+   "n_cells": 9,
+   "expected_cells": 9,
+   "cell_errors": [],
+   "skipped_arms": [],
+   "compiled_default_bad": [],
+   "arm_artifact_bad": [],
+   "runtime_bad": [],
+   "device_error_bad": [],
+   "bad_spearman_cells": [
+    {
+     "cell": "S=2048 zipf:0.7",
+     "spearman": 0.3697
+    },
+    {
+     "cell": "S=2048 zipf:1.2",
+     "spearman": 0.3091
+    },
+    {
+     "cell": "S=2048 zipf:2.0",
+     "spearman": 0.2727
+    },
+    {
+     "cell": "S=12288 zipf:2.0",
+     "spearman": 0.7212
+    }
+   ],
+   "variant_errors": {
+    "a16": {
+     "n": 9,
+     "median_abs": 0.02136,
+     "p90_abs": 0.042102,
+     "max_abs": 0.06051,
+     "median_signed": -0.02136,
+     "pass": true
+    },
+    "a32": {
+     "n": 9,
+     "median_abs": 0.01823,
+     "p90_abs": 0.048282000000000005,
+     "max_abs": 0.07249,
+     "median_signed": -0.01012,
+     "pass": true
+    },
+    "a64": {
+     "n": 9,
+     "median_abs": 0.01437,
+     "p90_abs": 0.04139200000000001,
+     "max_abs": 0.0898,
+     "median_signed": -0.0076,
+     "pass": true
+    },
+    "auto": {
+     "n": 9,
+     "median_abs": 0.02379,
+     "p90_abs": 0.061208000000000005,
+     "max_abs": 0.06728,
+     "median_signed": -0.00693,
+     "pass": true
+    },
+    "auto+bn2": {
+     "n": 9,
+     "median_abs": 0.03444,
+     "p90_abs": 0.070032,
+     "max_abs": 0.07952,
+     "median_signed": 0.01135,
+     "pass": true
+    },
+    "auto+sm0": {
+     "n": 9,
+     "median_abs": 0.01307,
+     "p90_abs": 0.072518,
+     "max_abs": 0.08127,
+     "median_signed": 0.00803,
+     "pass": true
+    },
+    "auto+w0-8": {
+     "n": 9,
+     "median_abs": 0.02105,
+     "p90_abs": 0.053882,
+     "max_abs": 0.05969,
+     "median_signed": -0.00553,
+     "pass": true
+    },
+    "f64": {
+     "n": 9,
+     "median_abs": 0.0171,
+     "p90_abs": 0.027430000000000003,
+     "max_abs": 0.03219,
+     "median_signed": -0.00407,
+     "pass": true
+    },
+    "f64+sm0": {
+     "n": 9,
+     "median_abs": 0.02145,
+     "p90_abs": 0.024748,
+     "max_abs": 0.0255,
+     "median_signed": -0.00345,
+     "pass": true
+    },
+    "f64+sm0+d16": {
+     "n": 9,
+     "median_abs": 0.01787,
+     "p90_abs": 0.03771,
+     "max_abs": 0.04591,
+     "median_signed": 0.011,
+     "pass": true
+    }
+   },
+   "variant_metrics_pass": true,
+   "geomean_model_over_oracle": 1.0173203833571218,
+   "max_regret": 0.09349999999999992,
+   "spearman_min": 0.2727,
+   "geomean_model_over_compiled_default": 1.0,
+   "geomean_oracle_over_compiled_default": 0.9829746276119073,
+   "max_model_over_compiled_default": 1.0,
+   "n_cells_slower_than_compiled_default": 0,
+   "oracle_hits": 3,
+   "performance_pass": false,
+   "gates": {
+    "geomean_le_1_02": true,
+    "max_regret_le_5pct": false,
+    "not_slower_than_compiled_default": true,
+    "spearman_min_ge_0_8": false,
+    "variant_metrics": true
+   },
+   "integrity_pass": true,
+   "pass": false,
+   "worst_cells": [
+    {
+     "S": 2048,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 759.678,
+     "oracle_us": 694.719,
+     "compiled_default_us": 759.678,
+     "regret": 0.0935,
+     "spearman": 0.3697
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 802.399,
+     "oracle_us": 778.199,
+     "compiled_default_us": 802.399,
+     "regret": 0.0311,
+     "spearman": 0.3091
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "f64",
+     "model_us": 885.598,
+     "oracle_us": 859.399,
+     "compiled_default_us": 885.598,
+     "regret": 0.03049,
+     "spearman": 0.2727
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 1939.597,
+     "oracle_us": 1934.257,
+     "compiled_default_us": 1939.597,
+     "regret": 0.00276,
+     "spearman": 0.9515
+    }
+   ],
+   "pick_histogram": {
+    "auto": 9
+   },
+   "oracle_histogram": {
+    "auto": 3,
+    "auto+w0-8": 3,
+    "f64": 1,
+    "f64+sm0+d16": 2
+   },
+   "holdout_coverage_ok": true,
+   "model": "qwen3.5-35b",
+   "set": "holdout",
+   "cells": [
+    {
+     "S": 2048,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 759.678,
+     "oracle_us": 694.719,
+     "compiled_default_us": 759.678,
+     "regret": 0.0935,
+     "spearman": 0.3697,
+     "model_over_oracle": 1.0935,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 802.399,
+     "oracle_us": 778.199,
+     "compiled_default_us": 802.399,
+     "regret": 0.0311,
+     "spearman": 0.3091,
+     "model_over_oracle": 1.0311,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "f64",
+     "model_us": 885.598,
+     "oracle_us": 859.399,
+     "compiled_default_us": 885.598,
+     "regret": 0.03049,
+     "spearman": 0.2727,
+     "model_over_oracle": 1.03049,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 1476.097,
+     "oracle_us": 1476.097,
+     "compiled_default_us": 1476.097,
+     "regret": 0.0,
+     "spearman": 0.903,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 1635.357,
+     "oracle_us": 1632.518,
+     "compiled_default_us": 1635.357,
+     "regret": 0.00174,
+     "spearman": 0.8788,
+     "model_over_oracle": 1.00174,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 1939.597,
+     "oracle_us": 1934.257,
+     "compiled_default_us": 1939.597,
+     "regret": 0.00276,
+     "spearman": 0.9515,
+     "model_over_oracle": 1.00276,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 2694.295,
+     "oracle_us": 2694.295,
+     "compiled_default_us": 2694.295,
+     "regret": 0.0,
+     "spearman": 0.903,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 3101.975,
+     "oracle_us": 3101.975,
+     "compiled_default_us": 3101.975,
+     "regret": 0.0,
+     "spearman": 0.8788,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 3193.935,
+     "oracle_us": 3193.895,
+     "compiled_default_us": 3193.935,
+     "regret": 1e-05,
+     "spearman": 0.7212,
+     "model_over_oracle": 1.00001,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    }
+   ],
+   "raw_sha256": "658d506d6d8a5635fb24c67184441c4dd10ac80828e8b5842aadca8c2d0ddec9",
+   "raw_source": "calibration source branch (raw per-round receipt not shipped)"
+  },
+  {
+   "path": "results/costmodel/knobs_amd/step9_hold_minimax-m3.json",
+   "n_cells": 9,
+   "expected_cells": 9,
+   "cell_errors": [],
+   "skipped_arms": [],
+   "compiled_default_bad": [],
+   "arm_artifact_bad": [],
+   "runtime_bad": [],
+   "device_error_bad": [],
+   "bad_spearman_cells": [
+    {
+     "cell": "S=2048 zipf:0.7",
+     "spearman": 0.7697
+    },
+    {
+     "cell": "S=2048 zipf:2.0",
+     "spearman": 0.7576
+    },
+    {
+     "cell": "S=6144 zipf:0.7",
+     "spearman": 0.7455
+    },
+    {
+     "cell": "S=6144 zipf:1.2",
+     "spearman": 0.7333
+    },
+    {
+     "cell": "S=6144 zipf:2.0",
+     "spearman": 0.7455
+    },
+    {
+     "cell": "S=12288 zipf:1.2",
+     "spearman": 0.7818
+    },
+    {
+     "cell": "S=12288 zipf:2.0",
+     "spearman": 0.7576
+    }
+   ],
+   "variant_errors": {
+    "a16": {
+     "n": 9,
+     "median_abs": 0.05332,
+     "p90_abs": 0.072766,
+     "max_abs": 0.07407,
+     "median_signed": 0.05332,
+     "pass": false
+    },
+    "a32": {
+     "n": 9,
+     "median_abs": 0.07441,
+     "p90_abs": 0.10879599999999999,
+     "max_abs": 0.11322,
+     "median_signed": 0.07441,
+     "pass": false
+    },
+    "a64": {
+     "n": 9,
+     "median_abs": 0.03741,
+     "p90_abs": 0.092334,
+     "max_abs": 0.09651,
+     "median_signed": 0.03741,
+     "pass": true
+    },
+    "auto": {
+     "n": 9,
+     "median_abs": 0.06971,
+     "p90_abs": 0.114256,
+     "max_abs": 0.12348,
+     "median_signed": 0.06971,
+     "pass": false
+    },
+    "auto+bn2": {
+     "n": 9,
+     "median_abs": 0.09038,
+     "p90_abs": 0.128524,
+     "max_abs": 0.13946,
+     "median_signed": 0.09038,
+     "pass": false
+    },
+    "auto+sm0": {
+     "n": 9,
+     "median_abs": 0.11177,
+     "p90_abs": 0.158442,
+     "max_abs": 0.16873,
+     "median_signed": 0.11177,
+     "pass": false
+    },
+    "auto+w0-8": {
+     "n": 9,
+     "median_abs": 0.0772,
+     "p90_abs": 0.11432200000000001,
+     "max_abs": 0.13149,
+     "median_signed": 0.0772,
+     "pass": false
+    },
+    "f64": {
+     "n": 9,
+     "median_abs": 0.04359,
+     "p90_abs": 0.09073,
+     "max_abs": 0.09541,
+     "median_signed": 0.04359,
+     "pass": true
+    },
+    "f64+sm0": {
+     "n": 9,
+     "median_abs": 0.03178,
+     "p90_abs": 0.072492,
+     "max_abs": 0.0733,
+     "median_signed": 0.03178,
+     "pass": true
+    },
+    "f64+sm0+d16": {
+     "n": 9,
+     "median_abs": 0.05845,
+     "p90_abs": 0.113012,
+     "max_abs": 0.11622,
+     "median_signed": 0.05845,
+     "pass": false
+    }
+   },
+   "variant_metrics_pass": false,
+   "geomean_model_over_oracle": 1.0066102393858063,
+   "max_regret": 0.01981999999999995,
+   "spearman_min": 0.7333,
+   "geomean_model_over_compiled_default": 1.0,
+   "geomean_oracle_over_compiled_default": 0.9934332195049802,
+   "max_model_over_compiled_default": 1.0,
+   "n_cells_slower_than_compiled_default": 0,
+   "oracle_hits": 2,
+   "performance_pass": false,
+   "gates": {
+    "geomean_le_1_02": true,
+    "max_regret_le_5pct": true,
+    "not_slower_than_compiled_default": true,
+    "spearman_min_ge_0_8": false,
+    "variant_metrics": false
+   },
+   "integrity_pass": true,
+   "pass": false,
+   "worst_cells": [
+    {
+     "S": 2048,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 2017.917,
+     "oracle_us": 1978.696,
+     "compiled_default_us": 2017.917,
+     "regret": 0.01982,
+     "spearman": 0.7576
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1420.338,
+     "oracle_us": 1395.798,
+     "compiled_default_us": 1420.338,
+     "regret": 0.01758,
+     "spearman": 0.7697
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 6308.349,
+     "oracle_us": 6265.43,
+     "compiled_default_us": 6308.349,
+     "regret": 0.00685,
+     "spearman": 0.7455
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 11106.421,
+     "oracle_us": 11041.661,
+     "compiled_default_us": 11106.421,
+     "regret": 0.00587,
+     "spearman": 0.7576
+    }
+   ],
+   "pick_histogram": {
+    "auto": 9
+   },
+   "oracle_histogram": {
+    "auto": 2,
+    "auto+bn2": 1,
+    "auto+sm0": 1,
+    "auto+w0-8": 5
+   },
+   "holdout_coverage_ok": true,
+   "model": "minimax-m3",
+   "set": "holdout",
+   "cells": [
+    {
+     "S": 2048,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1420.338,
+     "oracle_us": 1395.798,
+     "compiled_default_us": 1420.338,
+     "regret": 0.01758,
+     "spearman": 0.7697,
+     "model_over_oracle": 1.01758,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 1873.337,
+     "oracle_us": 1865.417,
+     "compiled_default_us": 1873.337,
+     "regret": 0.00425,
+     "spearman": 0.8424,
+     "model_over_oracle": 1.00425,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 2017.917,
+     "oracle_us": 1978.696,
+     "compiled_default_us": 2017.917,
+     "regret": 0.01982,
+     "spearman": 0.7576,
+     "model_over_oracle": 1.01982,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 3899.613,
+     "oracle_us": 3891.694,
+     "compiled_default_us": 3899.613,
+     "regret": 0.00203,
+     "spearman": 0.7455,
+     "model_over_oracle": 1.00203,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 5391.291,
+     "oracle_us": 5391.291,
+     "compiled_default_us": 5391.291,
+     "regret": 0.0,
+     "spearman": 0.7333,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 6308.349,
+     "oracle_us": 6265.43,
+     "compiled_default_us": 6308.349,
+     "regret": 0.00685,
+     "spearman": 0.7455,
+     "model_over_oracle": 1.00685,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 6814.468,
+     "oracle_us": 6814.468,
+     "compiled_default_us": 6814.468,
+     "regret": 0.0,
+     "spearman": 0.8788,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 9550.184,
+     "oracle_us": 9518.764,
+     "compiled_default_us": 9550.184,
+     "regret": 0.0033,
+     "spearman": 0.7818,
+     "model_over_oracle": 1.0033,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 11106.421,
+     "oracle_us": 11041.661,
+     "compiled_default_us": 11106.421,
+     "regret": 0.00587,
+     "spearman": 0.7576,
+     "model_over_oracle": 1.00587,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    }
+   ],
+   "raw_sha256": "4ee1b061273d5ef66cebf8903044d9fb8d746046dffb658e6f78e4b7f4688240",
+   "raw_source": "calibration source branch (raw per-round receipt not shipped)"
+  },
+  {
+   "path": "results/costmodel/knobs_amd/step9_hold_qwen3.5-397b.json",
+   "n_cells": 9,
+   "expected_cells": 9,
+   "cell_errors": [],
+   "skipped_arms": [],
+   "compiled_default_bad": [],
+   "arm_artifact_bad": [],
+   "runtime_bad": [],
+   "device_error_bad": [],
+   "bad_spearman_cells": [
+    {
+     "cell": "S=2048 zipf:0.7",
+     "spearman": 0.5879
+    }
+   ],
+   "variant_errors": {
+    "a16": {
+     "n": 9,
+     "median_abs": 0.01691,
+     "p90_abs": 0.027684,
+     "max_abs": 0.03022,
+     "median_signed": 0.01691,
+     "pass": true
+    },
+    "a32": {
+     "n": 9,
+     "median_abs": 0.02297,
+     "p90_abs": 0.04437,
+     "max_abs": 0.05209,
+     "median_signed": 0.02297,
+     "pass": true
+    },
+    "a64": {
+     "n": 9,
+     "median_abs": 0.01312,
+     "p90_abs": 0.024606,
+     "max_abs": 0.02927,
+     "median_signed": 0.00295,
+     "pass": true
+    },
+    "auto": {
+     "n": 9,
+     "median_abs": 0.04616,
+     "p90_abs": 0.056406,
+     "max_abs": 0.05739,
+     "median_signed": 0.04616,
+     "pass": true
+    },
+    "auto+bn2": {
+     "n": 9,
+     "median_abs": 0.06136,
+     "p90_abs": 0.068318,
+     "max_abs": 0.07671,
+     "median_signed": 0.06136,
+     "pass": false
+    },
+    "auto+sm0": {
+     "n": 9,
+     "median_abs": 0.07045,
+     "p90_abs": 0.08304,
+     "max_abs": 0.08908,
+     "median_signed": 0.07045,
+     "pass": false
+    },
+    "auto+w0-8": {
+     "n": 9,
+     "median_abs": 0.05898,
+     "p90_abs": 0.066878,
+     "max_abs": 0.07271,
+     "median_signed": 0.05898,
+     "pass": false
+    },
+    "f64": {
+     "n": 9,
+     "median_abs": 0.00955,
+     "p90_abs": 0.02607,
+     "max_abs": 0.02611,
+     "median_signed": 0.00553,
+     "pass": true
+    },
+    "f64+sm0": {
+     "n": 9,
+     "median_abs": 0.01169,
+     "p90_abs": 0.025792000000000002,
+     "max_abs": 0.02992,
+     "median_signed": 0.00058,
+     "pass": true
+    },
+    "f64+sm0+d16": {
+     "n": 9,
+     "median_abs": 0.02818,
+     "p90_abs": 0.04878,
+     "max_abs": 0.04938,
+     "median_signed": 0.02818,
+     "pass": true
+    }
+   },
+   "variant_metrics_pass": false,
+   "geomean_model_over_oracle": 1.0145556559267694,
+   "max_regret": 0.07546999999999993,
+   "spearman_min": 0.5879,
+   "geomean_model_over_compiled_default": 1.0,
+   "geomean_oracle_over_compiled_default": 0.9856524974948367,
+   "max_model_over_compiled_default": 1.0,
+   "n_cells_slower_than_compiled_default": 0,
+   "oracle_hits": 1,
+   "performance_pass": false,
+   "gates": {
+    "geomean_le_1_02": true,
+    "max_regret_le_5pct": false,
+    "not_slower_than_compiled_default": true,
+    "spearman_min_ge_0_8": false,
+    "variant_metrics": false
+   },
+   "integrity_pass": true,
+   "pass": false,
+   "worst_cells": [
+    {
+     "S": 2048,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1351.998,
+     "oracle_us": 1257.118,
+     "compiled_default_us": 1351.998,
+     "regret": 0.07547,
+     "spearman": 0.5879
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1440.858,
+     "oracle_us": 1412.118,
+     "compiled_default_us": 1440.858,
+     "regret": 0.02035,
+     "spearman": 0.9879
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1437.558,
+     "oracle_us": 1413.638,
+     "compiled_default_us": 1437.558,
+     "regret": 0.01692,
+     "spearman": 0.9515
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 5250.211,
+     "oracle_us": 5223.291,
+     "compiled_default_us": 5250.211,
+     "regret": 0.00515,
+     "spearman": 0.9636
+    }
+   ],
+   "pick_histogram": {
+    "auto": 9
+   },
+   "oracle_histogram": {
+    "auto": 1,
+    "auto+sm0": 5,
+    "auto+w0-8": 3
+   },
+   "holdout_coverage_ok": true,
+   "model": "qwen3.5-397b",
+   "set": "holdout",
+   "cells": [
+    {
+     "S": 2048,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1351.998,
+     "oracle_us": 1257.118,
+     "compiled_default_us": 1351.998,
+     "regret": 0.07547,
+     "spearman": 0.5879,
+     "model_over_oracle": 1.07547,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1437.558,
+     "oracle_us": 1413.638,
+     "compiled_default_us": 1437.558,
+     "regret": 0.01692,
+     "spearman": 0.9515,
+     "model_over_oracle": 1.01692,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1440.858,
+     "oracle_us": 1412.118,
+     "compiled_default_us": 1440.858,
+     "regret": 0.02035,
+     "spearman": 0.9879,
+     "model_over_oracle": 1.02035,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 2936.195,
+     "oracle_us": 2936.195,
+     "compiled_default_us": 2936.195,
+     "regret": 0.0,
+     "spearman": 0.9152,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 3578.714,
+     "oracle_us": 3560.534,
+     "compiled_default_us": 3578.714,
+     "regret": 0.00511,
+     "spearman": 0.8909,
+     "model_over_oracle": 1.00511,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 3737.734,
+     "oracle_us": 3729.133,
+     "compiled_default_us": 3737.734,
+     "regret": 0.00231,
+     "spearman": 0.9394,
+     "model_over_oracle": 1.00231,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 5250.211,
+     "oracle_us": 5223.291,
+     "compiled_default_us": 5250.211,
+     "regret": 0.00515,
+     "spearman": 0.9636,
+     "model_over_oracle": 1.00515,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 6531.669,
+     "oracle_us": 6512.689,
+     "compiled_default_us": 6531.669,
+     "regret": 0.00291,
+     "spearman": 0.9273,
+     "model_over_oracle": 1.00291,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 6690.849,
+     "oracle_us": 6657.969,
+     "compiled_default_us": 6690.849,
+     "regret": 0.00494,
+     "spearman": 0.9394,
+     "model_over_oracle": 1.00494,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    }
+   ],
+   "raw_sha256": "dea7e1f0da5b7111bc03bf7d6c83b9211f1f1ac2c8c52ec5ef90c4ae0d01e513",
+   "raw_source": "calibration source branch (raw per-round receipt not shipped)"
+  },
+  {
+   "path": "results/costmodel/knobs_amd/step9_hold_qwen3.5-122b.json",
+   "n_cells": 9,
+   "expected_cells": 9,
+   "cell_errors": [],
+   "skipped_arms": [],
+   "compiled_default_bad": [],
+   "arm_artifact_bad": [],
+   "runtime_bad": [],
+   "device_error_bad": [],
+   "bad_spearman_cells": [
+    {
+     "cell": "S=2048 zipf:0.7",
+     "spearman": 0.5758
+    }
+   ],
+   "variant_errors": {
+    "a16": {
+     "n": 9,
+     "median_abs": 0.00661,
+     "p90_abs": 0.016456000000000002,
+     "max_abs": 0.02688,
+     "median_signed": 0.0057,
+     "pass": true
+    },
+    "a32": {
+     "n": 9,
+     "median_abs": 0.02136,
+     "p90_abs": 0.031246000000000003,
+     "max_abs": 0.03783,
+     "median_signed": 0.02136,
+     "pass": true
+    },
+    "a64": {
+     "n": 9,
+     "median_abs": 0.00543,
+     "p90_abs": 0.030820000000000014,
+     "max_abs": 0.08658,
+     "median_signed": -0.00108,
+     "pass": true
+    },
+    "auto": {
+     "n": 9,
+     "median_abs": 0.02083,
+     "p90_abs": 0.060864,
+     "max_abs": 0.06452,
+     "median_signed": 0.01502,
+     "pass": true
+    },
+    "auto+bn2": {
+     "n": 9,
+     "median_abs": 0.02083,
+     "p90_abs": 0.053896,
+     "max_abs": 0.067,
+     "median_signed": 0.01281,
+     "pass": true
+    },
+    "auto+sm0": {
+     "n": 9,
+     "median_abs": 0.04416,
+     "p90_abs": 0.07301200000000001,
+     "max_abs": 0.10498,
+     "median_signed": 0.04416,
+     "pass": true
+    },
+    "auto+w0-8": {
+     "n": 9,
+     "median_abs": 0.02216,
+     "p90_abs": 0.04585,
+     "max_abs": 0.06701,
+     "median_signed": 0.02039,
+     "pass": true
+    },
+    "f64": {
+     "n": 9,
+     "median_abs": 0.00453,
+     "p90_abs": 0.014472000000000002,
+     "max_abs": 0.02548,
+     "median_signed": -0.00063,
+     "pass": true
+    },
+    "f64+sm0": {
+     "n": 9,
+     "median_abs": 0.0159,
+     "p90_abs": 0.018742,
+     "max_abs": 0.02095,
+     "median_signed": -0.00051,
+     "pass": true
+    },
+    "f64+sm0+d16": {
+     "n": 9,
+     "median_abs": 0.01884,
+     "p90_abs": 0.037654,
+     "max_abs": 0.04023,
+     "median_signed": 0.01884,
+     "pass": true
+    }
+   },
+   "variant_metrics_pass": true,
+   "geomean_model_over_oracle": 1.0149412592315639,
+   "max_regret": 0.0682100000000001,
+   "spearman_min": 0.5758,
+   "geomean_model_over_compiled_default": 1.0,
+   "geomean_oracle_over_compiled_default": 0.9852779584798822,
+   "max_model_over_compiled_default": 1.0,
+   "n_cells_slower_than_compiled_default": 0,
+   "oracle_hits": 0,
+   "performance_pass": false,
+   "gates": {
+    "geomean_le_1_02": true,
+    "max_regret_le_5pct": false,
+    "not_slower_than_compiled_default": true,
+    "spearman_min_ge_0_8": false,
+    "variant_metrics": true
+   },
+   "integrity_pass": true,
+   "pass": false,
+   "worst_cells": [
+    {
+     "S": 2048,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 1011.718,
+     "oracle_us": 947.118,
+     "compiled_default_us": 1011.718,
+     "regret": 0.06821,
+     "spearman": 0.5758
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1070.478,
+     "oracle_us": 1041.218,
+     "compiled_default_us": 1070.478,
+     "regret": 0.0281,
+     "spearman": 0.9394
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1138.838,
+     "oracle_us": 1111.118,
+     "compiled_default_us": 1138.838,
+     "regret": 0.02495,
+     "spearman": 0.8545
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 2492.376,
+     "oracle_us": 2482.135,
+     "compiled_default_us": 2492.376,
+     "regret": 0.00413,
+     "spearman": 0.9152
+    }
+   ],
+   "pick_histogram": {
+    "auto": 9
+   },
+   "oracle_histogram": {
+    "auto+sm0": 3,
+    "auto+w0-8": 5,
+    "f64+sm0+d16": 1
+   },
+   "holdout_coverage_ok": true,
+   "model": "qwen3.5-122b",
+   "set": "holdout",
+   "cells": [
+    {
+     "S": 2048,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 1011.718,
+     "oracle_us": 947.118,
+     "compiled_default_us": 1011.718,
+     "regret": 0.06821,
+     "spearman": 0.5758,
+     "model_over_oracle": 1.06821,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1070.478,
+     "oracle_us": 1041.218,
+     "compiled_default_us": 1070.478,
+     "regret": 0.0281,
+     "spearman": 0.9394,
+     "model_over_oracle": 1.0281,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1138.838,
+     "oracle_us": 1111.118,
+     "compiled_default_us": 1138.838,
+     "regret": 0.02495,
+     "spearman": 0.8545,
+     "model_over_oracle": 1.02495,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 1988.517,
+     "oracle_us": 1987.316,
+     "compiled_default_us": 1988.517,
+     "regret": 0.0006,
+     "spearman": 0.9879,
+     "model_over_oracle": 1.0006,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 2188.556,
+     "oracle_us": 2181.196,
+     "compiled_default_us": 2188.556,
+     "regret": 0.00337,
+     "spearman": 0.9394,
+     "model_over_oracle": 1.00337,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 2492.376,
+     "oracle_us": 2482.135,
+     "compiled_default_us": 2492.376,
+     "regret": 0.00413,
+     "spearman": 0.9152,
+     "model_over_oracle": 1.00413,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 3789.654,
+     "oracle_us": 3779.793,
+     "compiled_default_us": 3789.654,
+     "regret": 0.00261,
+     "spearman": 0.9879,
+     "model_over_oracle": 1.00261,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 4501.273,
+     "oracle_us": 4496.352,
+     "compiled_default_us": 4501.273,
+     "regret": 0.00109,
+     "spearman": 0.9758,
+     "model_over_oracle": 1.00109,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 4637.452,
+     "oracle_us": 4621.912,
+     "compiled_default_us": 4637.452,
+     "regret": 0.00336,
+     "spearman": 0.903,
+     "model_over_oracle": 1.00336,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    }
+   ],
+   "raw_sha256": "2093d69060a7ded712f336f8f5637c9f5d9f1395b91aa2b92474deb14d968506",
+   "raw_source": "calibration source branch (raw per-round receipt not shipped)"
+  },
+  {
+   "path": "results/costmodel/knobs_amd/step9_hold_dskv4-flash.json",
+   "n_cells": 9,
+   "expected_cells": 9,
+   "cell_errors": [],
+   "skipped_arms": [],
+   "compiled_default_bad": [],
+   "arm_artifact_bad": [],
+   "runtime_bad": [],
+   "device_error_bad": [],
+   "bad_spearman_cells": [
+    {
+     "cell": "S=2048 zipf:0.7",
+     "spearman": 0.7697
+    },
+    {
+     "cell": "S=6144 zipf:1.2",
+     "spearman": 0.6485
+    }
+   ],
+   "variant_errors": {
+    "a16": {
+     "n": 9,
+     "median_abs": 0.01865,
+     "p90_abs": 0.033614000000000005,
+     "max_abs": 0.04095,
+     "median_signed": 0.01865,
+     "pass": true
+    },
+    "a32": {
+     "n": 9,
+     "median_abs": 0.01706,
+     "p90_abs": 0.038068000000000005,
+     "max_abs": 0.0421,
+     "median_signed": 0.01706,
+     "pass": true
+    },
+    "a64": {
+     "n": 9,
+     "median_abs": 0.01408,
+     "p90_abs": 0.026012,
+     "max_abs": 0.02698,
+     "median_signed": -0.00686,
+     "pass": true
+    },
+    "auto": {
+     "n": 9,
+     "median_abs": 0.01826,
+     "p90_abs": 0.03321,
+     "max_abs": 0.04737,
+     "median_signed": 0.01826,
+     "pass": true
+    },
+    "auto+bn2": {
+     "n": 9,
+     "median_abs": 0.0185,
+     "p90_abs": 0.04995600000000001,
+     "max_abs": 0.09022,
+     "median_signed": 0.01467,
+     "pass": true
+    },
+    "auto+sm0": {
+     "n": 9,
+     "median_abs": 0.03785,
+     "p90_abs": 0.061410000000000006,
+     "max_abs": 0.07345,
+     "median_signed": 0.03785,
+     "pass": true
+    },
+    "auto+w0-8": {
+     "n": 9,
+     "median_abs": 0.01849,
+     "p90_abs": 0.03939600000000001,
+     "max_abs": 0.05238,
+     "median_signed": 0.01849,
+     "pass": true
+    },
+    "f64": {
+     "n": 9,
+     "median_abs": 0.01429,
+     "p90_abs": 0.020006000000000003,
+     "max_abs": 0.02719,
+     "median_signed": -0.01336,
+     "pass": true
+    },
+    "f64+sm0": {
+     "n": 9,
+     "median_abs": 0.02034,
+     "p90_abs": 0.043726000000000015,
+     "max_abs": 0.12263,
+     "median_signed": -0.02034,
+     "pass": true
+    },
+    "f64+sm0+d16": {
+     "n": 9,
+     "median_abs": 0.02405,
+     "p90_abs": 0.029964,
+     "max_abs": 0.03666,
+     "median_signed": 0.0065,
+     "pass": true
+    }
+   },
+   "variant_metrics_pass": true,
+   "geomean_model_over_oracle": 1.0067372236574894,
+   "max_regret": 0.025479999999999947,
+   "spearman_min": 0.6485,
+   "geomean_model_over_compiled_default": 0.997408306569006,
+   "geomean_oracle_over_compiled_default": 0.9907326359080231,
+   "max_model_over_compiled_default": 1.0,
+   "n_cells_slower_than_compiled_default": 0,
+   "oracle_hits": 1,
+   "performance_pass": false,
+   "gates": {
+    "geomean_le_1_02": true,
+    "max_regret_le_5pct": true,
+    "not_slower_than_compiled_default": true,
+    "spearman_min_ge_0_8": false,
+    "variant_metrics": true
+   },
+   "integrity_pass": true,
+   "pass": false,
+   "worst_cells": [
+    {
+     "S": 2048,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1490.798,
+     "oracle_us": 1453.757,
+     "compiled_default_us": 1490.798,
+     "regret": 0.02548,
+     "spearman": 0.9758
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 3771.973,
+     "oracle_us": 3737.814,
+     "compiled_default_us": 3771.973,
+     "regret": 0.00914,
+     "spearman": 0.9636
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1406.418,
+     "oracle_us": 1394.217,
+     "compiled_default_us": 1406.418,
+     "regret": 0.00875,
+     "spearman": 0.9515
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 2558.035,
+     "oracle_us": 2542.696,
+     "compiled_default_us": 2558.035,
+     "regret": 0.00603,
+     "spearman": 0.8545
+    }
+   ],
+   "pick_histogram": {
+    "auto": 8,
+    "auto+sm0": 1
+   },
+   "oracle_histogram": {
+    "auto+sm0": 3,
+    "auto+w0-8": 6
+   },
+   "holdout_coverage_ok": true,
+   "model": "dskv4-flash",
+   "set": "holdout",
+   "cells": [
+    {
+     "S": 2048,
+     "routing": "zipf:0.7",
+     "pick": "auto+sm0",
+     "oracle": "auto+sm0",
+     "model_us": 1203.577,
+     "oracle_us": 1203.577,
+     "compiled_default_us": 1232.018,
+     "regret": 0.0,
+     "spearman": 0.7697,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 0.97692,
+     "runtime_ok": true
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1406.418,
+     "oracle_us": 1394.217,
+     "compiled_default_us": 1406.418,
+     "regret": 0.00875,
+     "spearman": 0.9515,
+     "model_over_oracle": 1.00875,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 2048,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1490.798,
+     "oracle_us": 1453.757,
+     "compiled_default_us": 1490.798,
+     "regret": 0.02548,
+     "spearman": 0.9758,
+     "model_over_oracle": 1.02548,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 2558.035,
+     "oracle_us": 2542.696,
+     "compiled_default_us": 2558.035,
+     "regret": 0.00603,
+     "spearman": 0.8545,
+     "model_over_oracle": 1.00603,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 3103.955,
+     "oracle_us": 3096.235,
+     "compiled_default_us": 3103.955,
+     "regret": 0.00249,
+     "spearman": 0.6485,
+     "model_over_oracle": 1.00249,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 6144,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 3771.973,
+     "oracle_us": 3737.814,
+     "compiled_default_us": 3771.973,
+     "regret": 0.00914,
+     "spearman": 0.9636,
+     "model_over_oracle": 1.00914,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:0.7",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 5026.991,
+     "oracle_us": 5015.951,
+     "compiled_default_us": 5026.991,
+     "regret": 0.0022,
+     "spearman": 0.9879,
+     "model_over_oracle": 1.0022,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:1.2",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 6369.85,
+     "oracle_us": 6361.789,
+     "compiled_default_us": 6369.85,
+     "regret": 0.00127,
+     "spearman": 0.9152,
+     "model_over_oracle": 1.00127,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 12288,
+     "routing": "zipf:2.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 6593.489,
+     "oracle_us": 6557.328,
+     "compiled_default_us": 6593.489,
+     "regret": 0.00551,
+     "spearman": 0.9394,
+     "model_over_oracle": 1.00551,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    }
+   ],
+   "raw_sha256": "027f64530348bcc46a4ff832c1b8ed389fc4bb34123d4c32cf576ff23330cc27",
+   "raw_source": "calibration source branch (raw per-round receipt not shipped)"
+  }
+ ],
+ "all_pass": false
+}

@@ -1,0 +1,165 @@
+{
+  "schema": "weave_costmodel_hwmodel/v1",
+  "hw_id": "sm103_nvidia_b300_148sm_ep4",
+  "precision": "fp4xfp4",
+  "family": "blackwell",
+  "num_sms": 148,
+  "b_mem": 5979.4386,
+  "b_epi": 6595.06,
+  "t_hoff": 0.0,
+  "t0": 110.3229,
+  "p_peak": 9000.0,
+  "comm_in_eff": {
+    "4": 1.0,
+    "8": 1.0
+  },
+  "comm_out_eff": {
+    "4": 0.421121,
+    "8": 0.421121
+  },
+  "tc_dw_eff": {
+    "4": 1.0,
+    "8": 1.0
+  },
+  "hot_straggler": 0.0,
+  "epi_hidden": true,
+  "guard_residual": 0.02,
+  "fit_models": [
+    "minimax-m3",
+    "dskv4-flash",
+    "qwen3.5-35b",
+    "qwen3.5-122b",
+    "qwen3.5-397b",
+    "qwen3.8-2.4t"
+  ],
+  "fit_rms_rel": 0.1331,
+  "variants": [
+    {
+      "name": "bm16",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16:8",
+        "WEAVE_GEMM2_CONFIG": "16:8"
+      },
+      "block_m": 16,
+      "block_m2": 16,
+      "adaptive_plan": false
+    },
+    {
+      "name": "bm32",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "32:16",
+        "WEAVE_GEMM2_CONFIG": "32:16"
+      },
+      "block_m": 32,
+      "block_m2": 32,
+      "adaptive_plan": false
+    },
+    {
+      "name": "bm64",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "64:16",
+        "WEAVE_GEMM2_CONFIG": "64:16"
+      },
+      "block_m": 64,
+      "block_m2": 64,
+      "adaptive_plan": false
+    },
+    {
+      "name": "bm96",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "96:16",
+        "WEAVE_GEMM2_CONFIG": "96:16"
+      },
+      "block_m": 96,
+      "block_m2": 96,
+      "adaptive_plan": false
+    },
+    {
+      "name": "bm128",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "128:32",
+        "WEAVE_GEMM2_CONFIG": "128:32"
+      },
+      "block_m": 128,
+      "block_m2": 128,
+      "adaptive_plan": false
+    },
+    {
+      "name": "bm192",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "192:32",
+        "WEAVE_GEMM2_CONFIG": "192:32"
+      },
+      "block_m": 192,
+      "block_m2": 192,
+      "adaptive_plan": false
+    },
+    {
+      "name": "bm64+d128",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "64:16",
+        "WEAVE_GEMM2_CONFIG": "64:16",
+        "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+      },
+      "block_m": 64,
+      "block_m2": 64,
+      "adaptive_plan": false
+    },
+    {
+      "name": "bm96+d128",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "96:16",
+        "WEAVE_GEMM2_CONFIG": "96:16",
+        "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+      },
+      "block_m": 96,
+      "block_m2": 96,
+      "adaptive_plan": false
+    },
+    {
+      "name": "bm128+d128",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "128:32",
+        "WEAVE_GEMM2_CONFIG": "128:32",
+        "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+      },
+      "block_m": 128,
+      "block_m2": 128,
+      "adaptive_plan": false
+    },
+    {
+      "name": "bm192+d128",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "192:32",
+        "WEAVE_GEMM2_CONFIG": "192:32",
+        "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+      },
+      "block_m": 192,
+      "block_m2": 192,
+      "adaptive_plan": false
+    }
+  ],
+  "b_combine": 5688.5995,
+  "cluster_size": 2,
+  "alpha_wave": 0.0,
+  "l2_bytes": 132644864,
+  "rho0": 0.0,
+  "kappa_l2": 1.0,
+  "s_sm": 0.0,
+  "c_cont": 0.0,
+  "per_expert_tau": true,
+  "additive_reload": true,
+  "unified_tile": true,
+  "sym_epi_overlap": true,
+  "rd_concurrent": true,
+  "monotonic_bw": true,
+  "gamma_epi": 0.05,
+  "cold_exp_w": 0.0,
+  "warp_in_eff": 0.997994,
+  "fab_in_eff": 0.973321,
+  "smem_pull_eff": 1.0,
+  "t_atom_us": 2.800628,
+  "pad_frac": 0.15,
+  "epi1_pen": 1.0,
+  "params_state": "Unified Physical Cost Model V5-Final (Route A, spec NVFP4 P_peak=9000 TFLOP/s, zero p-norm, zero per-BM P_tc)"
+}

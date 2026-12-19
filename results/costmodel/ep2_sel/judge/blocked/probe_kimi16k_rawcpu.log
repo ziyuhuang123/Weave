@@ -1,0 +1,29 @@
+=== probe kimik3 ntok=262144 tmax=65536 2026-12-07T23:27:23Z
+start                              alloc=  0.000 reserved=  0.000 peak=  0.000 card_free= 40.019
+quant w1/s1                        alloc= 11.484 reserved= 12.168 peak= 12.151 card_free= 27.747
+quant w2/s2                        alloc= 17.227 reserved= 17.580 peak= 17.560 card_free= 22.335
+sf->required layout                alloc= 14.643 reserved= 17.814 peak= 17.801 card_free= 22.101
+transform_weights (peak reset)     alloc= 14.643 reserved= 14.668 peak= 29.285 card_free= 25.247
+xs = rand(ntok,H) (peak reset)     alloc= 18.143 reserved= 28.672 peak= 28.643 card_free= 11.244
+activation casts                   alloc= 21.916 reserved= 22.422 peak= 28.643 card_free= 17.494
+del xs + flush + empty_cache       alloc= 18.654 reserved= 18.730 peak= 28.643 card_free= 21.185
+token_alignment=1920 tmax_aligned=67200 symm_buffer=19.040 GiB  y=0.875 GiB  resident+buffer+y=38.570 GiB
+after size query                   alloc= 18.654 reserved= 18.730 peak= 28.643 card_free= 21.185
+[screen budget] isfinite_fp32_copy_gib=1.750  card_free_now_gib=21.185  pytorch_resident_gib=18.654  symm_buffer_gib=19.040  y_gib=0.875  needed_after_this_point_gib=21.665  headroom_gib=-0.480  headroom_if_the_discarded_dup_were_freed_gib=1.270
+after screen budget                alloc= 18.654 reserved= 18.730 peak= 28.643 card_free= 21.185
+wrote <bench-root>/SEL/SEL_q4/work/probe_mem_kimi16k_rawcpu_nt262144.json
+=== probe kimik3 ntok=196608 tmax=65536 2026-12-07T23:28:05Z
+start                              alloc=  0.000 reserved=  0.000 peak=  0.000 card_free= 40.019
+quant w1/s1                        alloc= 11.484 reserved= 12.168 peak= 12.151 card_free= 27.748
+quant w2/s2                        alloc= 17.227 reserved= 17.580 peak= 17.560 card_free= 22.335
+sf->required layout                alloc= 14.643 reserved= 17.814 peak= 17.801 card_free= 22.101
+transform_weights (peak reset)     alloc= 14.643 reserved= 14.668 peak= 29.285 card_free= 25.247
+xs = rand(ntok,H) (peak reset)     alloc= 17.268 reserved= 25.176 peak= 25.143 card_free= 14.740
+activation casts                   alloc= 20.098 reserved= 20.664 peak= 25.143 card_free= 19.251
+del xs + flush + empty_cache       alloc= 17.711 reserved= 17.812 peak= 25.143 card_free= 22.103
+token_alignment=1920 tmax_aligned=67200 symm_buffer=19.040 GiB  y=0.875 GiB  resident+buffer+y=37.626 GiB
+after size query                   alloc= 17.711 reserved= 17.812 peak= 25.143 card_free= 22.103
+[screen budget] isfinite_fp32_copy_gib=1.750  card_free_now_gib=22.103  pytorch_resident_gib=17.711  symm_buffer_gib=19.040  y_gib=0.875  needed_after_this_point_gib=21.665  headroom_gib=0.438  headroom_if_the_discarded_dup_were_freed_gib=1.750
+after screen budget                alloc= 17.711 reserved= 17.812 peak= 25.143 card_free= 22.103
+wrote <bench-root>/SEL/SEL_q4/work/probe_mem_kimi16k_rawcpu_nt196608.json
+=== lease4 done 2026-12-07T23:28:33Z

@@ -1,0 +1,46 @@
+{
+ "summary": {
+  "n_cells": 1,
+  "n_over_2pct": 0,
+  "regret_sampled_max": 0.003281030847230859,
+  "regret_nosample_max": 0.003281030847230859
+ },
+ "cells": [
+  {
+   "model": "qwen38",
+   "S": 32768,
+   "phase": "prefill",
+   "size": 4096,
+   "route_file": "qwen38max_S262144.pt",
+   "tuning": [
+    0,
+    32768,
+    131072,
+    163840
+   ],
+   "n_candidates": 12,
+   "judge_oracle": "bm240",
+   "judge_oracle_us": 7809.751868247986,
+   "judge_chosen": "default",
+   "judge_reported_us": 8008.058041334152,
+   "entry_picks": [
+    "bm240asym",
+    "bm240asym",
+    "bm240asym",
+    "bm240asym"
+   ],
+   "entry_nosample_pick": "bm240asym",
+   "entry_full_set_picks": [
+    "bm240asym",
+    "bm240asym",
+    "bm240asym",
+    "bm240asym"
+   ],
+   "regret_sampled_max": 0.003281030847230859,
+   "regret_sampled_mean": 0.003281030847230859,
+   "regret_nosample": 0.003281030847230859,
+   "cos": 0.999689223258277,
+   "cos_gate": true
+  }
+ ]
+}

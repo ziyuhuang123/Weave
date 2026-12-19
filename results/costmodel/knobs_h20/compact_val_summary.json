@@ -1,0 +1,202 @@
+{
+ "models": {
+  "qwen3.8-2.4t": {
+   "calib_kinds": {
+    "grid": 31,
+    "comm": 4,
+    "concentrated": 2
+   },
+   "n_variants": 22,
+   "skipped": [],
+   "holdout": {
+    "geomean_model_over_oracle": 1.00229,
+    "max_regret": 0.01201,
+    "geomean_model_over_compiled_default": 0.90875,
+    "model_oracle_frac": 0.55556,
+    "pred_abs_rel_err_median": 0.01673,
+    "spearman_median": 0.93,
+    "runtime_check_failures": 0,
+    "n_cells": 9,
+    "min_cos": 0.999634,
+    "n_err_cells": 0
+   },
+   "ref": {
+    "geomean_model_over_oracle": 1.00451,
+    "max_regret": 0.0255,
+    "geomean_model_over_compiled_default": 0.83749,
+    "model_oracle_frac": 0.08333,
+    "pred_abs_rel_err_median": 0.01537,
+    "spearman_median": 0.9498,
+    "runtime_check_failures": 0,
+    "n_cells": 24,
+    "min_cos": 0.999634,
+    "n_err_cells": 0
+   }
+  },
+  "qwen3.5-397b": {
+   "calib_kinds": {
+    "grid": 31,
+    "comm": 4,
+    "concentrated": 2
+   },
+   "n_variants": 22,
+   "skipped": [],
+   "holdout": {
+    "geomean_model_over_oracle": 1.00539,
+    "max_regret": 0.01675,
+    "geomean_model_over_compiled_default": 0.93841,
+    "model_oracle_frac": 0.22222,
+    "pred_abs_rel_err_median": 0.03206,
+    "spearman_median": 0.9458,
+    "runtime_check_failures": 0,
+    "n_cells": 9,
+    "min_cos": 0.999628,
+    "n_err_cells": 0
+   },
+   "ref": {
+    "geomean_model_over_oracle": 1.00374,
+    "max_regret": 0.02475,
+    "geomean_model_over_compiled_default": 0.87315,
+    "model_oracle_frac": 0.70833,
+    "pred_abs_rel_err_median": 0.01119,
+    "spearman_median": 0.9627,
+    "runtime_check_failures": 0,
+    "n_cells": 24,
+    "min_cos": 0.999633,
+    "n_err_cells": 0
+   }
+  },
+  "qwen3.5-122b": {
+   "calib_kinds": {
+    "grid": 33,
+    "comm": 4,
+    "concentrated": 2
+   },
+   "n_variants": 19,
+   "skipped": [],
+   "holdout": {
+    "geomean_model_over_oracle": 1.0282,
+    "max_regret": 0.10546,
+    "geomean_model_over_compiled_default": 0.99472,
+    "model_oracle_frac": 0.55556,
+    "pred_abs_rel_err_median": 0.03024,
+    "spearman_median": 0.9281,
+    "runtime_check_failures": 0,
+    "n_cells": 9,
+    "min_cos": 0.999631,
+    "n_err_cells": 0
+   },
+   "ref": {
+    "geomean_model_over_oracle": 1.00666,
+    "max_regret": 0.03718,
+    "geomean_model_over_compiled_default": 0.94448,
+    "model_oracle_frac": 0.625,
+    "pred_abs_rel_err_median": 0.01514,
+    "spearman_median": 0.9621,
+    "runtime_check_failures": 0,
+    "n_cells": 24,
+    "min_cos": 0.99963,
+    "n_err_cells": 0
+   }
+  },
+  "qwen3.5-35b": {
+   "calib_kinds": {
+    "grid": 33,
+    "comm": 4,
+    "concentrated": 2
+   },
+   "n_variants": 21,
+   "skipped": [],
+   "holdout": {
+    "geomean_model_over_oracle": 1.01557,
+    "max_regret": 0.08366,
+    "geomean_model_over_compiled_default": 0.93083,
+    "model_oracle_frac": 0.55556,
+    "pred_abs_rel_err_median": 0.03111,
+    "spearman_median": 0.8883,
+    "runtime_check_failures": 0,
+    "n_cells": 9,
+    "min_cos": 0.999623,
+    "n_err_cells": 0
+   },
+   "ref": {
+    "geomean_model_over_oracle": 1.00792,
+    "max_regret": 0.10607,
+    "geomean_model_over_compiled_default": 0.88951,
+    "model_oracle_frac": 0.75,
+    "pred_abs_rel_err_median": 0.0222,
+    "spearman_median": 0.8883,
+    "runtime_check_failures": 0,
+    "n_cells": 24,
+    "min_cos": 0.999622,
+    "n_err_cells": 0
+   }
+  },
+  "minimax-m3": {
+   "calib_kinds": {
+    "grid": 33,
+    "comm": 4,
+    "concentrated": 2
+   },
+   "n_variants": 21,
+   "skipped": [],
+   "holdout": {
+    "geomean_model_over_oracle": 1.00029,
+    "max_regret": 0.00229,
+    "geomean_model_over_compiled_default": 0.97296,
+    "model_oracle_frac": 0.77778,
+    "pred_abs_rel_err_median": 0.02504,
+    "spearman_median": 0.8792,
+    "runtime_check_failures": 0,
+    "n_cells": 9,
+    "min_cos": 0.999639,
+    "n_err_cells": 0
+   },
+   "ref": {
+    "geomean_model_over_oracle": 1.00457,
+    "max_regret": 0.03687,
+    "geomean_model_over_compiled_default": 0.92489,
+    "model_oracle_frac": 0.58333,
+    "pred_abs_rel_err_median": 0.01065,
+    "spearman_median": 0.8942,
+    "runtime_check_failures": 0,
+    "n_cells": 24,
+    "min_cos": 0.999636,
+    "n_err_cells": 0
+   }
+  },
+  "dskv4-flash": {
+   "calib_kinds": {
+    "grid": 32,
+    "comm": 4,
+    "concentrated": 2
+   },
+   "n_variants": 22,
+   "skipped": [],
+   "holdout": {
+    "geomean_model_over_oracle": 1.00053,
+    "max_regret": 0.00265,
+    "geomean_model_over_compiled_default": 0.94731,
+    "model_oracle_frac": 0.66667,
+    "pred_abs_rel_err_median": 0.0165,
+    "spearman_median": 0.9266,
+    "runtime_check_failures": 0,
+    "n_cells": 9,
+    "min_cos": 0.999635,
+    "n_err_cells": 0
+   },
+   "ref": {
+    "geomean_model_over_oracle": 1.00496,
+    "max_regret": 0.06178,
+    "geomean_model_over_compiled_default": 0.93438,
+    "model_oracle_frac": 0.45833,
+    "pred_abs_rel_err_median": 0.01144,
+    "spearman_median": 0.9244,
+    "runtime_check_failures": 0,
+    "n_cells": 24,
+    "min_cos": 0.999636,
+    "n_err_cells": 0
+   }
+  }
+ }
+}

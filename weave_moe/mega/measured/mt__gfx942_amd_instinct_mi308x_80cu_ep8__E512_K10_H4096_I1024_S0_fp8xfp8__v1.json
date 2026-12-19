@@ -1,0 +1,177 @@
+{
+ "schema": "weave_measured/v1",
+ "hw_id": "gfx942_amd_instinct_mi308x_80cu_ep8",
+ "model": {
+  "E": 512,
+  "K": 10,
+  "H": 4096,
+  "I": 1024,
+  "shared": 0,
+  "mma_type": "fp8xfp8",
+  "ep": 8,
+  "kernel_base": "v1"
+ },
+ "kernel_base": "v1",
+ "variants": [
+  {
+   "n": "a16",
+   "env": {
+    "WEAVE_ADAPT_BM": "0",
+    "WEAVE_GEMM1_CONFIG": "16",
+    "WEAVE_GEMM2_CONFIG": "16"
+   }
+  },
+  {
+   "n": "a32",
+   "env": {
+    "WEAVE_ADAPT_BM": "0",
+    "WEAVE_GEMM1_CONFIG": "32",
+    "WEAVE_GEMM2_CONFIG": "32"
+   }
+  },
+  {
+   "n": "a64",
+   "env": {
+    "WEAVE_ADAPT_BM": "0",
+    "WEAVE_GEMM1_CONFIG": "64",
+    "WEAVE_GEMM2_CONFIG": "64"
+   }
+  },
+  {
+   "n": "f64",
+   "env": {
+    "WEAVE_ADAPT_BM": "0"
+   }
+  },
+  {
+   "n": "f64+sm0",
+   "env": {
+    "WEAVE_ADAPT_BM": "0",
+    "WEAVE_SM0_STREAM_SCHED": "1",
+    "WEAVE_BN2_MODE": "128",
+    "WEAVE_S2_NGROUP_MODE": "4"
+   }
+  },
+  {
+   "n": "f64+sm0+d16",
+   "env": {
+    "WEAVE_ADAPT_BM": "0",
+    "WEAVE_SM0_STREAM_SCHED": "1",
+    "WEAVE_BN2_MODE": "128",
+    "WEAVE_S2_NGROUP_MODE": "4",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "16",
+    "WEAVE_SCATTER_ACTIVE_SMS": "64"
+   }
+  },
+  {
+   "n": "auto",
+   "env": {}
+  },
+  {
+   "n": "auto+sm0",
+   "env": {
+    "WEAVE_SM0_STREAM_SCHED": "1",
+    "WEAVE_BN2_MODE": "128",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "16",
+    "WEAVE_SCATTER_ACTIVE_SMS": "64"
+   }
+  },
+  {
+   "n": "auto+bn2",
+   "env": {
+    "WEAVE_BN2_MODE": "128",
+    "WEAVE_S2_NGROUP_MODE": "4",
+    "WEAVE_CU_WAVE_SPLIT": "0-8",
+    "WEAVE_SCATTER_OWNER": "epilogue_only",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "48",
+    "WEAVE_V_HEAD": "8"
+   }
+  },
+  {
+   "n": "auto+w0-8",
+   "env": {
+    "WEAVE_CU_WAVE_SPLIT": "0-8",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "48"
+   }
+  }
+ ],
+ "points": [
+  {
+   "S": 16,
+   "rt": "paper",
+   "f": [
+    160.0,
+    0.1,
+    0.158203,
+    2.05,
+    0.55,
+    1.0,
+    0.0
+   ],
+   "us": [
+    301.902,
+    292.593,
+    289.653,
+    284.952,
+    306.183,
+    299.973,
+    282.243,
+    293.653,
+    290.703,
+    270.772
+   ]
+  },
+  {
+   "S": 128,
+   "rt": "paper",
+   "f": [
+    1280.0,
+    0.054688,
+    0.617188,
+    1.55625,
+    0.7,
+    1.0,
+    0.0
+   ],
+   "us": [
+    604.515,
+    547.145,
+    548.025,
+    539.635,
+    665.376,
+    661.076,
+    511.325,
+    617.866,
+    681.066,
+    510.225
+   ]
+  },
+  {
+   "S": 1024,
+   "rt": "paper",
+   "f": [
+    10240.0,
+    0.033789,
+    0.945312,
+    1.376562,
+    0.7875,
+    1.0,
+    0.0
+   ],
+   "us": [
+    943.239,
+    874.587,
+    861.357,
+    851.547,
+    1031.369,
+    1018.229,
+    807.087,
+    972.249,
+    962.399,
+    805.907
+   ]
+  }
+ ],
+ "policy": {},
+ "source": "bench_race_ep8 pin ablation on paper routing (AMD8_ds)"
+}

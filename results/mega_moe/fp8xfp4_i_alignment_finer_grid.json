@@ -1,0 +1,132 @@
+{
+ "schema": "weave_mega_moe_fp8xfp4_i_alignment_evidence/v1",
+ "command": "python tests/test_mega_moe_fp8xfp4_i_alignment.py --bases v1,v2 --intermediates 256,384,640,1024,1280 --out <json>  (under gpu4.sh -n 1)",
+ "note": "Finer grid confirming the exact per-base rule. EP1 on b300 (sm103, 148 SM), H=2048, E=8, K=2, S=256, fp8xfp4, uniform routing; each combination in its own subprocess, compared against the FP32 reference. v1 builds only at I=1024 (2*512); I=256/384/640/1280 all fail with the 16B TMA alignment assertion, so v1 requires I%512==0. v2 builds and matches the reference at every I tested, including 384 and 640 (multiples of 128 but not of 256) and 1280, so v2 requires I%128==0. CAVEAT: in this run the harness probed ops.supports_moe_config before setting WEAVE_KERNEL_BASE, so the ops_supported column reflected the ambient base and has been omitted here; the constructed/launched/cos columns are the measured kernel behaviour and are unaffected. The harness ordering is fixed in the same commit.",
+ "hidden": 2048,
+ "num_experts": 8,
+ "num_topk": 2,
+ "global_tokens": 256,
+ "ep": 1,
+ "records": [
+  {
+   "kernel_base": "v1",
+   "hidden": 2048,
+   "intermediate": 256,
+   "precision_reason": null,
+   "hw_id": "sm103_nvidia_b300_148sm_ep1",
+   "constructed": false,
+   "construct_error": "RuntimeError: Assertion error (weave_moe/include/deep_gemm/layout/mega_moe.cuh:390): num_bytes % 16 == 0 or not require_tma_alignment"
+  },
+  {
+   "kernel_base": "v1",
+   "hidden": 2048,
+   "intermediate": 384,
+   "precision_reason": null,
+   "hw_id": "sm103_nvidia_b300_148sm_ep1",
+   "constructed": false,
+   "construct_error": "RuntimeError: Assertion error (weave_moe/include/deep_gemm/layout/mega_moe.cuh:390): num_bytes % 16 == 0 or not require_tma_alignment"
+  },
+  {
+   "kernel_base": "v1",
+   "hidden": 2048,
+   "intermediate": 640,
+   "precision_reason": null,
+   "hw_id": "sm103_nvidia_b300_148sm_ep1",
+   "constructed": false,
+   "construct_error": "RuntimeError: Assertion error (weave_moe/include/deep_gemm/layout/mega_moe.cuh:390): num_bytes % 16 == 0 or not require_tma_alignment"
+  },
+  {
+   "kernel_base": "v1",
+   "hidden": 2048,
+   "intermediate": 1024,
+   "precision_reason": null,
+   "hw_id": "sm103_nvidia_b300_148sm_ep1",
+   "buffer_class": "SymmBuffer",
+   "buffer_kernel_base": "v1",
+   "constructed": true,
+   "launched": true,
+   "cos": 0.9968441724777222,
+   "all_finite": true,
+   "correct": true
+  },
+  {
+   "kernel_base": "v1",
+   "hidden": 2048,
+   "intermediate": 1280,
+   "precision_reason": null,
+   "hw_id": "sm103_nvidia_b300_148sm_ep1",
+   "constructed": false,
+   "construct_error": "RuntimeError: Assertion error (weave_moe/include/deep_gemm/layout/mega_moe.cuh:390): num_bytes % 16 == 0 or not require_tma_alignment"
+  },
+  {
+   "kernel_base": "v2",
+   "hidden": 2048,
+   "intermediate": 256,
+   "precision_reason": null,
+   "hw_id": "sm103_nvidia_b300_148sm_ep1",
+   "buffer_class": "SymmBuffer",
+   "buffer_kernel_base": "v2",
+   "constructed": true,
+   "launched": true,
+   "cos": 0.9969019889831543,
+   "all_finite": true,
+   "correct": true
+  },
+  {
+   "kernel_base": "v2",
+   "hidden": 2048,
+   "intermediate": 384,
+   "precision_reason": null,
+   "hw_id": "sm103_nvidia_b300_148sm_ep1",
+   "buffer_class": "SymmBuffer",
+   "buffer_kernel_base": "v2",
+   "constructed": true,
+   "launched": true,
+   "cos": 0.9968549013137817,
+   "all_finite": true,
+   "correct": true
+  },
+  {
+   "kernel_base": "v2",
+   "hidden": 2048,
+   "intermediate": 640,
+   "precision_reason": null,
+   "hw_id": "sm103_nvidia_b300_148sm_ep1",
+   "buffer_class": "SymmBuffer",
+   "buffer_kernel_base": "v2",
+   "constructed": true,
+   "launched": true,
+   "cos": 0.9968270063400269,
+   "all_finite": true,
+   "correct": true
+  },
+  {
+   "kernel_base": "v2",
+   "hidden": 2048,
+   "intermediate": 1024,
+   "precision_reason": null,
+   "hw_id": "sm103_nvidia_b300_148sm_ep1",
+   "buffer_class": "SymmBuffer",
+   "buffer_kernel_base": "v2",
+   "constructed": true,
+   "launched": true,
+   "cos": 0.9968441724777222,
+   "all_finite": true,
+   "correct": true
+  },
+  {
+   "kernel_base": "v2",
+   "hidden": 2048,
+   "intermediate": 1280,
+   "precision_reason": null,
+   "hw_id": "sm103_nvidia_b300_148sm_ep1",
+   "buffer_class": "SymmBuffer",
+   "buffer_kernel_base": "v2",
+   "constructed": true,
+   "launched": true,
+   "cos": 0.9968472719192505,
+   "all_finite": true,
+   "correct": true
+  }
+ ]
+}

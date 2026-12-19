@@ -1,0 +1,3300 @@
+{
+ "reports": [
+  {
+   "path": "results/costmodel/knobs_amd/step9_val_qwen3.8-2.4t.json",
+   "n_cells": 24,
+   "expected_cells": 24,
+   "cell_errors": [],
+   "skipped_arms": [],
+   "compiled_default_bad": [],
+   "arm_artifact_bad": [],
+   "runtime_bad": [],
+   "device_error_bad": [],
+   "bad_spearman_cells": [
+    {
+     "cell": "S=1024 uniform",
+     "spearman": 0.6
+    },
+    {
+     "cell": "S=1024 skew",
+     "spearman": 0.4667
+    },
+    {
+     "cell": "S=1024 concentrated",
+     "spearman": 0.697
+    },
+    {
+     "cell": "S=1024 spread",
+     "spearman": 0.7333
+    },
+    {
+     "cell": "S=4096 uniform",
+     "spearman": 0.6727
+    },
+    {
+     "cell": "S=4096 zipf:1.0",
+     "spearman": 0.5394
+    },
+    {
+     "cell": "S=4096 zipf:1.5",
+     "spearman": 0.7697
+    },
+    {
+     "cell": "S=4096 concentrated",
+     "spearman": 0.3818
+    },
+    {
+     "cell": "S=8192 skew",
+     "spearman": 0.4424
+    },
+    {
+     "cell": "S=8192 zipf:1.0",
+     "spearman": 0.3697
+    },
+    {
+     "cell": "S=8192 zipf:1.5",
+     "spearman": 0.5758
+    },
+    {
+     "cell": "S=8192 concentrated",
+     "spearman": 0.6242
+    },
+    {
+     "cell": "S=8192 spread",
+     "spearman": 0.2121
+    },
+    {
+     "cell": "S=16384 zipf:1.0",
+     "spearman": 0.6606
+    },
+    {
+     "cell": "S=16384 zipf:1.5",
+     "spearman": 0.3818
+    }
+   ],
+   "variant_errors": {
+    "a16": {
+     "n": 24,
+     "median_abs": 0.03907,
+     "p90_abs": 0.056532,
+     "max_abs": 0.08642,
+     "median_signed": 0.03565,
+     "pass": true
+    },
+    "a32": {
+     "n": 24,
+     "median_abs": 0.025395,
+     "p90_abs": 0.066424,
+     "max_abs": 0.08369,
+     "median_signed": 0.021034999999999998,
+     "pass": true
+    },
+    "a64": {
+     "n": 24,
+     "median_abs": 0.013065,
+     "p90_abs": 0.083608,
+     "max_abs": 0.09639,
+     "median_signed": -0.005195,
+     "pass": true
+    },
+    "auto": {
+     "n": 24,
+     "median_abs": 0.030400000000000003,
+     "p90_abs": 0.076379,
+     "max_abs": 0.10447,
+     "median_signed": 0.00391,
+     "pass": true
+    },
+    "auto+bn2": {
+     "n": 24,
+     "median_abs": 0.04233,
+     "p90_abs": 0.08889799999999999,
+     "max_abs": 0.11336,
+     "median_signed": 0.00842,
+     "pass": true
+    },
+    "auto+sm0": {
+     "n": 24,
+     "median_abs": 0.033115,
+     "p90_abs": 0.08668999999999999,
+     "max_abs": 0.11933,
+     "median_signed": -0.009305,
+     "pass": true
+    },
+    "auto+w0-8": {
+     "n": 24,
+     "median_abs": 0.040470000000000006,
+     "p90_abs": 0.09532399999999999,
+     "max_abs": 0.11571,
+     "median_signed": 0.017005,
+     "pass": true
+    },
+    "f64": {
+     "n": 24,
+     "median_abs": 0.014770000000000002,
+     "p90_abs": 0.094112,
+     "max_abs": 0.12414,
+     "median_signed": -0.005025,
+     "pass": true
+    },
+    "f64+sm0": {
+     "n": 24,
+     "median_abs": 0.01446,
+     "p90_abs": 0.09321099999999999,
+     "max_abs": 0.16649,
+     "median_signed": -0.008655,
+     "pass": true
+    },
+    "f64+sm0+d16": {
+     "n": 24,
+     "median_abs": 0.022095,
+     "p90_abs": 0.079125,
+     "max_abs": 0.14138,
+     "median_signed": 0.0016150000000000001,
+     "pass": true
+    }
+   },
+   "variant_metrics_pass": true,
+   "geomean_model_over_oracle": 1.032840622343149,
+   "max_regret": 0.12941000000000003,
+   "spearman_min": 0.2121,
+   "geomean_model_over_compiled_default": 0.9965162976109487,
+   "geomean_oracle_over_compiled_default": 0.9648305461703528,
+   "max_model_over_compiled_default": 1.040993246827587,
+   "n_cells_slower_than_compiled_default": 1,
+   "oracle_hits": 2,
+   "performance_pass": false,
+   "gates": {
+    "geomean_le_1_02": false,
+    "max_regret_le_5pct": false,
+    "not_slower_than_compiled_default": true,
+    "spearman_min_ge_0_8": false,
+    "variant_metrics": true
+   },
+   "integrity_pass": true,
+   "pass": false,
+   "worst_cells": [
+    {
+     "S": 16384,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 14758.216,
+     "oracle_us": 13067.218,
+     "compiled_default_us": 14758.216,
+     "regret": 0.12941,
+     "spearman": 0.9515
+    },
+    {
+     "S": 16384,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 12679.678,
+     "oracle_us": 11385.561,
+     "compiled_default_us": 12679.678,
+     "regret": 0.11366,
+     "spearman": 0.9152
+    },
+    {
+     "S": 8192,
+     "routing": "spread",
+     "pick": "f64+sm0",
+     "oracle": "auto+w0-8",
+     "model_us": 8787.405,
+     "oracle_us": 7966.047,
+     "compiled_default_us": 8441.366,
+     "regret": 0.10311,
+     "spearman": 0.2121
+    },
+    {
+     "S": 16384,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 15228.415,
+     "oracle_us": 13923.077,
+     "compiled_default_us": 15228.415,
+     "regret": 0.09375,
+     "spearman": 0.903
+    }
+   ],
+   "pick_histogram": {
+    "auto": 20,
+    "auto+sm0": 2,
+    "f64+sm0": 2
+   },
+   "oracle_histogram": {
+    "auto": 1,
+    "auto+sm0": 3,
+    "auto+w0-8": 7,
+    "f64": 2,
+    "f64+sm0": 8,
+    "f64+sm0+d16": 3
+   },
+   "reference_coverage_ok": true,
+   "model": "qwen3.8-2.4t",
+   "set": "reference",
+   "cells": [
+    {
+     "S": 1024,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 2165.996,
+     "oracle_us": 2097.517,
+     "compiled_default_us": 2165.996,
+     "regret": 0.03265,
+     "spearman": 0.6,
+     "model_over_oracle": 1.03265,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "skew",
+     "pick": "auto+sm0",
+     "oracle": "f64",
+     "model_us": 2194.636,
+     "oracle_us": 2118.196,
+     "compiled_default_us": 2250.457,
+     "regret": 0.03609,
+     "spearman": 0.4667,
+     "model_over_oracle": 1.03609,
+     "model_over_compiled_default": 0.9752,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 2261.536,
+     "oracle_us": 2212.816,
+     "compiled_default_us": 2261.536,
+     "regret": 0.02202,
+     "spearman": 0.9515,
+     "model_over_oracle": 1.02202,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 2279.256,
+     "oracle_us": 2240.716,
+     "compiled_default_us": 2279.256,
+     "regret": 0.0172,
+     "spearman": 0.9636,
+     "model_over_oracle": 1.0172,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "concentrated",
+     "pick": "auto+sm0",
+     "oracle": "f64+sm0+d16",
+     "model_us": 2073.657,
+     "oracle_us": 2024.376,
+     "compiled_default_us": 2101.596,
+     "regret": 0.02434,
+     "spearman": 0.697,
+     "model_over_oracle": 1.02434,
+     "model_over_compiled_default": 0.98671,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 2172.677,
+     "oracle_us": 2130.056,
+     "compiled_default_us": 2172.677,
+     "regret": 0.02001,
+     "spearman": 0.7333,
+     "model_over_oracle": 1.02001,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 4474.972,
+     "oracle_us": 4306.993,
+     "compiled_default_us": 4474.972,
+     "regret": 0.039,
+     "spearman": 0.6727,
+     "model_over_oracle": 1.039,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 4838.732,
+     "oracle_us": 4740.492,
+     "compiled_default_us": 4838.732,
+     "regret": 0.02072,
+     "spearman": 0.8788,
+     "model_over_oracle": 1.02072,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 4682.853,
+     "oracle_us": 4672.673,
+     "compiled_default_us": 4682.853,
+     "regret": 0.00218,
+     "spearman": 0.5394,
+     "model_over_oracle": 1.00218,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 5323.751,
+     "oracle_us": 5317.152,
+     "compiled_default_us": 5323.751,
+     "regret": 0.00124,
+     "spearman": 0.7697,
+     "model_over_oracle": 1.00124,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 4047.553,
+     "oracle_us": 4027.893,
+     "compiled_default_us": 4047.553,
+     "regret": 0.00488,
+     "spearman": 0.3818,
+     "model_over_oracle": 1.00488,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 4627.092,
+     "oracle_us": 4436.673,
+     "compiled_default_us": 4627.092,
+     "regret": 0.04292,
+     "spearman": 0.9515,
+     "model_over_oracle": 1.04292,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "uniform",
+     "pick": "f64+sm0",
+     "oracle": "f64+sm0",
+     "model_us": 7011.708,
+     "oracle_us": 7011.708,
+     "compiled_default_us": 7637.047,
+     "regret": 0.0,
+     "spearman": 0.9879,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 0.91812,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 8121.027,
+     "oracle_us": 8102.807,
+     "compiled_default_us": 8121.027,
+     "regret": 0.00225,
+     "spearman": 0.4424,
+     "model_over_oracle": 1.00225,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 8418.666,
+     "oracle_us": 8369.546,
+     "compiled_default_us": 8418.666,
+     "regret": 0.00587,
+     "spearman": 0.3697,
+     "model_over_oracle": 1.00587,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 9394.104,
+     "oracle_us": 9321.584,
+     "compiled_default_us": 9394.104,
+     "regret": 0.00778,
+     "spearman": 0.5758,
+     "model_over_oracle": 1.00778,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "f64",
+     "model_us": 6784.869,
+     "oracle_us": 6279.47,
+     "compiled_default_us": 6784.869,
+     "regret": 0.08048,
+     "spearman": 0.6242,
+     "model_over_oracle": 1.08048,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "spread",
+     "pick": "f64+sm0",
+     "oracle": "auto+w0-8",
+     "model_us": 8787.405,
+     "oracle_us": 7966.047,
+     "compiled_default_us": 8441.366,
+     "regret": 0.10311,
+     "spearman": 0.2121,
+     "model_over_oracle": 1.10311,
+     "model_over_compiled_default": 1.04099,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 14758.216,
+     "oracle_us": 13067.218,
+     "compiled_default_us": 14758.216,
+     "regret": 0.12941,
+     "spearman": 0.9515,
+     "model_over_oracle": 1.12941,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 14379.036,
+     "oracle_us": 14304.996,
+     "compiled_default_us": 14379.036,
+     "regret": 0.00518,
+     "spearman": 0.8788,
+     "model_over_oracle": 1.00518,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 18705.188,
+     "oracle_us": 18705.188,
+     "compiled_default_us": 18705.188,
+     "regret": 0.0,
+     "spearman": 0.6606,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 23588.76,
+     "oracle_us": 23573.58,
+     "compiled_default_us": 23588.76,
+     "regret": 0.00064,
+     "spearman": 0.3818,
+     "model_over_oracle": 1.00064,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 12679.678,
+     "oracle_us": 11385.561,
+     "compiled_default_us": 12679.678,
+     "regret": 0.11366,
+     "spearman": 0.9152,
+     "model_over_oracle": 1.11366,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 15228.415,
+     "oracle_us": 13923.077,
+     "compiled_default_us": 15228.415,
+     "regret": 0.09375,
+     "spearman": 0.903,
+     "model_over_oracle": 1.09375,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    }
+   ],
+   "raw_sha256": "f3d115f5c50f4381220c16421710668246f813a0de5cd5fb6e48715e2c93435a",
+   "raw_source": "calibration source branch (raw per-round receipt not shipped)"
+  },
+  {
+   "path": "results/costmodel/knobs_amd/step9_val_qwen3.5-35b.json",
+   "n_cells": 24,
+   "expected_cells": 24,
+   "cell_errors": [],
+   "skipped_arms": [],
+   "compiled_default_bad": [],
+   "arm_artifact_bad": [],
+   "runtime_bad": [],
+   "device_error_bad": [],
+   "bad_spearman_cells": [
+    {
+     "cell": "S=1024 uniform",
+     "spearman": 0.7939
+    },
+    {
+     "cell": "S=1024 skew",
+     "spearman": 0.4545
+    },
+    {
+     "cell": "S=1024 zipf:1.0",
+     "spearman": -0.3455
+    },
+    {
+     "cell": "S=1024 zipf:1.5",
+     "spearman": 0.103
+    },
+    {
+     "cell": "S=1024 spread",
+     "spearman": 0.6848
+    },
+    {
+     "cell": "S=4096 uniform",
+     "spearman": 0.7697
+    },
+    {
+     "cell": "S=4096 spread",
+     "spearman": 0.4303
+    },
+    {
+     "cell": "S=8192 zipf:1.0",
+     "spearman": 0.7818
+    },
+    {
+     "cell": "S=8192 zipf:1.5",
+     "spearman": 0.7212
+    }
+   ],
+   "variant_errors": {
+    "a16": {
+     "n": 24,
+     "median_abs": 0.050074999999999995,
+     "p90_abs": 0.09262,
+     "max_abs": 0.15,
+     "median_signed": -0.010415,
+     "pass": false
+    },
+    "a32": {
+     "n": 24,
+     "median_abs": 0.04877,
+     "p90_abs": 0.08730500000000001,
+     "max_abs": 0.15068,
+     "median_signed": -0.01321,
+     "pass": true
+    },
+    "a64": {
+     "n": 24,
+     "median_abs": 0.057944999999999997,
+     "p90_abs": 0.09878399999999998,
+     "max_abs": 0.12646,
+     "median_signed": -0.028699999999999996,
+     "pass": false
+    },
+    "auto": {
+     "n": 24,
+     "median_abs": 0.038215,
+     "p90_abs": 0.080719,
+     "max_abs": 0.13053,
+     "median_signed": 5.000000000000002e-05,
+     "pass": true
+    },
+    "auto+bn2": {
+     "n": 24,
+     "median_abs": 0.0428,
+     "p90_abs": 0.11110199999999999,
+     "max_abs": 0.14143,
+     "median_signed": 0.00308,
+     "pass": false
+    },
+    "auto+sm0": {
+     "n": 24,
+     "median_abs": 0.04475,
+     "p90_abs": 0.1037,
+     "max_abs": 0.16144,
+     "median_signed": 0.0016,
+     "pass": false
+    },
+    "auto+w0-8": {
+     "n": 24,
+     "median_abs": 0.03691,
+     "p90_abs": 0.08581699999999999,
+     "max_abs": 0.12927,
+     "median_signed": -0.002975,
+     "pass": true
+    },
+    "f64": {
+     "n": 24,
+     "median_abs": 0.06385,
+     "p90_abs": 0.09518499999999998,
+     "max_abs": 0.12621,
+     "median_signed": -0.02849,
+     "pass": false
+    },
+    "f64+sm0": {
+     "n": 24,
+     "median_abs": 0.056615,
+     "p90_abs": 0.089152,
+     "max_abs": 0.10703,
+     "median_signed": -0.024884999999999997,
+     "pass": false
+    },
+    "f64+sm0+d16": {
+     "n": 24,
+     "median_abs": 0.05287,
+     "p90_abs": 0.09928799999999997,
+     "max_abs": 0.13341,
+     "median_signed": 0.0002049999999999999,
+     "pass": false
+    }
+   },
+   "variant_metrics_pass": false,
+   "geomean_model_over_oracle": 1.0205341131888506,
+   "max_regret": 0.1471800000000001,
+   "spearman_min": -0.3455,
+   "geomean_model_over_compiled_default": 1.0,
+   "geomean_oracle_over_compiled_default": 0.9798788284615546,
+   "max_model_over_compiled_default": 1.0,
+   "n_cells_slower_than_compiled_default": 0,
+   "oracle_hits": 2,
+   "performance_pass": false,
+   "gates": {
+    "geomean_le_1_02": false,
+    "max_regret_le_5pct": false,
+    "not_slower_than_compiled_default": true,
+    "spearman_min_ge_0_8": false,
+    "variant_metrics": false
+   },
+   "integrity_pass": true,
+   "pass": false,
+   "worst_cells": [
+    {
+     "S": 1024,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 614.039,
+     "oracle_us": 535.259,
+     "compiled_default_us": 614.039,
+     "regret": 0.14718,
+     "spearman": -0.3455
+    },
+    {
+     "S": 1024,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 403.639,
+     "oracle_us": 382.159,
+     "compiled_default_us": 403.639,
+     "regret": 0.05621,
+     "spearman": 0.8909
+    },
+    {
+     "S": 1024,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 464.299,
+     "oracle_us": 440.279,
+     "compiled_default_us": 464.299,
+     "regret": 0.05456,
+     "spearman": 0.7939
+    },
+    {
+     "S": 1024,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 492.68,
+     "oracle_us": 467.279,
+     "compiled_default_us": 492.68,
+     "regret": 0.05436,
+     "spearman": 0.4545
+    }
+   ],
+   "pick_histogram": {
+    "auto": 24
+   },
+   "oracle_histogram": {
+    "auto": 2,
+    "auto+bn2": 3,
+    "auto+sm0": 1,
+    "auto+w0-8": 14,
+    "f64": 1,
+    "f64+sm0+d16": 3
+   },
+   "reference_coverage_ok": true,
+   "model": "qwen3.5-35b",
+   "set": "reference",
+   "cells": [
+    {
+     "S": 1024,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 464.299,
+     "oracle_us": 440.279,
+     "compiled_default_us": 464.299,
+     "regret": 0.05456,
+     "spearman": 0.7939,
+     "model_over_oracle": 1.05456,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 492.68,
+     "oracle_us": 467.279,
+     "compiled_default_us": 492.68,
+     "regret": 0.05436,
+     "spearman": 0.4545,
+     "model_over_oracle": 1.05436,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 614.039,
+     "oracle_us": 535.259,
+     "compiled_default_us": 614.039,
+     "regret": 0.14718,
+     "spearman": -0.3455,
+     "model_over_oracle": 1.14718,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 633.459,
+     "oracle_us": 611.199,
+     "compiled_default_us": 633.459,
+     "regret": 0.03642,
+     "spearman": 0.103,
+     "model_over_oracle": 1.03642,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 403.639,
+     "oracle_us": 382.159,
+     "compiled_default_us": 403.639,
+     "regret": 0.05621,
+     "spearman": 0.8909,
+     "model_over_oracle": 1.05621,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 473.439,
+     "oracle_us": 452.099,
+     "compiled_default_us": 473.439,
+     "regret": 0.0472,
+     "spearman": 0.6848,
+     "model_over_oracle": 1.0472,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 983.718,
+     "oracle_us": 982.518,
+     "compiled_default_us": 983.718,
+     "regret": 0.00122,
+     "spearman": 0.7697,
+     "model_over_oracle": 1.00122,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "f64",
+     "model_us": 1120.378,
+     "oracle_us": 1112.438,
+     "compiled_default_us": 1120.378,
+     "regret": 0.00714,
+     "spearman": 0.8667,
+     "model_over_oracle": 1.00714,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 1216.038,
+     "oracle_us": 1207.118,
+     "compiled_default_us": 1216.038,
+     "regret": 0.00739,
+     "spearman": 0.8667,
+     "model_over_oracle": 1.00739,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 1324.777,
+     "oracle_us": 1323.358,
+     "compiled_default_us": 1324.777,
+     "regret": 0.00107,
+     "spearman": 0.9879,
+     "model_over_oracle": 1.00107,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 766.439,
+     "oracle_us": 754.479,
+     "compiled_default_us": 766.439,
+     "regret": 0.01585,
+     "spearman": 0.9394,
+     "model_over_oracle": 1.01585,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 1093.818,
+     "oracle_us": 1084.318,
+     "compiled_default_us": 1093.818,
+     "regret": 0.00876,
+     "spearman": 0.4303,
+     "model_over_oracle": 1.00876,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 1691.817,
+     "oracle_us": 1690.018,
+     "compiled_default_us": 1691.817,
+     "regret": 0.00106,
+     "spearman": 0.9273,
+     "model_over_oracle": 1.00106,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 1852.316,
+     "oracle_us": 1852.316,
+     "compiled_default_us": 1852.316,
+     "regret": 0.0,
+     "spearman": 0.903,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 1976.457,
+     "oracle_us": 1976.277,
+     "compiled_default_us": 1976.457,
+     "regret": 9e-05,
+     "spearman": 0.7818,
+     "model_over_oracle": 1.00009,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 2092.876,
+     "oracle_us": 2088.596,
+     "compiled_default_us": 2092.876,
+     "regret": 0.00205,
+     "spearman": 0.7212,
+     "model_over_oracle": 1.00205,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 1265.818,
+     "oracle_us": 1253.038,
+     "compiled_default_us": 1265.818,
+     "regret": 0.0102,
+     "spearman": 0.9879,
+     "model_over_oracle": 1.0102,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 1943.917,
+     "oracle_us": 1928.796,
+     "compiled_default_us": 1943.917,
+     "regret": 0.00784,
+     "spearman": 0.9515,
+     "model_over_oracle": 1.00784,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 3070.495,
+     "oracle_us": 3070.495,
+     "compiled_default_us": 3070.495,
+     "regret": 0.0,
+     "spearman": 0.9636,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 3554.914,
+     "oracle_us": 3435.594,
+     "compiled_default_us": 3554.914,
+     "regret": 0.03473,
+     "spearman": 0.8788,
+     "model_over_oracle": 1.03473,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 4352.473,
+     "oracle_us": 4347.672,
+     "compiled_default_us": 4352.473,
+     "regret": 0.0011,
+     "spearman": 0.8667,
+     "model_over_oracle": 1.0011,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 4810.632,
+     "oracle_us": 4804.572,
+     "compiled_default_us": 4810.632,
+     "regret": 0.00126,
+     "spearman": 0.9758,
+     "model_over_oracle": 1.00126,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 2213.376,
+     "oracle_us": 2195.156,
+     "compiled_default_us": 2213.376,
+     "regret": 0.0083,
+     "spearman": 0.9879,
+     "model_over_oracle": 1.0083,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 3651.674,
+     "oracle_us": 3648.953,
+     "compiled_default_us": 3651.674,
+     "regret": 0.00075,
+     "spearman": 0.9515,
+     "model_over_oracle": 1.00075,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    }
+   ],
+   "raw_sha256": "f36bf5e7d7d1a73856c7790e6cd7c37ab4813362c1c7f7a46b6f3877d86abc54",
+   "raw_source": "calibration source branch (raw per-round receipt not shipped)"
+  },
+  {
+   "path": "results/costmodel/knobs_amd/step9_val_minimax-m3.json",
+   "n_cells": 24,
+   "expected_cells": 24,
+   "cell_errors": [],
+   "skipped_arms": [],
+   "compiled_default_bad": [],
+   "arm_artifact_bad": [],
+   "runtime_bad": [],
+   "device_error_bad": [],
+   "bad_spearman_cells": [
+    {
+     "cell": "S=1024 uniform",
+     "spearman": 0.7333
+    },
+    {
+     "cell": "S=1024 zipf:1.0",
+     "spearman": 0.5758
+    },
+    {
+     "cell": "S=1024 concentrated",
+     "spearman": 0.4909
+    },
+    {
+     "cell": "S=4096 uniform",
+     "spearman": 0.4545
+    },
+    {
+     "cell": "S=4096 skew",
+     "spearman": 0.6848
+    },
+    {
+     "cell": "S=4096 zipf:1.0",
+     "spearman": 0.5152
+    },
+    {
+     "cell": "S=4096 zipf:1.5",
+     "spearman": 0.697
+    },
+    {
+     "cell": "S=4096 concentrated",
+     "spearman": 0.5273
+    },
+    {
+     "cell": "S=4096 spread",
+     "spearman": 0.5152
+    },
+    {
+     "cell": "S=16384 zipf:1.0",
+     "spearman": 0.7818
+    },
+    {
+     "cell": "S=16384 zipf:1.5",
+     "spearman": 0.7333
+    }
+   ],
+   "variant_errors": {
+    "a16": {
+     "n": 24,
+     "median_abs": 0.040865,
+     "p90_abs": 0.08411400000000001,
+     "max_abs": 0.1535,
+     "median_signed": 0.018500000000000003,
+     "pass": true
+    },
+    "a32": {
+     "n": 24,
+     "median_abs": 0.060255,
+     "p90_abs": 0.080247,
+     "max_abs": 0.11199,
+     "median_signed": 0.034995,
+     "pass": false
+    },
+    "a64": {
+     "n": 24,
+     "median_abs": 0.03256,
+     "p90_abs": 0.101225,
+     "max_abs": 0.13164,
+     "median_signed": 0.0042250000000000005,
+     "pass": false
+    },
+    "auto": {
+     "n": 24,
+     "median_abs": 0.03895,
+     "p90_abs": 0.08396699999999999,
+     "max_abs": 0.10992,
+     "median_signed": 0.01291,
+     "pass": true
+    },
+    "auto+bn2": {
+     "n": 24,
+     "median_abs": 0.047655,
+     "p90_abs": 0.088901,
+     "max_abs": 0.13053,
+     "median_signed": 0.029905,
+     "pass": true
+    },
+    "auto+sm0": {
+     "n": 24,
+     "median_abs": 0.04981,
+     "p90_abs": 0.10699899999999998,
+     "max_abs": 0.16707,
+     "median_signed": 0.017655,
+     "pass": false
+    },
+    "auto+w0-8": {
+     "n": 24,
+     "median_abs": 0.04224,
+     "p90_abs": 0.08976999999999999,
+     "max_abs": 0.11522,
+     "median_signed": 0.01845,
+     "pass": true
+    },
+    "f64": {
+     "n": 24,
+     "median_abs": 0.029635,
+     "p90_abs": 0.098533,
+     "max_abs": 0.1456,
+     "median_signed": -0.0006399999999999999,
+     "pass": true
+    },
+    "f64+sm0": {
+     "n": 24,
+     "median_abs": 0.03189,
+     "p90_abs": 0.06397900000000001,
+     "max_abs": 0.14545,
+     "median_signed": -0.00848,
+     "pass": true
+    },
+    "f64+sm0+d16": {
+     "n": 24,
+     "median_abs": 0.048485,
+     "p90_abs": 0.085751,
+     "max_abs": 0.14942,
+     "median_signed": -0.015805,
+     "pass": true
+    }
+   },
+   "variant_metrics_pass": false,
+   "geomean_model_over_oracle": 1.017981154590249,
+   "max_regret": 0.1769400000000001,
+   "spearman_min": 0.4545,
+   "geomean_model_over_compiled_default": 1.0,
+   "geomean_oracle_over_compiled_default": 0.9823363253494724,
+   "max_model_over_compiled_default": 1.0,
+   "n_cells_slower_than_compiled_default": 0,
+   "oracle_hits": 4,
+   "performance_pass": false,
+   "gates": {
+    "geomean_le_1_02": true,
+    "max_regret_le_5pct": false,
+    "not_slower_than_compiled_default": true,
+    "spearman_min_ge_0_8": false,
+    "variant_metrics": false
+   },
+   "integrity_pass": true,
+   "pass": false,
+   "worst_cells": [
+    {
+     "S": 1024,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "f64",
+     "model_us": 940.699,
+     "oracle_us": 799.278,
+     "compiled_default_us": 940.699,
+     "regret": 0.17694,
+     "spearman": 0.4909
+    },
+    {
+     "S": 4096,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 2895.555,
+     "oracle_us": 2629.656,
+     "compiled_default_us": 2895.555,
+     "regret": 0.10112,
+     "spearman": 0.5152
+    },
+    {
+     "S": 1024,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 1228.358,
+     "oracle_us": 1192.378,
+     "compiled_default_us": 1228.358,
+     "regret": 0.03017,
+     "spearman": 0.5758
+    },
+    {
+     "S": 1024,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 935.739,
+     "oracle_us": 914.398,
+     "compiled_default_us": 935.739,
+     "regret": 0.02334,
+     "spearman": 0.8182
+    }
+   ],
+   "pick_histogram": {
+    "auto": 24
+   },
+   "oracle_histogram": {
+    "auto": 4,
+    "auto+bn2": 4,
+    "auto+sm0": 3,
+    "auto+w0-8": 8,
+    "f64": 1,
+    "f64+sm0": 2,
+    "f64+sm0+d16": 2
+   },
+   "reference_coverage_ok": true,
+   "model": "minimax-m3",
+   "set": "reference",
+   "cells": [
+    {
+     "S": 1024,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 852.319,
+     "oracle_us": 833.739,
+     "compiled_default_us": 852.319,
+     "regret": 0.02229,
+     "spearman": 0.7333,
+     "model_over_oracle": 1.02229,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 935.739,
+     "oracle_us": 914.398,
+     "compiled_default_us": 935.739,
+     "regret": 0.02334,
+     "spearman": 0.8182,
+     "model_over_oracle": 1.02334,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 1228.358,
+     "oracle_us": 1192.378,
+     "compiled_default_us": 1228.358,
+     "regret": 0.03017,
+     "spearman": 0.5758,
+     "model_over_oracle": 1.03017,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1299.738,
+     "oracle_us": 1276.457,
+     "compiled_default_us": 1299.738,
+     "regret": 0.01824,
+     "spearman": 0.9515,
+     "model_over_oracle": 1.01824,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "f64",
+     "model_us": 940.699,
+     "oracle_us": 799.278,
+     "compiled_default_us": 940.699,
+     "regret": 0.17694,
+     "spearman": 0.4909,
+     "model_over_oracle": 1.17694,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 902.238,
+     "oracle_us": 882.298,
+     "compiled_default_us": 902.238,
+     "regret": 0.0226,
+     "spearman": 0.8061,
+     "model_over_oracle": 1.0226,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 1872.077,
+     "oracle_us": 1864.577,
+     "compiled_default_us": 1872.077,
+     "regret": 0.00402,
+     "spearman": 0.4545,
+     "model_over_oracle": 1.00402,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 2346.296,
+     "oracle_us": 2334.456,
+     "compiled_default_us": 2346.296,
+     "regret": 0.00507,
+     "spearman": 0.6848,
+     "model_over_oracle": 1.00507,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 2895.555,
+     "oracle_us": 2629.656,
+     "compiled_default_us": 2895.555,
+     "regret": 0.10112,
+     "spearman": 0.5152,
+     "model_over_oracle": 1.10112,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 3193.555,
+     "oracle_us": 3173.254,
+     "compiled_default_us": 3193.555,
+     "regret": 0.0064,
+     "spearman": 0.697,
+     "model_over_oracle": 1.0064,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 1714.797,
+     "oracle_us": 1711.918,
+     "compiled_default_us": 1714.797,
+     "regret": 0.00168,
+     "spearman": 0.5273,
+     "model_over_oracle": 1.00168,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 1909.577,
+     "oracle_us": 1899.717,
+     "compiled_default_us": 1909.577,
+     "regret": 0.00519,
+     "spearman": 0.5152,
+     "model_over_oracle": 1.00519,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 3253.554,
+     "oracle_us": 3253.554,
+     "compiled_default_us": 3253.554,
+     "regret": 0.0,
+     "spearman": 0.8545,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 4842.132,
+     "oracle_us": 4839.052,
+     "compiled_default_us": 4842.132,
+     "regret": 0.00064,
+     "spearman": 0.8545,
+     "model_over_oracle": 1.00064,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 4735.272,
+     "oracle_us": 4715.052,
+     "compiled_default_us": 4735.272,
+     "regret": 0.00429,
+     "spearman": 0.8182,
+     "model_over_oracle": 1.00429,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 5969.35,
+     "oracle_us": 5946.21,
+     "compiled_default_us": 5969.35,
+     "regret": 0.00389,
+     "spearman": 0.8303,
+     "model_over_oracle": 1.00389,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 3072.075,
+     "oracle_us": 3054.955,
+     "compiled_default_us": 3072.075,
+     "regret": 0.0056,
+     "spearman": 0.8667,
+     "model_over_oracle": 1.0056,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 3413.254,
+     "oracle_us": 3385.714,
+     "compiled_default_us": 3413.254,
+     "regret": 0.00813,
+     "spearman": 0.8909,
+     "model_over_oracle": 1.00813,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 6132.17,
+     "oracle_us": 6132.17,
+     "compiled_default_us": 6132.17,
+     "regret": 0.0,
+     "spearman": 0.9152,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 8367.546,
+     "oracle_us": 8351.686,
+     "compiled_default_us": 8367.546,
+     "regret": 0.0019,
+     "spearman": 0.9152,
+     "model_over_oracle": 1.0019,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 13680.537,
+     "oracle_us": 13659.197,
+     "compiled_default_us": 13680.537,
+     "regret": 0.00156,
+     "spearman": 0.7818,
+     "model_over_oracle": 1.00156,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 18590.849,
+     "oracle_us": 18498.849,
+     "compiled_default_us": 18590.849,
+     "regret": 0.00497,
+     "spearman": 0.7333,
+     "model_over_oracle": 1.00497,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 5507.111,
+     "oracle_us": 5507.111,
+     "compiled_default_us": 5507.111,
+     "regret": 0.0,
+     "spearman": 0.8788,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 6324.29,
+     "oracle_us": 6324.29,
+     "compiled_default_us": 6324.29,
+     "regret": 0.0,
+     "spearman": 0.9152,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    }
+   ],
+   "raw_sha256": "a490a8d25bedab61ff84484c9b0d88c0c8f3629a6d0d7d3d48c95e4c8a3c79d4",
+   "raw_source": "calibration source branch (raw per-round receipt not shipped)"
+  },
+  {
+   "path": "results/costmodel/knobs_amd/step9_val_qwen3.5-397b.json",
+   "n_cells": 24,
+   "expected_cells": 24,
+   "cell_errors": [],
+   "skipped_arms": [],
+   "compiled_default_bad": [],
+   "arm_artifact_bad": [],
+   "runtime_bad": [],
+   "device_error_bad": [],
+   "bad_spearman_cells": [
+    {
+     "cell": "S=1024 spread",
+     "spearman": 0.7939
+    },
+    {
+     "cell": "S=4096 uniform",
+     "spearman": 0.6242
+    },
+    {
+     "cell": "S=4096 spread",
+     "spearman": 0.7697
+    }
+   ],
+   "variant_errors": {
+    "a16": {
+     "n": 24,
+     "median_abs": 0.010815,
+     "p90_abs": 0.05543799999999999,
+     "max_abs": 0.17614,
+     "median_signed": 0.004735,
+     "pass": true
+    },
+    "a32": {
+     "n": 24,
+     "median_abs": 0.015275,
+     "p90_abs": 0.06730499999999998,
+     "max_abs": 0.08912,
+     "median_signed": 0.006345,
+     "pass": true
+    },
+    "a64": {
+     "n": 24,
+     "median_abs": 0.02825,
+     "p90_abs": 0.10699899999999998,
+     "max_abs": 0.14124,
+     "median_signed": -0.019790000000000002,
+     "pass": false
+    },
+    "auto": {
+     "n": 24,
+     "median_abs": 0.029655,
+     "p90_abs": 0.059400999999999995,
+     "max_abs": 0.07316,
+     "median_signed": -0.010185,
+     "pass": true
+    },
+    "auto+bn2": {
+     "n": 24,
+     "median_abs": 0.03208,
+     "p90_abs": 0.07847799999999998,
+     "max_abs": 0.118,
+     "median_signed": 0.006225,
+     "pass": true
+    },
+    "auto+sm0": {
+     "n": 24,
+     "median_abs": 0.02559,
+     "p90_abs": 0.072971,
+     "max_abs": 0.13562,
+     "median_signed": 0.004695,
+     "pass": true
+    },
+    "auto+w0-8": {
+     "n": 24,
+     "median_abs": 0.025215,
+     "p90_abs": 0.062497,
+     "max_abs": 0.13697,
+     "median_signed": -0.000995,
+     "pass": true
+    },
+    "f64": {
+     "n": 24,
+     "median_abs": 0.01566,
+     "p90_abs": 0.07280199999999998,
+     "max_abs": 0.12524,
+     "median_signed": -0.01234,
+     "pass": true
+    },
+    "f64+sm0": {
+     "n": 24,
+     "median_abs": 0.014915000000000001,
+     "p90_abs": 0.048374999999999994,
+     "max_abs": 0.07742,
+     "median_signed": -0.01134,
+     "pass": true
+    },
+    "f64+sm0+d16": {
+     "n": 24,
+     "median_abs": 0.018605,
+     "p90_abs": 0.050917000000000004,
+     "max_abs": 0.08878,
+     "median_signed": -0.005560000000000001,
+     "pass": true
+    }
+   },
+   "variant_metrics_pass": false,
+   "geomean_model_over_oracle": 1.0108691600787443,
+   "max_regret": 0.07437000000000005,
+   "spearman_min": 0.6242,
+   "geomean_model_over_compiled_default": 1.0,
+   "geomean_oracle_over_compiled_default": 0.9892481073814949,
+   "max_model_over_compiled_default": 1.0,
+   "n_cells_slower_than_compiled_default": 0,
+   "oracle_hits": 3,
+   "performance_pass": false,
+   "gates": {
+    "geomean_le_1_02": true,
+    "max_regret_le_5pct": false,
+    "not_slower_than_compiled_default": true,
+    "spearman_min_ge_0_8": false,
+    "variant_metrics": false
+   },
+   "integrity_pass": true,
+   "pass": false,
+   "worst_cells": [
+    {
+     "S": 4096,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 2178.277,
+     "oracle_us": 2027.497,
+     "compiled_default_us": 2178.277,
+     "regret": 0.07437,
+     "spearman": 0.7697
+    },
+    {
+     "S": 8192,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 2581.176,
+     "oracle_us": 2501.536,
+     "compiled_default_us": 2581.176,
+     "regret": 0.03184,
+     "spearman": 0.9636
+    },
+    {
+     "S": 8192,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 3227.594,
+     "oracle_us": 3158.635,
+     "compiled_default_us": 3227.594,
+     "regret": 0.02183,
+     "spearman": 0.9636
+    },
+    {
+     "S": 4096,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1557.378,
+     "oracle_us": 1524.517,
+     "compiled_default_us": 1557.378,
+     "regret": 0.02156,
+     "spearman": 0.9879
+    }
+   ],
+   "pick_histogram": {
+    "auto": 24
+   },
+   "oracle_histogram": {
+    "auto": 3,
+    "auto+bn2": 5,
+    "auto+sm0": 3,
+    "auto+w0-8": 10,
+    "f64+sm0": 3
+   },
+   "reference_coverage_ok": true,
+   "model": "qwen3.5-397b",
+   "set": "reference",
+   "cells": [
+    {
+     "S": 1024,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 903.719,
+     "oracle_us": 894.178,
+     "compiled_default_us": 903.719,
+     "regret": 0.01067,
+     "spearman": 0.9273,
+     "model_over_oracle": 1.01067,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 877.798,
+     "oracle_us": 872.059,
+     "compiled_default_us": 877.798,
+     "regret": 0.00658,
+     "spearman": 0.9273,
+     "model_over_oracle": 1.00658,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 1070.339,
+     "oracle_us": 1055.438,
+     "compiled_default_us": 1070.339,
+     "regret": 0.01412,
+     "spearman": 0.8545,
+     "model_over_oracle": 1.01412,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 1042.178,
+     "oracle_us": 1034.239,
+     "compiled_default_us": 1042.178,
+     "regret": 0.00768,
+     "spearman": 0.9273,
+     "model_over_oracle": 1.00768,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 838.378,
+     "oracle_us": 828.219,
+     "compiled_default_us": 838.378,
+     "regret": 0.01227,
+     "spearman": 0.903,
+     "model_over_oracle": 1.01227,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 918.679,
+     "oracle_us": 911.819,
+     "compiled_default_us": 918.679,
+     "regret": 0.00752,
+     "spearman": 0.7939,
+     "model_over_oracle": 1.00752,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1899.957,
+     "oracle_us": 1888.157,
+     "compiled_default_us": 1899.957,
+     "regret": 0.00625,
+     "spearman": 0.6242,
+     "model_over_oracle": 1.00625,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 2015.217,
+     "oracle_us": 2012.957,
+     "compiled_default_us": 2015.217,
+     "regret": 0.00112,
+     "spearman": 0.9758,
+     "model_over_oracle": 1.00112,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 2075.656,
+     "oracle_us": 2074.616,
+     "compiled_default_us": 2075.656,
+     "regret": 0.0005,
+     "spearman": 0.9273,
+     "model_over_oracle": 1.0005,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 2275.336,
+     "oracle_us": 2274.577,
+     "compiled_default_us": 2275.336,
+     "regret": 0.00033,
+     "spearman": 0.9758,
+     "model_over_oracle": 1.00033,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1557.378,
+     "oracle_us": 1524.517,
+     "compiled_default_us": 1557.378,
+     "regret": 0.02156,
+     "spearman": 0.9879,
+     "model_over_oracle": 1.02156,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 2178.277,
+     "oracle_us": 2027.497,
+     "compiled_default_us": 2178.277,
+     "regret": 0.07437,
+     "spearman": 0.7697,
+     "model_over_oracle": 1.07437,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 3227.594,
+     "oracle_us": 3158.635,
+     "compiled_default_us": 3227.594,
+     "regret": 0.02183,
+     "spearman": 0.9636,
+     "model_over_oracle": 1.02183,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 3414.274,
+     "oracle_us": 3414.274,
+     "compiled_default_us": 3414.274,
+     "regret": 0.0,
+     "spearman": 0.9879,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 3689.434,
+     "oracle_us": 3682.154,
+     "compiled_default_us": 3689.434,
+     "regret": 0.00198,
+     "spearman": 0.8788,
+     "model_over_oracle": 1.00198,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 4061.713,
+     "oracle_us": 4054.074,
+     "compiled_default_us": 4061.713,
+     "regret": 0.00188,
+     "spearman": 0.903,
+     "model_over_oracle": 1.00188,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 2581.176,
+     "oracle_us": 2501.536,
+     "compiled_default_us": 2581.176,
+     "regret": 0.03184,
+     "spearman": 0.9636,
+     "model_over_oracle": 1.03184,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 3468.655,
+     "oracle_us": 3431.134,
+     "compiled_default_us": 3468.655,
+     "regret": 0.01094,
+     "spearman": 0.8909,
+     "model_over_oracle": 1.01094,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 5901.891,
+     "oracle_us": 5901.891,
+     "compiled_default_us": 5901.891,
+     "regret": 0.0,
+     "spearman": 0.8061,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 6369.329,
+     "oracle_us": 6250.27,
+     "compiled_default_us": 6369.329,
+     "regret": 0.01905,
+     "spearman": 0.9152,
+     "model_over_oracle": 1.01905,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 7753.227,
+     "oracle_us": 7724.328,
+     "compiled_default_us": 7753.227,
+     "regret": 0.00374,
+     "spearman": 0.9394,
+     "model_over_oracle": 1.00374,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 9282.984,
+     "oracle_us": 9208.865,
+     "compiled_default_us": 9282.984,
+     "regret": 0.00805,
+     "spearman": 0.9394,
+     "model_over_oracle": 1.00805,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 4552.993,
+     "oracle_us": 4546.713,
+     "compiled_default_us": 4552.993,
+     "regret": 0.00138,
+     "spearman": 0.9273,
+     "model_over_oracle": 1.00138,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 6516.389,
+     "oracle_us": 6516.389,
+     "compiled_default_us": 6516.389,
+     "regret": 0.0,
+     "spearman": 0.9152,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    }
+   ],
+   "raw_sha256": "e0a83139ffb20a0e37e24f9aecf76667c88616058df51b85a503e323740752c2",
+   "raw_source": "calibration source branch (raw per-round receipt not shipped)"
+  },
+  {
+   "path": "results/costmodel/knobs_amd/step9_val_qwen3.5-122b.json",
+   "n_cells": 24,
+   "expected_cells": 24,
+   "cell_errors": [],
+   "skipped_arms": [],
+   "compiled_default_bad": [],
+   "arm_artifact_bad": [],
+   "runtime_bad": [],
+   "device_error_bad": [],
+   "bad_spearman_cells": [
+    {
+     "cell": "S=1024 skew",
+     "spearman": 0.7818
+    },
+    {
+     "cell": "S=1024 zipf:1.0",
+     "spearman": 0.3818
+    },
+    {
+     "cell": "S=1024 zipf:1.5",
+     "spearman": 0.7818
+    },
+    {
+     "cell": "S=1024 concentrated",
+     "spearman": 0.4545
+    },
+    {
+     "cell": "S=1024 spread",
+     "spearman": 0.6848
+    },
+    {
+     "cell": "S=4096 uniform",
+     "spearman": 0.4909
+    },
+    {
+     "cell": "S=4096 spread",
+     "spearman": 0.7333
+    },
+    {
+     "cell": "S=16384 concentrated",
+     "spearman": 0.2121
+    },
+    {
+     "cell": "S=16384 spread",
+     "spearman": 0.5394
+    }
+   ],
+   "variant_errors": {
+    "a16": {
+     "n": 24,
+     "median_abs": 0.02191,
+     "p90_abs": 0.065408,
+     "max_abs": 0.19719,
+     "median_signed": 0.002405,
+     "pass": true
+    },
+    "a32": {
+     "n": 24,
+     "median_abs": 0.022985,
+     "p90_abs": 0.072812,
+     "max_abs": 0.11647,
+     "median_signed": -0.002685,
+     "pass": true
+    },
+    "a64": {
+     "n": 24,
+     "median_abs": 0.028995,
+     "p90_abs": 0.06445499999999998,
+     "max_abs": 0.14134,
+     "median_signed": -0.017695,
+     "pass": true
+    },
+    "auto": {
+     "n": 24,
+     "median_abs": 0.031305,
+     "p90_abs": 0.10831199999999999,
+     "max_abs": 0.21475,
+     "median_signed": -0.008795,
+     "pass": false
+    },
+    "auto+bn2": {
+     "n": 24,
+     "median_abs": 0.041620000000000004,
+     "p90_abs": 0.10705399999999998,
+     "max_abs": 0.21859,
+     "median_signed": -0.0025249999999999995,
+     "pass": false
+    },
+    "auto+sm0": {
+     "n": 24,
+     "median_abs": 0.047445,
+     "p90_abs": 0.111334,
+     "max_abs": 0.21976,
+     "median_signed": 0.01041,
+     "pass": false
+    },
+    "auto+w0-8": {
+     "n": 24,
+     "median_abs": 0.036915,
+     "p90_abs": 0.10870999999999999,
+     "max_abs": 0.21785,
+     "median_signed": -0.003495,
+     "pass": false
+    },
+    "f64": {
+     "n": 24,
+     "median_abs": 0.0344,
+     "p90_abs": 0.07160599999999999,
+     "max_abs": 0.14929,
+     "median_signed": -0.01287,
+     "pass": true
+    },
+    "f64+sm0": {
+     "n": 24,
+     "median_abs": 0.033675,
+     "p90_abs": 0.06678699999999999,
+     "max_abs": 0.10483,
+     "median_signed": -0.02085,
+     "pass": true
+    },
+    "f64+sm0+d16": {
+     "n": 24,
+     "median_abs": 0.03276,
+     "p90_abs": 0.082495,
+     "max_abs": 0.1088,
+     "median_signed": -0.01008,
+     "pass": true
+    }
+   },
+   "variant_metrics_pass": false,
+   "geomean_model_over_oracle": 1.025578411775532,
+   "max_regret": 0.16269,
+   "spearman_min": 0.2121,
+   "geomean_model_over_compiled_default": 0.9999456653702147,
+   "geomean_oracle_over_compiled_default": 0.9750060318054428,
+   "max_model_over_compiled_default": 1.0,
+   "n_cells_slower_than_compiled_default": 0,
+   "oracle_hits": 0,
+   "performance_pass": false,
+   "gates": {
+    "geomean_le_1_02": false,
+    "max_regret_le_5pct": false,
+    "not_slower_than_compiled_default": true,
+    "spearman_min_ge_0_8": false,
+    "variant_metrics": false
+   },
+   "integrity_pass": true,
+   "pass": false,
+   "worst_cells": [
+    {
+     "S": 16384,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 3924.973,
+     "oracle_us": 3375.774,
+     "compiled_default_us": 3924.973,
+     "regret": 0.16269,
+     "spearman": 0.2121
+    },
+    {
+     "S": 1024,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 858.259,
+     "oracle_us": 757.099,
+     "compiled_default_us": 858.259,
+     "regret": 0.13362,
+     "spearman": 0.3818
+    },
+    {
+     "S": 1024,
+     "routing": "concentrated",
+     "pick": "auto+sm0",
+     "oracle": "f64+sm0+d16",
+     "model_us": 643.719,
+     "oracle_us": 578.899,
+     "compiled_default_us": 644.559,
+     "regret": 0.11197,
+     "spearman": 0.4545
+    },
+    {
+     "S": 16384,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 5368.171,
+     "oracle_us": 5093.211,
+     "compiled_default_us": 5368.171,
+     "regret": 0.05399,
+     "spearman": 0.5394
+    }
+   ],
+   "pick_histogram": {
+    "auto": 23,
+    "auto+sm0": 1
+   },
+   "oracle_histogram": {
+    "auto+bn2": 3,
+    "auto+sm0": 1,
+    "auto+w0-8": 14,
+    "f64+sm0": 2,
+    "f64+sm0+d16": 4
+   },
+   "reference_coverage_ok": true,
+   "model": "qwen3.5-122b",
+   "set": "reference",
+   "cells": [
+    {
+     "S": 1024,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 608.259,
+     "oracle_us": 590.259,
+     "compiled_default_us": 608.259,
+     "regret": 0.0305,
+     "spearman": 0.9636,
+     "model_over_oracle": 1.0305,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 712.119,
+     "oracle_us": 697.339,
+     "compiled_default_us": 712.119,
+     "regret": 0.02119,
+     "spearman": 0.7818,
+     "model_over_oracle": 1.02119,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 858.259,
+     "oracle_us": 757.099,
+     "compiled_default_us": 858.259,
+     "regret": 0.13362,
+     "spearman": 0.3818,
+     "model_over_oracle": 1.13362,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 867.919,
+     "oracle_us": 855.579,
+     "compiled_default_us": 867.919,
+     "regret": 0.01442,
+     "spearman": 0.7818,
+     "model_over_oracle": 1.01442,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "concentrated",
+     "pick": "auto+sm0",
+     "oracle": "f64+sm0+d16",
+     "model_us": 643.719,
+     "oracle_us": 578.899,
+     "compiled_default_us": 644.559,
+     "regret": 0.11197,
+     "spearman": 0.4545,
+     "model_over_oracle": 1.11197,
+     "model_over_compiled_default": 0.9987,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "f64+sm0+d16",
+     "model_us": 671.959,
+     "oracle_us": 658.839,
+     "compiled_default_us": 671.959,
+     "regret": 0.01991,
+     "spearman": 0.6848,
+     "model_over_oracle": 1.01991,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 1332.338,
+     "oracle_us": 1316.118,
+     "compiled_default_us": 1332.338,
+     "regret": 0.01232,
+     "spearman": 0.4909,
+     "model_over_oracle": 1.01232,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 1492.997,
+     "oracle_us": 1490.058,
+     "compiled_default_us": 1492.997,
+     "regret": 0.00197,
+     "spearman": 0.9758,
+     "model_over_oracle": 1.00197,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 1641.257,
+     "oracle_us": 1636.077,
+     "compiled_default_us": 1641.257,
+     "regret": 0.00317,
+     "spearman": 0.9879,
+     "model_over_oracle": 1.00317,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 1880.797,
+     "oracle_us": 1879.736,
+     "compiled_default_us": 1880.797,
+     "regret": 0.00056,
+     "spearman": 0.9758,
+     "model_over_oracle": 1.00056,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1069.938,
+     "oracle_us": 1052.578,
+     "compiled_default_us": 1069.938,
+     "regret": 0.01649,
+     "spearman": 0.8061,
+     "model_over_oracle": 1.01649,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 1450.357,
+     "oracle_us": 1421.237,
+     "compiled_default_us": 1450.357,
+     "regret": 0.02049,
+     "spearman": 0.7333,
+     "model_over_oracle": 1.02049,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 2244.937,
+     "oracle_us": 2241.856,
+     "compiled_default_us": 2244.937,
+     "regret": 0.00137,
+     "spearman": 0.9758,
+     "model_over_oracle": 1.00137,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 2536.116,
+     "oracle_us": 2529.556,
+     "compiled_default_us": 2536.116,
+     "regret": 0.00259,
+     "spearman": 0.9879,
+     "model_over_oracle": 1.00259,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 2682.315,
+     "oracle_us": 2677.796,
+     "compiled_default_us": 2682.315,
+     "regret": 0.00169,
+     "spearman": 0.8182,
+     "model_over_oracle": 1.00169,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 2836.975,
+     "oracle_us": 2835.375,
+     "compiled_default_us": 2836.975,
+     "regret": 0.00056,
+     "spearman": 0.9394,
+     "model_over_oracle": 1.00056,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 1766.297,
+     "oracle_us": 1755.977,
+     "compiled_default_us": 1766.297,
+     "regret": 0.00588,
+     "spearman": 1.0,
+     "model_over_oracle": 1.00588,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 2541.795,
+     "oracle_us": 2537.796,
+     "compiled_default_us": 2541.795,
+     "regret": 0.00158,
+     "spearman": 0.9515,
+     "model_over_oracle": 1.00158,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 4238.933,
+     "oracle_us": 4219.813,
+     "compiled_default_us": 4238.933,
+     "regret": 0.00453,
+     "spearman": 0.9394,
+     "model_over_oracle": 1.00453,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 4924.471,
+     "oracle_us": 4904.312,
+     "compiled_default_us": 4924.471,
+     "regret": 0.00411,
+     "spearman": 1.0,
+     "model_over_oracle": 1.00411,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 6462.309,
+     "oracle_us": 6424.469,
+     "compiled_default_us": 6462.309,
+     "regret": 0.00589,
+     "spearman": 0.9636,
+     "model_over_oracle": 1.00589,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 7366.767,
+     "oracle_us": 7340.767,
+     "compiled_default_us": 7366.767,
+     "regret": 0.00354,
+     "spearman": 0.9515,
+     "model_over_oracle": 1.00354,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 3924.973,
+     "oracle_us": 3375.774,
+     "compiled_default_us": 3924.973,
+     "regret": 0.16269,
+     "spearman": 0.2121,
+     "model_over_oracle": 1.16269,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 5368.171,
+     "oracle_us": 5093.211,
+     "compiled_default_us": 5368.171,
+     "regret": 0.05399,
+     "spearman": 0.5394,
+     "model_over_oracle": 1.05399,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    }
+   ],
+   "raw_sha256": "b138fe496d03ba62afacde4401cda6ff1bd704975b6d4bd32fac0ea6a340c252",
+   "raw_source": "calibration source branch (raw per-round receipt not shipped)"
+  },
+  {
+   "path": "results/costmodel/knobs_amd/step9_val_dskv4-flash.json",
+   "n_cells": 24,
+   "expected_cells": 24,
+   "cell_errors": [],
+   "skipped_arms": [],
+   "compiled_default_bad": [],
+   "arm_artifact_bad": [],
+   "runtime_bad": [],
+   "device_error_bad": [],
+   "bad_spearman_cells": [
+    {
+     "cell": "S=1024 concentrated",
+     "spearman": 0.1758
+    },
+    {
+     "cell": "S=4096 uniform",
+     "spearman": 0.6242
+    },
+    {
+     "cell": "S=8192 spread",
+     "spearman": 0.5152
+    },
+    {
+     "cell": "S=16384 concentrated",
+     "spearman": 0.4545
+    },
+    {
+     "cell": "S=16384 spread",
+     "spearman": 0.7939
+    }
+   ],
+   "variant_errors": {
+    "a16": {
+     "n": 24,
+     "median_abs": 0.02039,
+     "p90_abs": 0.06819299999999999,
+     "max_abs": 0.15384,
+     "median_signed": 0.014105,
+     "pass": true
+    },
+    "a32": {
+     "n": 24,
+     "median_abs": 0.01568,
+     "p90_abs": 0.06136899999999999,
+     "max_abs": 0.15045,
+     "median_signed": 0.00767,
+     "pass": true
+    },
+    "a64": {
+     "n": 24,
+     "median_abs": 0.029395,
+     "p90_abs": 0.05561599999999999,
+     "max_abs": 0.14981,
+     "median_signed": -0.002295,
+     "pass": true
+    },
+    "auto": {
+     "n": 24,
+     "median_abs": 0.02567,
+     "p90_abs": 0.071615,
+     "max_abs": 0.08359,
+     "median_signed": -0.0019199999999999998,
+     "pass": true
+    },
+    "auto+bn2": {
+     "n": 24,
+     "median_abs": 0.03386,
+     "p90_abs": 0.09588199999999998,
+     "max_abs": 0.11813,
+     "median_signed": -0.0023799999999999997,
+     "pass": true
+    },
+    "auto+sm0": {
+     "n": 24,
+     "median_abs": 0.02878,
+     "p90_abs": 0.08927500000000001,
+     "max_abs": 0.13722,
+     "median_signed": 0.00162,
+     "pass": true
+    },
+    "auto+w0-8": {
+     "n": 24,
+     "median_abs": 0.031924999999999995,
+     "p90_abs": 0.10325399999999998,
+     "max_abs": 0.19012,
+     "median_signed": 0.002105,
+     "pass": false
+    },
+    "f64": {
+     "n": 24,
+     "median_abs": 0.026425,
+     "p90_abs": 0.055423999999999994,
+     "max_abs": 0.1483,
+     "median_signed": -0.013989999999999999,
+     "pass": true
+    },
+    "f64+sm0": {
+     "n": 24,
+     "median_abs": 0.026709999999999998,
+     "p90_abs": 0.055795999999999984,
+     "max_abs": 0.1519,
+     "median_signed": -0.02031,
+     "pass": true
+    },
+    "f64+sm0+d16": {
+     "n": 24,
+     "median_abs": 0.028374999999999997,
+     "p90_abs": 0.065988,
+     "max_abs": 0.1602,
+     "median_signed": -0.00908,
+     "pass": true
+    }
+   },
+   "variant_metrics_pass": false,
+   "geomean_model_over_oracle": 1.010209795314391,
+   "max_regret": 0.1574500000000001,
+   "spearman_min": 0.1758,
+   "geomean_model_over_compiled_default": 0.9974023458405389,
+   "geomean_oracle_over_compiled_default": 0.9873224427879853,
+   "max_model_over_compiled_default": 1.052948813823233,
+   "n_cells_slower_than_compiled_default": 1,
+   "oracle_hits": 6,
+   "performance_pass": false,
+   "gates": {
+    "geomean_le_1_02": true,
+    "max_regret_le_5pct": false,
+    "not_slower_than_compiled_default": true,
+    "spearman_min_ge_0_8": false,
+    "variant_metrics": false
+   },
+   "integrity_pass": true,
+   "pass": false,
+   "worst_cells": [
+    {
+     "S": 1024,
+     "routing": "concentrated",
+     "pick": "auto+sm0",
+     "oracle": "f64+sm0+d16",
+     "model_us": 891.278,
+     "oracle_us": 770.039,
+     "compiled_default_us": 846.459,
+     "regret": 0.15745,
+     "spearman": 0.1758
+    },
+    {
+     "S": 8192,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 3671.494,
+     "oracle_us": 3596.654,
+     "compiled_default_us": 3671.494,
+     "regret": 0.02081,
+     "spearman": 0.9273
+    },
+    {
+     "S": 4096,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1410.577,
+     "oracle_us": 1392.738,
+     "compiled_default_us": 1410.577,
+     "regret": 0.01281,
+     "spearman": 0.9394
+    },
+    {
+     "S": 16384,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 9062.644,
+     "oracle_us": 8973.864,
+     "compiled_default_us": 9062.644,
+     "regret": 0.00989,
+     "spearman": 0.9758
+    }
+   ],
+   "pick_histogram": {
+    "auto": 18,
+    "auto+sm0": 6
+   },
+   "oracle_histogram": {
+    "auto": 3,
+    "auto+bn2": 2,
+    "auto+sm0": 5,
+    "auto+w0-8": 11,
+    "f64+sm0": 1,
+    "f64+sm0+d16": 2
+   },
+   "reference_coverage_ok": true,
+   "model": "dskv4-flash",
+   "set": "reference",
+   "cells": [
+    {
+     "S": 1024,
+     "routing": "uniform",
+     "pick": "auto+sm0",
+     "oracle": "f64+sm0+d16",
+     "model_us": 814.618,
+     "oracle_us": 814.059,
+     "compiled_default_us": 835.339,
+     "regret": 0.00069,
+     "spearman": 0.9636,
+     "model_over_oracle": 1.00069,
+     "model_over_compiled_default": 0.97519,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "skew",
+     "pick": "auto+sm0",
+     "oracle": "auto+bn2",
+     "model_us": 814.418,
+     "oracle_us": 810.138,
+     "compiled_default_us": 833.319,
+     "regret": 0.00528,
+     "spearman": 0.9515,
+     "model_over_oracle": 1.00528,
+     "model_over_compiled_default": 0.97732,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "zipf:1.0",
+     "pick": "auto+sm0",
+     "oracle": "auto+sm0",
+     "model_us": 994.618,
+     "oracle_us": 994.618,
+     "compiled_default_us": 1022.319,
+     "regret": 0.0,
+     "spearman": 0.8061,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 0.9729,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "zipf:1.5",
+     "pick": "auto+sm0",
+     "oracle": "auto+sm0",
+     "model_us": 1091.818,
+     "oracle_us": 1091.818,
+     "compiled_default_us": 1110.298,
+     "regret": 0.0,
+     "spearman": 0.9879,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 0.98336,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "concentrated",
+     "pick": "auto+sm0",
+     "oracle": "f64+sm0+d16",
+     "model_us": 891.278,
+     "oracle_us": 770.039,
+     "compiled_default_us": 846.459,
+     "regret": 0.15745,
+     "spearman": 0.1758,
+     "model_over_oracle": 1.15745,
+     "model_over_compiled_default": 1.05295,
+     "runtime_ok": true
+    },
+    {
+     "S": 1024,
+     "routing": "spread",
+     "pick": "auto+sm0",
+     "oracle": "auto+sm0",
+     "model_us": 811.259,
+     "oracle_us": 811.259,
+     "compiled_default_us": 829.059,
+     "regret": 0.0,
+     "spearman": 0.9515,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 0.97853,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "auto+bn2",
+     "model_us": 1647.417,
+     "oracle_us": 1638.477,
+     "compiled_default_us": 1647.417,
+     "regret": 0.00546,
+     "spearman": 0.6242,
+     "model_over_oracle": 1.00546,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1977.917,
+     "oracle_us": 1975.277,
+     "compiled_default_us": 1977.917,
+     "regret": 0.00134,
+     "spearman": 0.8788,
+     "model_over_oracle": 1.00134,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 2217.916,
+     "oracle_us": 2214.256,
+     "compiled_default_us": 2217.916,
+     "regret": 0.00165,
+     "spearman": 0.9394,
+     "model_over_oracle": 1.00165,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 2625.155,
+     "oracle_us": 2625.155,
+     "compiled_default_us": 2625.155,
+     "regret": 0.0,
+     "spearman": 0.9879,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto+sm0",
+     "model_us": 1410.577,
+     "oracle_us": 1392.738,
+     "compiled_default_us": 1410.577,
+     "regret": 0.01281,
+     "spearman": 0.9394,
+     "model_over_oracle": 1.01281,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 4096,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 1716.197,
+     "oracle_us": 1706.257,
+     "compiled_default_us": 1716.197,
+     "regret": 0.00583,
+     "spearman": 0.8545,
+     "model_over_oracle": 1.00583,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 2811.575,
+     "oracle_us": 2803.675,
+     "compiled_default_us": 2811.575,
+     "regret": 0.00282,
+     "spearman": 0.9394,
+     "model_over_oracle": 1.00282,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 3402.234,
+     "oracle_us": 3391.434,
+     "compiled_default_us": 3402.234,
+     "regret": 0.00318,
+     "spearman": 0.9879,
+     "model_over_oracle": 1.00318,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 3671.494,
+     "oracle_us": 3596.654,
+     "compiled_default_us": 3671.494,
+     "regret": 0.02081,
+     "spearman": 0.9273,
+     "model_over_oracle": 1.02081,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 4121.693,
+     "oracle_us": 4119.713,
+     "compiled_default_us": 4121.693,
+     "regret": 0.00048,
+     "spearman": 0.8424,
+     "model_over_oracle": 1.00048,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 2385.676,
+     "oracle_us": 2366.256,
+     "compiled_default_us": 2385.676,
+     "regret": 0.00821,
+     "spearman": 0.9758,
+     "model_over_oracle": 1.00821,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 8192,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 2992.475,
+     "oracle_us": 2992.475,
+     "compiled_default_us": 2992.475,
+     "regret": 0.0,
+     "spearman": 0.5152,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "uniform",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 5482.071,
+     "oracle_us": 5443.691,
+     "compiled_default_us": 5482.071,
+     "regret": 0.00705,
+     "spearman": 0.9636,
+     "model_over_oracle": 1.00705,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "skew",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 6350.729,
+     "oracle_us": 6321.249,
+     "compiled_default_us": 6350.729,
+     "regret": 0.00466,
+     "spearman": 1.0,
+     "model_over_oracle": 1.00466,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "zipf:1.0",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 9062.644,
+     "oracle_us": 8973.864,
+     "compiled_default_us": 9062.644,
+     "regret": 0.00989,
+     "spearman": 0.9758,
+     "model_over_oracle": 1.00989,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "zipf:1.5",
+     "pick": "auto",
+     "oracle": "auto+w0-8",
+     "model_us": 11249.181,
+     "oracle_us": 11167.58,
+     "compiled_default_us": 11249.181,
+     "regret": 0.00731,
+     "spearman": 0.9515,
+     "model_over_oracle": 1.00731,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "concentrated",
+     "pick": "auto",
+     "oracle": "f64+sm0",
+     "model_us": 4627.672,
+     "oracle_us": 4624.892,
+     "compiled_default_us": 4627.672,
+     "regret": 0.0006,
+     "spearman": 0.4545,
+     "model_over_oracle": 1.0006,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    },
+    {
+     "S": 16384,
+     "routing": "spread",
+     "pick": "auto",
+     "oracle": "auto",
+     "model_us": 5958.99,
+     "oracle_us": 5958.99,
+     "compiled_default_us": 5958.99,
+     "regret": 0.0,
+     "spearman": 0.7939,
+     "model_over_oracle": 1.0,
+     "model_over_compiled_default": 1.0,
+     "runtime_ok": true
+    }
+   ],
+   "raw_sha256": "5c33d13eff4362847678d85151ab19e06a85a58637577da89b7a976fe0d34d7a",
+   "raw_source": "calibration source branch (raw per-round receipt not shipped)"
+  }
+ ],
+ "all_pass": false
+}

@@ -1,0 +1,401 @@
+{
+ "grids": {
+  "hold9": {
+   "per_model": {
+    "qwen3.8-2.4t": {
+     "summary": {
+      "n": 9,
+      "geomean_model_over_oracle": 1.01807,
+      "max_regret_pct": 3.642,
+      "worst_cell": 2048,
+      "worst_routing": "zipf:1.2",
+      "geomean_model_over_cd": 0.94317,
+      "max_model_over_cd": 0.97225,
+      "n_slower_than_cd": 0,
+      "geomean_model_over_w3": 0.99547,
+      "w3_speedup": 1.00455,
+      "oracle_pick_frac": 0.1111,
+      "min_cos": 0.994439
+     },
+     "n_cells": 9,
+     "failed_cells": [],
+     "missing_cells": [],
+     "hw_id": "sm103_nvidia_b300_148sm_ep4",
+     "device": "NVIDIA B300"
+    },
+    "qwen3.5-397b": {
+     "summary": {
+      "n": 9,
+      "geomean_model_over_oracle": 1.01009,
+      "max_regret_pct": 2.432,
+      "worst_cell": 2048,
+      "worst_routing": "zipf:1.2",
+      "geomean_model_over_cd": 0.99991,
+      "max_model_over_cd": 1.0234,
+      "n_slower_than_cd": 4,
+      "geomean_model_over_w3": 1.00085,
+      "w3_speedup": 0.99915,
+      "oracle_pick_frac": 0.2222,
+      "min_cos": 0.99573
+     },
+     "n_cells": 9,
+     "failed_cells": [],
+     "missing_cells": [],
+     "hw_id": "sm103_nvidia_b300_148sm_ep4",
+     "device": "NVIDIA B300"
+    },
+    "qwen3.5-122b": {
+     "summary": {
+      "n": 9,
+      "geomean_model_over_oracle": 1.00049,
+      "max_regret_pct": 0.442,
+      "worst_cell": 12288,
+      "worst_routing": "zipf:0.7",
+      "geomean_model_over_cd": 0.97441,
+      "max_model_over_cd": 0.99989,
+      "n_slower_than_cd": 0,
+      "geomean_model_over_w3": 1.0,
+      "w3_speedup": 1.0,
+      "oracle_pick_frac": 0.8889,
+      "min_cos": 0.996161
+     },
+     "n_cells": 9,
+     "failed_cells": [],
+     "missing_cells": [],
+     "hw_id": "sm103_nvidia_b300_148sm_ep4",
+     "device": "NVIDIA B300"
+    },
+    "qwen3.5-35b": {
+     "summary": {
+      "n": 9,
+      "geomean_model_over_oracle": 1.00702,
+      "max_regret_pct": 2.633,
+      "worst_cell": 12288,
+      "worst_routing": "zipf:0.7",
+      "geomean_model_over_cd": 0.96914,
+      "max_model_over_cd": 0.99395,
+      "n_slower_than_cd": 0,
+      "geomean_model_over_w3": 1.0,
+      "w3_speedup": 1.0,
+      "oracle_pick_frac": 0.3333,
+      "min_cos": 0.996691
+     },
+     "n_cells": 9,
+     "failed_cells": [],
+     "missing_cells": [],
+     "hw_id": "sm103_nvidia_b300_148sm_ep4",
+     "device": "NVIDIA B300"
+    },
+    "minimax-m3": {
+     "summary": {
+      "n": 9,
+      "geomean_model_over_oracle": 1.02231,
+      "max_regret_pct": 4.938,
+      "worst_cell": 12288,
+      "worst_routing": "zipf:1.2",
+      "geomean_model_over_cd": 0.97033,
+      "max_model_over_cd": 1.04117,
+      "n_slower_than_cd": 3,
+      "geomean_model_over_w3": 1.00652,
+      "w3_speedup": 0.99352,
+      "oracle_pick_frac": 0.0,
+      "min_cos": 0.995066
+     },
+     "n_cells": 9,
+     "failed_cells": [],
+     "missing_cells": [],
+     "hw_id": "sm103_nvidia_b300_148sm_ep4",
+     "device": "NVIDIA B300"
+    },
+    "dskv4-flash": {
+     "summary": {
+      "n": 9,
+      "geomean_model_over_oracle": 1.01174,
+      "max_regret_pct": 2.988,
+      "worst_cell": 2048,
+      "worst_routing": "zipf:0.7",
+      "geomean_model_over_cd": 0.97453,
+      "max_model_over_cd": 1.01034,
+      "n_slower_than_cd": 1,
+      "geomean_model_over_w3": 0.99719,
+      "w3_speedup": 1.00282,
+      "oracle_pick_frac": 0.3333,
+      "min_cos": 0.995772
+     },
+     "n_cells": 9,
+     "failed_cells": [],
+     "missing_cells": [],
+     "hw_id": "sm103_nvidia_b300_148sm_ep4",
+     "device": "NVIDIA B300"
+    }
+   },
+   "overall": {
+    "n": 54,
+    "geomean_model_over_oracle": 1.01159,
+    "max_regret_pct": 4.938,
+    "worst_cell": 12288,
+    "worst_routing": "zipf:1.2",
+    "geomean_model_over_cd": 0.97178,
+    "max_model_over_cd": 1.04117,
+    "n_slower_than_cd": 8,
+    "geomean_model_over_w3": 1.0,
+    "w3_speedup": 1.0,
+    "oracle_pick_frac": 0.3148,
+    "min_cos": 0.994439
+   }
+  },
+  "ref24": {
+   "per_model": {
+    "qwen3.8-2.4t": {
+     "summary": {
+      "n": 24,
+      "geomean_model_over_oracle": 1.00918,
+      "max_regret_pct": 5.549,
+      "worst_cell": 4096,
+      "worst_routing": "zipf:1.0",
+      "geomean_model_over_cd": 0.93014,
+      "max_model_over_cd": 0.99631,
+      "n_slower_than_cd": 0,
+      "geomean_model_over_w3": 1.00212,
+      "w3_speedup": 0.99788,
+      "oracle_pick_frac": 0.5833,
+      "min_cos": 0.994374
+     },
+     "n_cells": 24,
+     "failed_cells": [],
+     "missing_cells": [],
+     "hw_id": "sm103_nvidia_b300_148sm_ep4",
+     "device": "NVIDIA B300"
+    },
+    "qwen3.5-397b": {
+     "summary": {
+      "n": 24,
+      "geomean_model_over_oracle": 1.00245,
+      "max_regret_pct": 1.802,
+      "worst_cell": 4096,
+      "worst_routing": "zipf:1.5",
+      "geomean_model_over_cd": 0.98364,
+      "max_model_over_cd": 1.00828,
+      "n_slower_than_cd": 8,
+      "geomean_model_over_w3": 1.0,
+      "w3_speedup": 1.0,
+      "oracle_pick_frac": 0.5833,
+      "min_cos": 0.995729
+     },
+     "n_cells": 24,
+     "failed_cells": [],
+     "missing_cells": [],
+     "hw_id": "sm103_nvidia_b300_148sm_ep4",
+     "device": "NVIDIA B300"
+    },
+    "qwen3.5-122b": {
+     "summary": {
+      "n": 24,
+      "geomean_model_over_oracle": 1.00288,
+      "max_regret_pct": 1.721,
+      "worst_cell": 8192,
+      "worst_routing": "zipf:1.0",
+      "geomean_model_over_cd": 0.98886,
+      "max_model_over_cd": 1.00401,
+      "n_slower_than_cd": 7,
+      "geomean_model_over_w3": 1.0,
+      "w3_speedup": 1.0,
+      "oracle_pick_frac": 0.4583,
+      "min_cos": 0.996176
+     },
+     "n_cells": 24,
+     "failed_cells": [],
+     "missing_cells": [],
+     "hw_id": "sm103_nvidia_b300_148sm_ep4",
+     "device": "NVIDIA B300"
+    },
+    "qwen3.5-35b": {
+     "summary": {
+      "n": 24,
+      "geomean_model_over_oracle": 1.01145,
+      "max_regret_pct": 2.576,
+      "worst_cell": 16384,
+      "worst_routing": "zipf:1.0",
+      "geomean_model_over_cd": 0.98733,
+      "max_model_over_cd": 0.9996,
+      "n_slower_than_cd": 0,
+      "geomean_model_over_w3": 0.99835,
+      "w3_speedup": 1.00165,
+      "oracle_pick_frac": 0.25,
+      "min_cos": 0.99671
+     },
+     "n_cells": 24,
+     "failed_cells": [],
+     "missing_cells": [],
+     "hw_id": "sm103_nvidia_b300_148sm_ep4",
+     "device": "NVIDIA B300"
+    },
+    "minimax-m3": {
+     "summary": {
+      "n": 24,
+      "geomean_model_over_oracle": 1.00752,
+      "max_regret_pct": 2.646,
+      "worst_cell": 8192,
+      "worst_routing": "spread",
+      "geomean_model_over_cd": 0.97538,
+      "max_model_over_cd": 1.01552,
+      "n_slower_than_cd": 4,
+      "geomean_model_over_w3": 0.99893,
+      "w3_speedup": 1.00107,
+      "oracle_pick_frac": 0.2917,
+      "min_cos": 0.995086
+     },
+     "n_cells": 24,
+     "failed_cells": [],
+     "missing_cells": [],
+     "hw_id": "sm103_nvidia_b300_148sm_ep4",
+     "device": "NVIDIA B300"
+    },
+    "dskv4-flash": {
+     "summary": {
+      "n": 24,
+      "geomean_model_over_oracle": 1.01681,
+      "max_regret_pct": 5.579,
+      "worst_cell": 16384,
+      "worst_routing": "spread",
+      "geomean_model_over_cd": 0.99349,
+      "max_model_over_cd": 1.05579,
+      "n_slower_than_cd": 7,
+      "geomean_model_over_w3": 0.99688,
+      "w3_speedup": 1.00313,
+      "oracle_pick_frac": 0.2083,
+      "min_cos": 0.995788
+     },
+     "n_cells": 24,
+     "failed_cells": [],
+     "missing_cells": [],
+     "hw_id": "sm103_nvidia_b300_148sm_ep4",
+     "device": "NVIDIA B300"
+    }
+   },
+   "overall": {
+    "n": 144,
+    "geomean_model_over_oracle": 1.00837,
+    "max_regret_pct": 5.579,
+    "worst_cell": 16384,
+    "worst_routing": "spread",
+    "geomean_model_over_cd": 0.97623,
+    "max_model_over_cd": 1.05579,
+    "n_slower_than_cd": 26,
+    "geomean_model_over_w3": 0.99938,
+    "w3_speedup": 1.00062,
+    "oracle_pick_frac": 0.3958,
+    "min_cos": 0.994374
+   }
+  }
+ },
+ "calibration": {
+  "qwen3.8-2.4t": {
+   "design": "roofline",
+   "n_points": 36,
+   "kinds": [
+    "comm",
+    "concentrated",
+    "grid",
+    "hotrank"
+   ],
+   "synthetic_only": true,
+   "max_hot_rank_ratio": 3.2,
+   "n_points_over_2x_mean": 4,
+   "n_variants": 24,
+   "unsafe_variants": [],
+   "skipped": [],
+   "hw_id": "sm103_nvidia_b300_148sm_ep4"
+  },
+  "qwen3.5-397b": {
+   "design": "roofline",
+   "n_points": 36,
+   "kinds": [
+    "comm",
+    "concentrated",
+    "grid",
+    "hotrank"
+   ],
+   "synthetic_only": true,
+   "max_hot_rank_ratio": 3.2,
+   "n_points_over_2x_mean": 4,
+   "n_variants": 24,
+   "unsafe_variants": [],
+   "skipped": [],
+   "hw_id": "sm103_nvidia_b300_148sm_ep4"
+  },
+  "qwen3.5-122b": {
+   "design": "roofline",
+   "n_points": 38,
+   "kinds": [
+    "comm",
+    "concentrated",
+    "grid",
+    "hotrank"
+   ],
+   "synthetic_only": true,
+   "max_hot_rank_ratio": 3.0,
+   "n_points_over_2x_mean": 4,
+   "n_variants": 12,
+   "unsafe_variants": [],
+   "skipped": [],
+   "hw_id": "sm103_nvidia_b300_148sm_ep4"
+  },
+  "qwen3.5-35b": {
+   "design": "roofline",
+   "n_points": 38,
+   "kinds": [
+    "comm",
+    "concentrated",
+    "grid",
+    "hotrank"
+   ],
+   "synthetic_only": true,
+   "max_hot_rank_ratio": 3.0,
+   "n_points_over_2x_mean": 4,
+   "n_variants": 22,
+   "unsafe_variants": [],
+   "skipped": [],
+   "hw_id": "sm103_nvidia_b300_148sm_ep4"
+  },
+  "minimax-m3": {
+   "design": "roofline",
+   "n_points": 38,
+   "kinds": [
+    "comm",
+    "concentrated",
+    "grid",
+    "hotrank"
+   ],
+   "synthetic_only": true,
+   "max_hot_rank_ratio": 3.0,
+   "n_points_over_2x_mean": 4,
+   "n_variants": 21,
+   "unsafe_variants": [],
+   "skipped": [
+    "bm256"
+   ],
+   "hw_id": "sm103_nvidia_b300_148sm_ep4"
+  },
+  "dskv4-flash": {
+   "design": "roofline",
+   "n_points": 37,
+   "kinds": [
+    "comm",
+    "concentrated",
+    "grid",
+    "hotrank"
+   ],
+   "synthetic_only": true,
+   "max_hot_rank_ratio": 3.333,
+   "n_points_over_2x_mean": 4,
+   "n_variants": 23,
+   "unsafe_variants": [],
+   "skipped": [
+    "bm256"
+   ],
+   "hw_id": "sm103_nvidia_b300_148sm_ep4"
+  }
+ },
+ "missing": []
+}

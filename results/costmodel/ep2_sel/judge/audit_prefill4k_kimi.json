@@ -1,0 +1,60 @@
+{
+ "summary": {
+  "n_cells": 1,
+  "n_over_2pct": 0,
+  "regret_sampled_max": 0.007775497951677313,
+  "regret_nosample_max": 0.007775497951677313,
+  "hw_rho_vs_judge_median": 0.9931584145359876,
+  "hw_rho_vs_judge_min": 0.9931584145359876,
+  "hw_abs_err_vs_judge_median": 0.029737733393899554,
+  "hw_abs_err_vs_judge_max": 0.12965517121398704,
+  "mt_rho_vs_judge_median": 0.9818181818181818,
+  "mt_rho_vs_judge_min": 0.9818181818181818,
+  "mt_abs_err_vs_judge_median": 0.09406104953538806
+ },
+ "cells": [
+  {
+   "model": "kimik3",
+   "S": 32768,
+   "phase": "prefill",
+   "size": 4096,
+   "route_file": "kimi_k3_S262144.pt",
+   "tuning": [
+    0,
+    32768,
+    131072,
+    163840
+   ],
+   "n_candidates": 12,
+   "judge_oracle": "default",
+   "judge_oracle_us": 15575.079917907715,
+   "judge_chosen": "bm240asym",
+   "judge_reported_us": 15835.31790971756,
+   "entry_picks": [
+    "bm240asym",
+    "bm240asym",
+    "bm240asym",
+    "bm240asym"
+   ],
+   "entry_nosample_pick": "bm240asym",
+   "entry_full_set_picks": [
+    "bm240asym",
+    "bm240asym",
+    "bm240asym",
+    "bm240asym"
+   ],
+   "regret_sampled_max": 0.007775497951677313,
+   "regret_sampled_mean": 0.007775497951677313,
+   "regret_nosample": 0.007775497951677313,
+   "cos": 0.999575251832848,
+   "cos_gate": true,
+   "hw_rho_vs_judge": 0.9931584145359876,
+   "hw_rho_vs_judge_min": 0.9931584145359876,
+   "hw_abs_err_vs_judge": 0.029737733393899554,
+   "hw_abs_err_vs_judge_max": 0.12965517121398704,
+   "mt_rho_vs_judge": 0.9818181818181818,
+   "mt_rho_vs_judge_min": 0.9818181818181818,
+   "mt_abs_err_vs_judge": 0.09406104953538806
+  }
+ ]
+}

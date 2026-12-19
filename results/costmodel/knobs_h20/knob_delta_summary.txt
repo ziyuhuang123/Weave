@@ -1,0 +1,15 @@
+# H20 (SM90) EP8 fp8xfp8: per-knob delta% vs cell anchor, aggregated over 18 sweep cells
+# (qwen3.8-2.4t / minimax-m3 / qwen3.5-35b x S{1024,16384} x {uniform,concentrated,zipf:1.5}), n_cells=18, min_cos=0.999628.
+# negative = faster. Raw per-cell sweep/coord JSONs are archived on calibration branches; bundled L1 profiles live in weave_moe/mega/profiles/.
+
+knob                         max|delta|%    best%   worst%  best_cell / worst_cell
+CU_WAVE_SPLIT                     108.26    -2.07   108.26  qwen3.8-2.4t S16384 zipf:1.5 (7-16) / qwen3.5-35b S1024 concentrated (7-4)
+DEDUP_MODE                          1.07    -1.07     0.22  qwen3.5-35b S1024 concentrated (dedup0) / minimax-m3 S1024 zipf:1.5 (dedup0)
+DISPATCH_ACTIVE_SMS                96.68    -0.55    96.68  minimax-m3 S1024 concentrated (d48) / qwen3.5-35b S1024 uniform (d16)
+DISPATCH_WARPS                     15.20    -0.20    15.20  qwen3.5-35b S16384 zipf:1.5 (dw8) / qwen3.5-35b S1024 concentrated (dw4)
+READY_GROUP_SIZE_SANITY             0.07    -0.03     0.07  minimax-m3 S1024 uniform (rg4) / qwen3.8-2.4t S1024 uniform (rg4)
+REG_PULL_BYTES                      1.63    -0.81     1.63  qwen3.8-2.4t S1024 concentrated (rp0) / minimax-m3 S1024 concentrated (rp1024)
+SCATTER_ACTIVE_SMS                 23.17   -23.17     5.20  qwen3.5-35b S16384 uniform (k32) / qwen3.5-35b S1024 zipf:1.5 (k16)
+SCATTER_OWNER_STAGING             656.99    -2.78   656.99  qwen3.8-2.4t S16384 uniform (comm_only+hbm) / qwen3.5-35b S16384 zipf:1.5 (comm_only+hbm)
+SCATTER_WARPS                      13.06   -13.06    12.99  qwen3.5-35b S16384 zipf:1.5 (sw8) / qwen3.5-35b S1024 concentrated (sw4)
+V_HEAD                             12.12    -2.44    12.12  qwen3.5-35b S1024 zipf:1.5 (vh780) / qwen3.5-35b S16384 zipf:1.5 (vh1)

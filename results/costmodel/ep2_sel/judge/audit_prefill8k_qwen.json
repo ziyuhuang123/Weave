@@ -1,0 +1,46 @@
+{
+ "summary": {
+  "n_cells": 1,
+  "n_over_2pct": 0,
+  "regret_sampled_max": 0.0,
+  "regret_nosample_max": 0.0
+ },
+ "cells": [
+  {
+   "model": "qwen38",
+   "S": 65536,
+   "phase": "prefill",
+   "size": 8192,
+   "route_file": "qwen38max_S262144.pt",
+   "tuning": [
+    0,
+    65536,
+    131072,
+    196608
+   ],
+   "n_candidates": 12,
+   "judge_oracle": "bm240",
+   "judge_oracle_us": 14919.80004310608,
+   "judge_chosen": "bm240asym",
+   "judge_reported_us": 15127.184092998505,
+   "entry_picks": [
+    "bm240",
+    "bm240",
+    "bm240",
+    "bm240"
+   ],
+   "entry_nosample_pick": "bm240",
+   "entry_full_set_picks": [
+    "bm240+rp4096+d128",
+    "bm240+rp4096+d128",
+    "bm240+rp4096+d128",
+    "bm240+rp4096+d128"
+   ],
+   "regret_sampled_max": 0.0,
+   "regret_sampled_mean": 0.0,
+   "regret_nosample": 0.0,
+   "cos": 0.9996896167308928,
+   "cos_gate": true
+  }
+ ]
+}

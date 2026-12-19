@@ -1,0 +1,321 @@
+Weave MoE (weave-moe)
+Copyright (c) 2025-2026 The Weave Authors
+
+This product includes software developed by third parties. The full text of
+each applicable license is reproduced below. The same notice is shipped inside
+the wheel as `weave_moe/THIRD_PARTY_LICENSES`.
+
+--------------------------------------------------------------------------------
+1. Weave MoE — derivation from DeepGEMM
+--------------------------------------------------------------------------------
+
+Weave MoE is forked and extended from DeepSeek-AI/DeepGEMM
+(https://github.com/deepseek-ai/DeepGEMM), MIT License,
+Copyright (c) 2025 DeepSeek. The Weave extensions (fused EP All-to-All +
+GEMM1 + SwiGLU + GEMM2 MegaMoE kernels, the measured L0/L1/L2 cost model and
+the `weave_moe` Python package) are Copyright (c) 2025-2026 The Weave Authors
+and are distributed under the same MIT License (see LICENSE).
+
+MIT License
+
+Copyright (c) 2025 DeepSeek
+Copyright (c) 2025-2026 The Weave Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+1b. sgl-project/DeepGEMM `dev` optimizations absorbed into v2_inference (fp8xfp4)
+--------------------------------------------------------------------------------
+
+The SM100 fp8xfp4 MegaMoE inference kernel in
+`weave_moe/include/deep_gemm/v2_inference/` keeps the official
+deepseek-ai/DeepGEMM `09e7d8e` snapshot as its base and additionally absorbs
+selected optimizations from sgl-project/DeepGEMM (https://github.com/sgl-project/DeepGEMM),
+branch `dev`, commit `6b10678` (MIT License, Copyright (c) 2025 DeepSeek and
+the sgl-project contributors). Each adapted file retains its MIT license header
+and lists the specific upstream commits it derives from:
+
+  - 398a2ac (#145): acquire-load task-info slot reads (drop CTA fence)
+  - ba39c5f (#157) + 6697ec1 (#179): late shared-expert L2 for BLOCK_M >= 192
+  - 5121415 (#163) + a96d065 (#160): dispatch SF loads before __stcg stores
+  - a96d065 (#160) + 75cfbcd (#147): combine ready-rank caching, per-slot wait,
+    skip unused UTCCP SFA copies
+  - 6697ec1 (#179) + 11f9132 (#178): dispatch SMEM union (expert_token_count and
+    dispatch_send_buffer share storage)
+  - 81651f7 (#174) + 5a5cbd9 (#135): SM103 register-direct pull async-proxy
+    fences and 512B-aligned widths
+  - ca17027 (#162) + bb94f52 (#170): TMA A/weight EVICT_LAST cache hints,
+    N-outer L2 weight reuse, BM240 24/8 stores
+
+Three upstream ideas were absorbed, measured on B300 EP4 against the official
+09e7d8e base, and then turned off because they regressed fp8xfp4 decode. They
+are listed here for attribution only; the shipped kernel does not use them:
+
+  - #157 L1-first wave cap: disabled (is_l1_first = false).
+  - #162/#170 bucketed LPT expert ordering: disabled (kEnableLPT = false); its
+    per-launch bucket sort dominated short decode kernels. The N-outer swizzle
+    from the same commits is retained (A/B showed it is harmless).
+  - #179 centralized single-arrival-counter dispatch publish: reverted to the
+    09e7d8e per-expert distributed publish. MegaMoESignals keeps the
+    dispatch_arrival_count slot, unused, so the buffer layout stays stable.
+
+These are adaptations of the upstream ideas to the fp8xfp4 v2_inference kernel
+and its Weave knob layer; they are not verbatim copies of the sgl-project files.
+The Weave-specific extensions remain Copyright (c) 2025-2026 The Weave Authors.
+
+MIT License
+
+Copyright (c) 2025 DeepSeek
+Copyright (c) 2025 the sgl-project contributors
+Copyright (c) 2025-2026 The Weave Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+2. DeepJIT (third-party/deep_jit)
+--------------------------------------------------------------------------------
+
+The header-only JIT runtime in `third-party/deep_jit/include/deep_jit` comes
+from DeepSeek-AI/DeepJIT (https://github.com/deepseek-ai/DeepJIT),
+MIT License, Copyright (c) 2025 DeepSeek. It is compiled into the
+`weave_moe._C` extension at build time.
+
+MIT License
+
+Copyright (c) 2025 DeepSeek
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+3. NVIDIA CUTLASS / CuTe (third-party/cutlass)
+--------------------------------------------------------------------------------
+
+Only the C++ header directories `include/cute` and `include/cutlass` of
+NVIDIA/cutlass (https://github.com/NVIDIA/cutlass) are redistributed, as
+`weave_moe/include/cute` and `weave_moe/include/cutlass` inside the wheel, so
+that the runtime JIT compiler can build kernels on the user's machine.
+No other part of CUTLASS is included. In particular the `python/CuTeDSL`
+subtree, which is licensed under a separate NVIDIA End User License Agreement,
+is NOT part of this distribution.
+
+Copyright (c) 2017 - 2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: BSD-3-Clause
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+this list of conditions and the following disclaimer in the documentation
+and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+--------------------------------------------------------------------------------
+4. AMD Composable Kernel (CK)
+--------------------------------------------------------------------------------
+
+The vendored headers under
+`weave_moe/include/deep_gemm/impls/amd/third_party_overlay/overlay_gemm2/ck/`
+are derived from ROCm/composable_kernel
+(https://github.com/ROCm/composable_kernel), MIT License,
+Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+Each vendored file retains its original copyright and SPDX header.
+
+MIT License
+
+Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+5. AMD ROCm AITER
+--------------------------------------------------------------------------------
+
+The configuration tables and operator excerpts under
+`weave_moe/include/deep_gemm/impls/amd/third_party_overlay/`
+(`v956_stage1_body.hpp`, `gemm2_configs_v1010_hip.hpp`,
+`official_m16_m32_configs_v1262.hpp`, `m16_packet_support.hpp`)
+are derived from ROCm/aiter (https://github.com/ROCm/aiter), MIT License,
+Copyright (c) 2024-2025, Advanced Micro Devices, Inc.
+
+MIT License
+
+Copyright (c) 2024-2025, Advanced Micro Devices, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+6. Verbatim upstream MegaMoE snapshots ("v2" and "v2_inference" bases)
+--------------------------------------------------------------------------------
+
+Each imported file also carries its own attribution banner naming the source
+repository, the exact upstream commit and the MIT License; this section is the
+summary.
+
+Source repository : https://github.com/sgl-project/DeepGEMM
+Branch            : dev
+Commit            : 6b106787ad0fb9463a1e524083ccbf65169ea929
+License           : MIT
+
+Device headers, copied verbatim (only the include root is rewritten from
+<deep_gemm/...> to <deep_gemm/v2/...> so the snapshot compiles against its own
+infrastructure instead of weave's forked headers):
+
+    weave_moe/include/deep_gemm/v2/
+        comm/barrier.cuh
+        common/{compile,cute_tie,exception,math,packing,tma_copy,types,utils}.cuh
+        impls/sm100_fp8_fp4_mega_moe_inference.cuh
+        layout/{mega_moe_inference,sym_buffer}.cuh
+        mma/sm100.cuh
+        ptx/{ld_st,math,tcgen05,tma,utils}.cuh
+        scheduler/mega_moe/inference.cuh
+
+Host headers, copied verbatim (include root, enclosing namespace
+deep_gemm -> deep_gemm::v2, and a `_v2` JIT kernel name are the only changes):
+
+    csrc/v2/
+        utils/{math,layout}.hpp
+        runtime/{locality_domain,mlopart}.hpp
+        jit_kernels/heuristics/{common,utils,runtime,config,sm90,sm100,mega_moe}.hpp
+        jit_kernels/impls/{runtime_utils,sm100_fp8_fp4_mega_moe_inference}.hpp
+        apis/mega_moe_inference.hpp        (sliced from upstream csrc/apis/mega_moe_inference.hpp)
+
+Importers: tools/import_upstream_v2.py, tools/import_upstream_v2_host.py.
+Both prune files that upstream renamed or dropped, so the snapshot always matches
+the closure of the commit above.
+
+Previously this snapshot was taken from the same repository's release/v0.2.9
+(a40e4ac70513077d09d2b67f685ec4cef1d868e5). It was upgraded to dev;
+upstream renamed the kernel and its layout/scheduler headers to *_inference.
+
+weave-owned files in the same directories are NOT part of the verbatim snapshot and
+are weave's own MIT-licensed code:
+
+    csrc/v2/apis/pybind_glue.hpp        pybind adaptation of upstream's TORCH_LIBRARY wrappers
+    csrc/v2/apis/weave_v2_knobs.hpp     WEAVE_V2_* -> upstream offline hooks
+    csrc/v2/runtime/driver_compat.hpp   driver declarations missing from weave's DeepJIT pin
+    csrc/v2/register.hpp                declaration-only registration hook
+    csrc/v2/python_api_v2.cpp           the v2 translation unit
+    csrc/v2/{runtime/runtime.hpp,runtime/jit.hpp,utils/exception.hpp,utils/compatibility.hpp}
+                                        forwarding shims: shared with weave, not duplicated
+
+--------------------------------------------------------------------------------
+7. Verbatim official DeepGEMM snapshot ("v2_inference" base, fp8xfp4)
+--------------------------------------------------------------------------------
+
+Source repository : https://github.com/deepseek-ai/DeepGEMM
+Commit            : 09e7d8e7edfb12b84042526bff814844b2c1dbbf (Public release 26/11/26, #525)
+License           : MIT
+
+    weave_moe/include/deep_gemm/v2_inference/
+        the transitive include closure of impls/sm100_fp8_fp4_mega_moe_inference.cuh,
+        copied verbatim with the include root rewritten to <deep_gemm/v2_inference/...>
+
+Importer: tools/import_upstream_v2.py --profile fp8.
+
+--------------------------------------------------------------------------------
+8. Submodule pins the imported snapshots are compiled against
+--------------------------------------------------------------------------------
+
+NVIDIA CUTLASS   third-party/cutlass, pinned at f3fde58372d33e9a5650ba7b80fc48b3b49d40c8
+DeepJIT          third-party/deep_jit, pinned at e5bdee2bc4ca519eba00cfc5f0c6e950e6a96a16
+
+Note: sgl-project/DeepGEMM dev pins newer submodules (CUTLASS 2c85f497 = 4.8.1,
+DeepJIT 6e4bba88). weave keeps its own pins above; the v2 snapshot is compiled
+against them. See docs/v2_advantages.md for the measurement consequences.

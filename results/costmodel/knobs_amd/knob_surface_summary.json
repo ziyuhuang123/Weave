@@ -1,0 +1,126 @@
+{
+ "purpose": "Verbatim projection of the fields scripts/verify_docs_numbers.py (verify_mi308x_knob_surface) reads from the raw MI308X EP8 knob sweeps. The raw files are not shipped (supervisor raw-data rule); they remain on the knobs-amd / upstream source branches at the sha256 recorded below.",
+ "sources": {
+  "sweep_single.json": {
+   "sha256": "b561d8acffd3b3dc18b027eabd8865a10e57fea1e556f264475fbdc4423187e8",
+   "bytes": 270375,
+   "fields_extracted": [
+    "knob_max_abs_delta_pct"
+   ]
+  },
+  "sweep_full.json": {
+   "sha256": "c5f935c13b39c79f7c0468020380c40b7f4c8a630f55d98a20c7b37bded133df",
+   "bytes": 1338151,
+   "fields_extracted": [
+    "knob_max_abs_delta_pct"
+   ]
+  },
+  "coord_descent.json": {
+   "sha256": "1d923eeb8fd827429aa1cecbd6d05ee521759efeb614553f8cc91fa022e6d670",
+   "bytes": 1761512,
+   "fields_extracted": [
+    "cells[].speedup_vs_w3_oracle",
+    "cells[].speedup_vs_compiled_default"
+   ]
+  }
+ },
+ "sweep_single": {
+  "knob_max_abs_delta_pct": {
+   "WEAVE_DISPATCH_ACTIVE_SMS": 18.72,
+   "WEAVE_SCATTER_ACTIVE_SMS": 59.92,
+   "WEAVE_CU_WAVE_SPLIT": 36.29,
+   "WEAVE_V_HEAD": 25.67,
+   "WEAVE_SCATTER_OWNER": 8.42,
+   "WEAVE_GEMM1_CONFIG": 98.04,
+   "WEAVE_GEMM2_CONFIG": 72.23,
+   "WEAVE_DEDUP_MODE": 22.78,
+   "WEAVE_ADAPT_BM": 11.52,
+   "WEAVE_BN2_MODE": 154.53,
+   "WEAVE_S2_NGROUP_MODE": 28.67,
+   "WEAVE_SM0_STREAM_SCHED": 13.14
+  }
+ },
+ "sweep_full": {
+  "knob_max_abs_delta_pct": {
+   "WEAVE_DISPATCH_ACTIVE_SMS": 205.22,
+   "WEAVE_SCATTER_ACTIVE_SMS": 635.76,
+   "WEAVE_V_HEAD": 29.88
+  }
+ },
+ "coord_descent": {
+  "cells": [
+   {
+    "speedup_vs_w3_oracle": 1.0562,
+    "speedup_vs_compiled_default": 1.0131
+   },
+   {
+    "speedup_vs_w3_oracle": 1.162,
+    "speedup_vs_compiled_default": 1.0069
+   },
+   {
+    "speedup_vs_w3_oracle": 1.2011,
+    "speedup_vs_compiled_default": 1.0201
+   },
+   {
+    "speedup_vs_w3_oracle": 1.0685,
+    "speedup_vs_compiled_default": 1.0943
+   },
+   {
+    "speedup_vs_w3_oracle": 0.896,
+    "speedup_vs_compiled_default": 0.9099
+   },
+   {
+    "speedup_vs_w3_oracle": 1.1071,
+    "speedup_vs_compiled_default": 1.0055
+   },
+   {
+    "speedup_vs_w3_oracle": 1.0666,
+    "speedup_vs_compiled_default": 1.0391
+   },
+   {
+    "speedup_vs_w3_oracle": 1.0369,
+    "speedup_vs_compiled_default": 1.0269
+   },
+   {
+    "speedup_vs_w3_oracle": 1.1466,
+    "speedup_vs_compiled_default": 1.0218
+   },
+   {
+    "speedup_vs_w3_oracle": 0.86,
+    "speedup_vs_compiled_default": 0.9635
+   },
+   {
+    "speedup_vs_w3_oracle": 1.3249,
+    "speedup_vs_compiled_default": 0.998
+   },
+   {
+    "speedup_vs_w3_oracle": 1.1206,
+    "speedup_vs_compiled_default": 1.0041
+   },
+   {
+    "speedup_vs_w3_oracle": 1.0404,
+    "speedup_vs_compiled_default": 1.0479
+   },
+   {
+    "speedup_vs_w3_oracle": 1.0065,
+    "speedup_vs_compiled_default": 1.0218
+   },
+   {
+    "speedup_vs_w3_oracle": 1.0434,
+    "speedup_vs_compiled_default": 1.0646
+   },
+   {
+    "speedup_vs_w3_oracle": 1.0432,
+    "speedup_vs_compiled_default": 0.9874
+   },
+   {
+    "speedup_vs_w3_oracle": 0.9874,
+    "speedup_vs_compiled_default": 0.9755
+   },
+   {
+    "speedup_vs_w3_oracle": 1.1231,
+    "speedup_vs_compiled_default": 1.0167
+   }
+  ]
+ }
+}

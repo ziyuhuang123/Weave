@@ -1,0 +1,269 @@
+[
+ {
+  "name": "h_split",
+  "env": {},
+  "block_m": 64,
+  "block_m2": 64
+ },
+ {
+  "name": "h32",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "32",
+   "WEAVE_GEMM2_CONFIG": "32"
+  },
+  "block_m": 32,
+  "block_m2": 32
+ },
+ {
+  "name": "h32x64",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "32",
+   "WEAVE_GEMM2_CONFIG": "64"
+  },
+  "block_m": 32,
+  "block_m2": 64
+ },
+ {
+  "name": "h64",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "64",
+   "WEAVE_GEMM2_CONFIG": "64"
+  },
+  "block_m": 64,
+  "block_m2": 64
+ },
+ {
+  "name": "h128",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "128",
+   "WEAVE_GEMM2_CONFIG": "128"
+  },
+  "block_m": 128,
+  "block_m2": 128
+ },
+ {
+  "name": "h32x64+hbm+vh1+rp0+dd0",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "32",
+   "WEAVE_GEMM2_CONFIG": "64",
+   "WEAVE_SCATTER_OWNER": "comm_only",
+   "WEAVE_SCATTER_STAGING": "hbm",
+   "WEAVE_V_HEAD": "1",
+   "WEAVE_DEDUP_MODE": "0",
+   "WEAVE_REG_PULL_BYTES": "0"
+  },
+  "block_m": 32,
+  "block_m2": 64
+ },
+ {
+  "name": "h32x64+hbm+vh64+rp0+dd0",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "32",
+   "WEAVE_GEMM2_CONFIG": "64",
+   "WEAVE_SCATTER_OWNER": "comm_only",
+   "WEAVE_SCATTER_STAGING": "hbm",
+   "WEAVE_V_HEAD": "64",
+   "WEAVE_DEDUP_MODE": "0",
+   "WEAVE_REG_PULL_BYTES": "0"
+  },
+  "block_m": 32,
+  "block_m2": 64
+ },
+ {
+  "name": "h32x64+hbm+vh4096",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "32",
+   "WEAVE_GEMM2_CONFIG": "64",
+   "WEAVE_SCATTER_OWNER": "comm_only",
+   "WEAVE_SCATTER_STAGING": "hbm",
+   "WEAVE_V_HEAD": "4096"
+  },
+  "block_m": 32,
+  "block_m2": 64
+ },
+ {
+  "name": "h32x64+hbm+d64+vh512+rp2048",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "32",
+   "WEAVE_GEMM2_CONFIG": "64",
+   "WEAVE_SCATTER_OWNER": "comm_only",
+   "WEAVE_SCATTER_STAGING": "hbm",
+   "WEAVE_DISPATCH_ACTIVE_SMS": "64",
+   "WEAVE_V_HEAD": "512",
+   "WEAVE_REG_PULL_BYTES": "2048"
+  },
+  "block_m": 32,
+  "block_m2": 64
+ },
+ {
+  "name": "h32x64+comm",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "32",
+   "WEAVE_GEMM2_CONFIG": "64",
+   "WEAVE_SCATTER_OWNER": "comm_only",
+   "WEAVE_SCATTER_STAGING": "smem"
+  },
+  "block_m": 32,
+  "block_m2": 64
+ },
+ {
+  "name": "h32x64+comm+d48+vh1559+rp4096",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "32",
+   "WEAVE_GEMM2_CONFIG": "64",
+   "WEAVE_DISPATCH_ACTIVE_SMS": "48",
+   "WEAVE_V_HEAD": "1559",
+   "WEAVE_SCATTER_OWNER": "comm_only",
+   "WEAVE_SCATTER_STAGING": "smem",
+   "WEAVE_REG_PULL_BYTES": "4096"
+  },
+  "block_m": 32,
+  "block_m2": 64
+ },
+ {
+  "name": "h32x64+hbm+k64+vh780+rp0",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "32",
+   "WEAVE_GEMM2_CONFIG": "64",
+   "WEAVE_V_HEAD": "780",
+   "WEAVE_REG_PULL_BYTES": "0",
+   "WEAVE_SCATTER_OWNER": "comm_only",
+   "WEAVE_SCATTER_STAGING": "hbm",
+   "WEAVE_SCATTER_ACTIVE_SMS": "64"
+  },
+  "block_m": 32,
+  "block_m2": 64
+ },
+ {
+  "name": "h64+comm+d16+ws6_16+dd0",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "64",
+   "WEAVE_GEMM2_CONFIG": "64",
+   "WEAVE_DISPATCH_ACTIVE_SMS": "16",
+   "WEAVE_CU_WAVE_SPLIT": "6-16",
+   "WEAVE_DEDUP_MODE": "0",
+   "WEAVE_SCATTER_OWNER": "comm_only",
+   "WEAVE_SCATTER_STAGING": "smem"
+  },
+  "block_m": 64,
+  "block_m2": 64
+ },
+ {
+  "name": "h64+d64+vh512+ws7_8+rp0+dd0",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "64",
+   "WEAVE_GEMM2_CONFIG": "64",
+   "WEAVE_DISPATCH_ACTIVE_SMS": "64",
+   "WEAVE_DEDUP_MODE": "0",
+   "WEAVE_CU_WAVE_SPLIT": "7-8",
+   "WEAVE_V_HEAD": "512",
+   "WEAVE_REG_PULL_BYTES": "0"
+  },
+  "block_m": 64,
+  "block_m2": 64
+ },
+ {
+  "name": "h32x64+hbm+vh256+dd0",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "32",
+   "WEAVE_GEMM2_CONFIG": "64",
+   "WEAVE_SCATTER_OWNER": "comm_only",
+   "WEAVE_SCATTER_STAGING": "hbm",
+   "WEAVE_V_HEAD": "256",
+   "WEAVE_DEDUP_MODE": "0"
+  },
+  "block_m": 32,
+  "block_m2": 64
+ },
+ {
+  "name": "h32x64+hbm+vh1",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "32",
+   "WEAVE_GEMM2_CONFIG": "64",
+   "WEAVE_SCATTER_OWNER": "comm_only",
+   "WEAVE_SCATTER_STAGING": "hbm",
+   "WEAVE_V_HEAD": "1"
+  },
+  "block_m": 32,
+  "block_m2": 64
+ },
+ {
+  "name": "h128+comm",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "128",
+   "WEAVE_GEMM2_CONFIG": "128",
+   "WEAVE_SCATTER_OWNER": "comm_only",
+   "WEAVE_SCATTER_STAGING": "smem"
+  },
+  "block_m": 128,
+  "block_m2": 128
+ },
+ {
+  "name": "h32x64+hbm+dw8+d64+vh1559+rp0+dd0",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "32",
+   "WEAVE_GEMM2_CONFIG": "64",
+   "WEAVE_DISPATCH_WARPS": "8",
+   "WEAVE_V_HEAD": "1559",
+   "WEAVE_DEDUP_MODE": "0",
+   "WEAVE_SCATTER_OWNER": "comm_only",
+   "WEAVE_SCATTER_STAGING": "hbm",
+   "WEAVE_REG_PULL_BYTES": "0",
+   "WEAVE_DISPATCH_ACTIVE_SMS": "64"
+  },
+  "block_m": 32,
+  "block_m2": 64
+ },
+ {
+  "name": "h64+d64+vh512+ws7_32+dd0",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "64",
+   "WEAVE_GEMM2_CONFIG": "64",
+   "WEAVE_CU_WAVE_SPLIT": "7-32",
+   "WEAVE_V_HEAD": "512",
+   "WEAVE_DEDUP_MODE": "0",
+   "WEAVE_DISPATCH_ACTIVE_SMS": "64"
+  },
+  "block_m": 64,
+  "block_m2": 64
+ },
+ {
+  "name": "h32+vh780+ws7_32+rp2048+dd0",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "32",
+   "WEAVE_GEMM2_CONFIG": "32",
+   "WEAVE_CU_WAVE_SPLIT": "7-32",
+   "WEAVE_V_HEAD": "780",
+   "WEAVE_DEDUP_MODE": "0",
+   "WEAVE_REG_PULL_BYTES": "2048"
+  },
+  "block_m": 32,
+  "block_m2": 32
+ },
+ {
+  "name": "h128+comm+sw8+ws7_8",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "128",
+   "WEAVE_GEMM2_CONFIG": "128",
+   "WEAVE_SCATTER_OWNER": "comm_only",
+   "WEAVE_SCATTER_STAGING": "smem",
+   "WEAVE_SCATTER_WARPS": "8",
+   "WEAVE_CU_WAVE_SPLIT": "7-8"
+  },
+  "block_m": 128,
+  "block_m2": 128
+ },
+ {
+  "name": "h128+comm+sw8+ws7_16",
+  "env": {
+   "WEAVE_GEMM1_CONFIG": "128",
+   "WEAVE_GEMM2_CONFIG": "128",
+   "WEAVE_SCATTER_OWNER": "comm_only",
+   "WEAVE_SCATTER_STAGING": "smem",
+   "WEAVE_SCATTER_WARPS": "8",
+   "WEAVE_CU_WAVE_SPLIT": "7-16"
+  },
+  "block_m": 128,
+  "block_m2": 128
+ }
+]

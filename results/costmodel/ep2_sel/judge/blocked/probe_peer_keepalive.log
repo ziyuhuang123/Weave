@@ -1,0 +1,21 @@
+--- gpu index/uuid map (cvd=0,1) ---
+0, GPU-578fd9a0-cbe0-c18b-f1b6-7f19e921425a
+1, GPU-31820d0f-36f8-540f-7cf1-72e683c839fc
+2, GPU-b31b4561-f2a3-2970-61ed-073922588454
+3, GPU-2fd8b42e-b2b9-24eb-9f8e-986cf06063ea
+4, GPU-f3d73081-ded6-b319-ae75-6c04c75a8f9a
+5, GPU-1b59f1c9-b29e-4af2-6e84-af70ae22b2a2
+6, GPU-d0e19c5b-d68c-c4f4-78b5-b85aa7901ea0
+7, GPU-ad972ffd-9f22-fda3-ce49-e3c1adb19b71
+=== bad before_thread (pid=20577) ===
+20577, GPU-31820d0f-36f8-540f-7cf1-72e683c839fc, 718 MiB
+=== bad during_thread (pid=20577) ===
+20577, GPU-578fd9a0-cbe0-c18b-f1b6-7f19e921425a, 680 MiB
+20577, GPU-31820d0f-36f8-540f-7cf1-72e683c839fc, 718 MiB
+bad_DONE
+=== good before_thread (pid=23357) ===
+23357, GPU-31820d0f-36f8-540f-7cf1-72e683c839fc, 718 MiB
+=== good during_thread (pid=23357) ===
+23357, GPU-31820d0f-36f8-540f-7cf1-72e683c839fc, 786 MiB
+good_DONE
+ALL_DONE

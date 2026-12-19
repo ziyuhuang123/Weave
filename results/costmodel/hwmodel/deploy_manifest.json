@@ -1,0 +1,32 @@
+{
+ "sm100_nvidia_b200_152sm_ep4/fp8xfp4": {
+  "file": "hwmodel__sm100_nvidia_b200_152sm_ep4__fp8xfp4.json",
+  "guard_residual": 0.09749482131570497,
+  "fit_rms_rel": 0.0912352765655242
+ },
+ "sm90_nvidia_h20_78sm_ep8/fp8xfp8": {
+  "file": "hwmodel__sm90_nvidia_h20_78sm_ep8__fp8xfp8.json",
+  "guard_residual": 0.08039326623091309,
+  "fit_rms_rel": 0.08977070532141739
+ },
+ "gfx942_amd_instinct_mi308x_80cu_ep8/fp8xfp8": {
+  "file": "hwmodel__gfx942_amd_instinct_mi308x_80cu_ep8__fp8xfp8.json",
+  "guard_residual": 0.18704107712457274,
+  "fit_rms_rel": 0.13066567609295163
+ },
+ "sm103_nvidia_b300_148sm_ep4/fp8xfp4": {
+  "file": "hwmodel__sm103_nvidia_b300_148sm_ep4__fp8xfp4.json",
+  "guard_residual": 0.09198392466845609,
+  "fit_rms_rel": 0.08611776013780531
+ },
+ "sm103_nvidia_b300_148sm_ep4/fp4xfp4": {
+  "file": "hwmodel__sm103_nvidia_b300_148sm_ep4__fp4xfp4.json",
+  "guard_residual": 0.12997140379590272,
+  "fit_rms_rel": 0.12039256910380568
+ },
+ "sm103_nvidia_b300_148sm_ep4/bf16": {
+  "file": "hwmodel__sm103_nvidia_b300_148sm_ep4__bf16.json",
+  "guard_residual": 0.22716923328412486,
+  "fit_rms_rel": 0.06418477397904628
+ }
+}

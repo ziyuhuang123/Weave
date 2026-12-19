@@ -1,0 +1,2448 @@
+{
+  "schema": "weave_costmodel_hwmodel/v1",
+  "layout": "sb",
+  "hw_id": "sm90_nvidia_h20_78sm_ep2",
+  "precision": "fp8xfp8",
+  "family": "hopper",
+  "num_sms": 78,
+  "b_mem": 3228.96,
+  "b_epi": 3348.31,
+  "t_hoff": 0.0,
+  "t0": 21.764773140710965,
+  "p_peak": 296.0,
+  "bm_half": 64.0,
+  "layout_note": "measured single-GEMM curves + T_head/max/c_cont*min/T_tail timeline; no p-norm and no fitted per-config P_tc table",
+  "sb_params": {
+    "t0_us": 21.764773140710965,
+    "c_cont": 0.12283756448097652,
+    "alpha_wave": 0.8334480395065014,
+    "c_str": 0.06616414830256781,
+    "rho0": 0.027446331217248286,
+    "kappa_l2": 16.503729582850063,
+    "gemm_scale": 0.9823785182442707,
+    "b_in_eff": 0.8583920365390467,
+    "b_out_eff": 0.9529012635437416,
+    "hbm_scat_mult": 0.9568466773528536,
+    "taskq_gain": 0.0,
+    "s_sm": 0.08367741900582075
+  },
+  "knob_guard": 0.3,
+  "guard_residual": 0.0,
+  "default_preferred": true,
+  "variants": [
+    {
+      "name": "h16",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "16"
+      },
+      "block_m": 16,
+      "block_m2": 16
+    },
+    {
+      "name": "h16+comm",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "16",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem"
+      },
+      "block_m": 16,
+      "block_m2": 16
+    },
+    {
+      "name": "h16+comm+d64",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "16",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_DISPATCH_ACTIVE_SMS": "64"
+      },
+      "block_m": 16,
+      "block_m2": 16
+    },
+    {
+      "name": "h16+comm+dd0",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "16",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_DEDUP_MODE": "0"
+      },
+      "block_m": 16,
+      "block_m2": 16
+    },
+    {
+      "name": "h16+comm+dw8",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "16",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_DISPATCH_WARPS": "8"
+      },
+      "block_m": 16,
+      "block_m2": 16
+    },
+    {
+      "name": "h16+comm+vh256",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "16",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_V_HEAD": "256"
+      },
+      "block_m": 16,
+      "block_m2": 16
+    },
+    {
+      "name": "h16+comm+ws7_16",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "16",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_CU_WAVE_SPLIT": "7-16"
+      },
+      "block_m": 16,
+      "block_m2": 16
+    },
+    {
+      "name": "h16+hbm+vh256+dd0",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "16",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "hbm",
+        "WEAVE_V_HEAD": "256",
+        "WEAVE_DEDUP_MODE": "0"
+      },
+      "block_m": 16,
+      "block_m2": 16
+    },
+    {
+      "name": "h16x32",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "32"
+      },
+      "block_m": 16,
+      "block_m2": 32
+    },
+    {
+      "name": "h16x32+comm",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "32",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem"
+      },
+      "block_m": 16,
+      "block_m2": 32
+    },
+    {
+      "name": "h16x32+comm+d64",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "32",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_DISPATCH_ACTIVE_SMS": "64"
+      },
+      "block_m": 16,
+      "block_m2": 32
+    },
+    {
+      "name": "h16x32+comm+dd0",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "32",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_DEDUP_MODE": "0"
+      },
+      "block_m": 16,
+      "block_m2": 32
+    },
+    {
+      "name": "h16x32+comm+dw8",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "32",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_DISPATCH_WARPS": "8"
+      },
+      "block_m": 16,
+      "block_m2": 32
+    },
+    {
+      "name": "h16x32+comm+vh256",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "32",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_V_HEAD": "256"
+      },
+      "block_m": 16,
+      "block_m2": 32
+    },
+    {
+      "name": "h16x32+comm+ws7_16",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "32",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_CU_WAVE_SPLIT": "7-16"
+      },
+      "block_m": 16,
+      "block_m2": 32
+    },
+    {
+      "name": "h16x32+hbm+vh256+dd0",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "32",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "hbm",
+        "WEAVE_V_HEAD": "256",
+        "WEAVE_DEDUP_MODE": "0"
+      },
+      "block_m": 16,
+      "block_m2": 32
+    },
+    {
+      "name": "h16x64",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "64"
+      },
+      "block_m": 16,
+      "block_m2": 64
+    },
+    {
+      "name": "h16x64+comm",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "64",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem"
+      },
+      "block_m": 16,
+      "block_m2": 64
+    },
+    {
+      "name": "h16x64+comm+d64",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "64",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_DISPATCH_ACTIVE_SMS": "64"
+      },
+      "block_m": 16,
+      "block_m2": 64
+    },
+    {
+      "name": "h16x64+comm+dd0",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "64",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_DEDUP_MODE": "0"
+      },
+      "block_m": 16,
+      "block_m2": 64
+    },
+    {
+      "name": "h16x64+comm+dw8",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "64",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_DISPATCH_WARPS": "8"
+      },
+      "block_m": 16,
+      "block_m2": 64
+    },
+    {
+      "name": "h16x64+comm+vh256",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "64",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_V_HEAD": "256"
+      },
+      "block_m": 16,
+      "block_m2": 64
+    },
+    {
+      "name": "h16x64+comm+ws7_16",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "16",
+        "WEAVE_GEMM2_CONFIG": "64",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_CU_WAVE_SPLIT": "7-16"
+      },
+      "block_m": 16,
+      "block_m2": 64
+    },
+    {
+      "name": "h32",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "32",
+        "WEAVE_GEMM2_CONFIG": "32"
+      },
+      "block_m": 32,
+      "block_m2": 32
+    },
+    {
+      "name": "h32+comm",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "32",
+        "WEAVE_GEMM2_CONFIG": "32",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem"
+      },
+      "block_m": 32,
+      "block_m2": 32
+    },
+    {
+      "name": "h32+comm+d64",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "32",
+        "WEAVE_GEMM2_CONFIG": "32",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_DISPATCH_ACTIVE_SMS": "64"
+      },
+      "block_m": 32,
+      "block_m2": 32
+    },
+    {
+      "name": "h32+comm+dd0",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "32",
+        "WEAVE_GEMM2_CONFIG": "32",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_DEDUP_MODE": "0"
+      },
+      "block_m": 32,
+      "block_m2": 32
+    },
+    {
+      "name": "h32+comm+dw8",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "32",
+        "WEAVE_GEMM2_CONFIG": "32",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_DISPATCH_WARPS": "8"
+      },
+      "block_m": 32,
+      "block_m2": 32
+    },
+    {
+      "name": "h32+comm+vh256",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "32",
+        "WEAVE_GEMM2_CONFIG": "32",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_V_HEAD": "256"
+      },
+      "block_m": 32,
+      "block_m2": 32
+    },
+    {
+      "name": "h32+comm+ws7_16",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "32",
+        "WEAVE_GEMM2_CONFIG": "32",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_CU_WAVE_SPLIT": "7-16"
+      },
+      "block_m": 32,
+      "block_m2": 32
+    },
+    {
+      "name": "h32+hbm+vh256+dd0",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "32",
+        "WEAVE_GEMM2_CONFIG": "32",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "hbm",
+        "WEAVE_V_HEAD": "256",
+        "WEAVE_DEDUP_MODE": "0"
+      },
+      "block_m": 32,
+      "block_m2": 32
+    },
+    {
+      "name": "h32x64",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "32",
+        "WEAVE_GEMM2_CONFIG": "64"
+      },
+      "block_m": 32,
+      "block_m2": 64
+    },
+    {
+      "name": "h32x64+comm",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "32",
+        "WEAVE_GEMM2_CONFIG": "64",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem"
+      },
+      "block_m": 32,
+      "block_m2": 64
+    },
+    {
+      "name": "h32x64+comm+d64",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "32",
+        "WEAVE_GEMM2_CONFIG": "64",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_DISPATCH_ACTIVE_SMS": "64"
+      },
+      "block_m": 32,
+      "block_m2": 64
+    },
+    {
+      "name": "h32x64+comm+dw8",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "32",
+        "WEAVE_GEMM2_CONFIG": "64",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_DISPATCH_WARPS": "8"
+      },
+      "block_m": 32,
+      "block_m2": 64
+    },
+    {
+      "name": "h32x64+comm+vh256",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "32",
+        "WEAVE_GEMM2_CONFIG": "64",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_V_HEAD": "256"
+      },
+      "block_m": 32,
+      "block_m2": 64
+    },
+    {
+      "name": "h32x64+comm+ws7_16",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "32",
+        "WEAVE_GEMM2_CONFIG": "64",
+        "WEAVE_SCATTER_OWNER": "comm_only",
+        "WEAVE_SCATTER_STAGING": "smem",
+        "WEAVE_CU_WAVE_SPLIT": "7-16"
+      },
+      "block_m": 32,
+      "block_m2": 64
+    },
+    {
+      "name": "h64",
+      "env": {
+        "WEAVE_GEMM1_CONFIG": "64",
+        "WEAVE_GEMM2_CONFIG": "64"
+      },
+      "block_m": 64,
+      "block_m2": 64
+    },
+    {
+      "name": "h_split",
+      "env": {},
+      "block_m": 64,
+      "block_m2": 64
+    }
+  ],
+  "gemm_bench": {
+    "shapes": [
+      {
+        "hw_id": "sm90_nvidia_h20_78sm_ep2",
+        "hidden": 6144,
+        "intermediate_hidden": 3072,
+        "precision": "fp8xfp8",
+        "resolved": {
+          "default": {
+            "fused": true,
+            "l1_bm": 64,
+            "l2_bm": 64,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h16": {
+            "fused": true,
+            "l1_bm": 16,
+            "l2_bm": 16,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h16x32": {
+            "fused": true,
+            "l1_bm": 16,
+            "l2_bm": 32,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h32x64": {
+            "fused": true,
+            "l1_bm": 32,
+            "l2_bm": 64,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h64": {
+            "fused": true,
+            "l1_bm": 64,
+            "l2_bm": 64,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          }
+        },
+        "curves": {
+          "fused|default": {
+            "points": [
+              [
+                1.333,
+                19.293
+              ],
+              [
+                1.711,
+                18.112
+              ],
+              [
+                2.276,
+                17.445
+              ],
+              [
+                4.234,
+                17.576
+              ],
+              [
+                8.188,
+                18.097
+              ],
+              [
+                16.328,
+                19.084
+              ],
+              [
+                32.703,
+                21.744
+              ],
+              [
+                64.047,
+                38.984
+              ],
+              [
+                128.375,
+                73.321
+              ],
+              [
+                256.75,
+                127.944
+              ],
+              [
+                512.141,
+                249.477
+              ]
+            ],
+            "bm": 64,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h16": {
+            "points": [
+              [
+                1.333,
+                16.858
+              ],
+              [
+                1.711,
+                16.418
+              ],
+              [
+                2.276,
+                16.116
+              ],
+              [
+                4.234,
+                16.089
+              ],
+              [
+                8.188,
+                16.369
+              ],
+              [
+                16.328,
+                20.052
+              ],
+              [
+                32.703,
+                31.805
+              ],
+              [
+                64.047,
+                56.12
+              ],
+              [
+                128.375,
+                107.373
+              ],
+              [
+                256.75,
+                206.864
+              ],
+              [
+                512.141,
+                411.587
+              ]
+            ],
+            "bm": 16,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h16x32": {
+            "points": [
+              [
+                1.333,
+                16.751
+              ],
+              [
+                1.711,
+                16.29
+              ],
+              [
+                2.276,
+                15.986
+              ],
+              [
+                4.234,
+                16.028
+              ],
+              [
+                8.188,
+                16.231
+              ],
+              [
+                16.328,
+                17.961
+              ],
+              [
+                32.703,
+                25.827
+              ],
+              [
+                64.047,
+                42.179
+              ],
+              [
+                128.375,
+                80.089
+              ],
+              [
+                256.75,
+                153.074
+              ],
+              [
+                512.141,
+                300.984
+              ]
+            ],
+            "bm": 16,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h32x64": {
+            "points": [
+              [
+                1.333,
+                17.112
+              ],
+              [
+                1.711,
+                16.611
+              ],
+              [
+                2.276,
+                16.152
+              ],
+              [
+                4.234,
+                16.279
+              ],
+              [
+                8.188,
+                16.508
+              ],
+              [
+                16.328,
+                17.07
+              ],
+              [
+                32.703,
+                21.458
+              ],
+              [
+                64.047,
+                34.012
+              ],
+              [
+                128.375,
+                63.577
+              ],
+              [
+                256.75,
+                119.073
+              ],
+              [
+                512.141,
+                233.306
+              ]
+            ],
+            "bm": 32,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h64": {
+            "points": [
+              [
+                1.333,
+                17.814
+              ],
+              [
+                1.711,
+                17.517
+              ],
+              [
+                2.276,
+                17.032
+              ],
+              [
+                4.234,
+                17.183
+              ],
+              [
+                8.188,
+                17.613
+              ],
+              [
+                16.328,
+                19.711
+              ],
+              [
+                32.703,
+                27.198
+              ],
+              [
+                64.047,
+                32.756
+              ],
+              [
+                128.375,
+                61.105
+              ],
+              [
+                256.75,
+                114.415
+              ],
+              [
+                512.141,
+                222.698
+              ]
+            ],
+            "bm": 64,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          }
+        },
+        "source": "shared measured pool: uniform-routing whole-op anchors minus the Scheme B communication timeline",
+        "measured_utc": "",
+        "probe_version": 1,
+        "arms": [
+          "h16",
+          "h16+comm",
+          "h16+comm+d64",
+          "h16+comm+dd0",
+          "h16+comm+dw8",
+          "h16+comm+vh256",
+          "h16+comm+ws7_16",
+          "h16+hbm+vh256+dd0",
+          "h16x32",
+          "h16x32+comm",
+          "h16x32+comm+d64",
+          "h16x32+comm+dw8",
+          "h16x32+comm+vh256",
+          "h16x32+comm+ws7_16",
+          "h32x64",
+          "h64",
+          "h_split"
+        ]
+      },
+      {
+        "hw_id": "sm90_nvidia_h20_78sm_ep2",
+        "hidden": 3072,
+        "intermediate_hidden": 1024,
+        "precision": "fp8xfp8",
+        "resolved": {
+          "default": {
+            "fused": true,
+            "l1_bm": 64,
+            "l2_bm": 64,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h16x32": {
+            "fused": true,
+            "l1_bm": 16,
+            "l2_bm": 32,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h16x64": {
+            "fused": true,
+            "l1_bm": 16,
+            "l2_bm": 64,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h32x64": {
+            "fused": true,
+            "l1_bm": 32,
+            "l2_bm": 64,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h64": {
+            "fused": true,
+            "l1_bm": 64,
+            "l2_bm": 64,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          }
+        },
+        "curves": {
+          "fused|default": {
+            "points": [
+              [
+                1.193,
+                4.185
+              ],
+              [
+                1.671,
+                3.893
+              ],
+              [
+                2.387,
+                3.639
+              ],
+              [
+                4.202,
+                3.639
+              ],
+              [
+                8.086,
+                3.819
+              ],
+              [
+                16.031,
+                4.204
+              ],
+              [
+                32.57,
+                4.959
+              ],
+              [
+                64.25,
+                8.554
+              ],
+              [
+                128.664,
+                14.079
+              ],
+              [
+                257.977,
+                25.426
+              ],
+              [
+                512.367,
+                48.588
+              ]
+            ],
+            "bm": 64,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h16x32": {
+            "points": [
+              [
+                1.193,
+                3.396
+              ],
+              [
+                1.671,
+                3.183
+              ],
+              [
+                2.387,
+                3.013
+              ],
+              [
+                4.202,
+                3.024
+              ],
+              [
+                8.086,
+                3.068
+              ],
+              [
+                16.031,
+                3.528
+              ],
+              [
+                32.57,
+                4.919
+              ],
+              [
+                64.25,
+                8.449
+              ],
+              [
+                128.664,
+                15.729
+              ],
+              [
+                257.977,
+                30.114
+              ],
+              [
+                512.367,
+                59.116
+              ]
+            ],
+            "bm": 16,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h16x64": {
+            "points": [
+              [
+                1.193,
+                3.425
+              ],
+              [
+                1.671,
+                3.184
+              ],
+              [
+                2.387,
+                3.054
+              ],
+              [
+                4.202,
+                3.049
+              ],
+              [
+                8.086,
+                3.053
+              ],
+              [
+                16.031,
+                3.47
+              ],
+              [
+                32.57,
+                4.815
+              ],
+              [
+                64.25,
+                8.275
+              ],
+              [
+                128.664,
+                15.378
+              ],
+              [
+                257.977,
+                29.355
+              ],
+              [
+                512.367,
+                57.569
+              ]
+            ],
+            "bm": 16,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h32x64": {
+            "points": [
+              [
+                1.193,
+                3.49
+              ],
+              [
+                1.671,
+                3.217
+              ],
+              [
+                2.387,
+                3.086
+              ],
+              [
+                4.202,
+                3.116
+              ],
+              [
+                8.086,
+                3.103
+              ],
+              [
+                16.031,
+                3.381
+              ],
+              [
+                32.57,
+                4.17
+              ],
+              [
+                64.25,
+                6.902
+              ],
+              [
+                128.664,
+                12.545
+              ],
+              [
+                257.977,
+                23.528
+              ],
+              [
+                512.367,
+                46.004
+              ]
+            ],
+            "bm": 32,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h64": {
+            "points": [
+              [
+                1.193,
+                3.822
+              ],
+              [
+                1.671,
+                3.459
+              ],
+              [
+                2.387,
+                3.332
+              ],
+              [
+                4.202,
+                3.336
+              ],
+              [
+                8.086,
+                3.677
+              ],
+              [
+                16.031,
+                4.64
+              ],
+              [
+                32.57,
+                5.253
+              ],
+              [
+                64.25,
+                6.577
+              ],
+              [
+                128.664,
+                11.859
+              ],
+              [
+                257.977,
+                21.706
+              ],
+              [
+                512.367,
+                41.645
+              ]
+            ],
+            "bm": 64,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          }
+        },
+        "source": "shared measured pool: uniform-routing whole-op anchors minus the Scheme B communication timeline",
+        "measured_utc": "",
+        "probe_version": 1,
+        "arms": [
+          "h16x32",
+          "h16x32+comm",
+          "h16x32+comm+d64",
+          "h16x32+comm+dd0",
+          "h16x32+comm+dw8",
+          "h16x32+comm+vh256",
+          "h16x32+comm+ws7_16",
+          "h16x32+hbm+vh256+dd0",
+          "h16x64",
+          "h16x64+comm",
+          "h16x64+comm+d64",
+          "h16x64+comm+dd0",
+          "h16x64+comm+dw8",
+          "h16x64+comm+vh256",
+          "h16x64+comm+ws7_16",
+          "h32x64",
+          "h64",
+          "h_split"
+        ]
+      },
+      {
+        "hw_id": "sm90_nvidia_h20_78sm_ep2",
+        "hidden": 2048,
+        "intermediate_hidden": 512,
+        "precision": "fp8xfp8",
+        "resolved": {
+          "default": {
+            "fused": true,
+            "l1_bm": 64,
+            "l2_bm": 64,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h16": {
+            "fused": true,
+            "l1_bm": 16,
+            "l2_bm": 16,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h16x64": {
+            "fused": true,
+            "l1_bm": 16,
+            "l2_bm": 64,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h32": {
+            "fused": true,
+            "l1_bm": 32,
+            "l2_bm": 32,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h32x64": {
+            "fused": true,
+            "l1_bm": 32,
+            "l2_bm": 64,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h64": {
+            "fused": true,
+            "l1_bm": 64,
+            "l2_bm": 64,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          }
+        },
+        "curves": {
+          "fused|default": {
+            "points": [
+              [
+                1.193,
+                2.278
+              ],
+              [
+                1.671,
+                2.014
+              ],
+              [
+                2.387,
+                1.707
+              ],
+              [
+                4.202,
+                1.716
+              ],
+              [
+                8.086,
+                1.809
+              ],
+              [
+                16.031,
+                2.046
+              ],
+              [
+                32.57,
+                2.365
+              ],
+              [
+                64.25,
+                3.757
+              ],
+              [
+                128.664,
+                5.969
+              ],
+              [
+                257.977,
+                10.497
+              ],
+              [
+                512.367,
+                19.456
+              ]
+            ],
+            "bm": 64,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h16": {
+            "points": [
+              [
+                1.193,
+                1.645
+              ],
+              [
+                1.671,
+                1.394
+              ],
+              [
+                2.387,
+                1.285
+              ],
+              [
+                4.202,
+                1.286
+              ],
+              [
+                8.086,
+                1.307
+              ],
+              [
+                16.031,
+                1.71
+              ],
+              [
+                32.57,
+                2.63
+              ],
+              [
+                64.25,
+                4.567
+              ],
+              [
+                128.664,
+                8.464
+              ],
+              [
+                257.977,
+                16.144
+              ],
+              [
+                512.367,
+                31.666
+              ]
+            ],
+            "bm": 16,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h16x64": {
+            "points": [
+              [
+                1.193,
+                1.707
+              ],
+              [
+                1.671,
+                1.478
+              ],
+              [
+                2.387,
+                1.353
+              ],
+              [
+                4.202,
+                1.325
+              ],
+              [
+                8.086,
+                1.338
+              ],
+              [
+                16.031,
+                1.551
+              ],
+              [
+                32.57,
+                2.104
+              ],
+              [
+                64.25,
+                3.435
+              ],
+              [
+                128.664,
+                6.141
+              ],
+              [
+                257.977,
+                11.574
+              ],
+              [
+                512.367,
+                22.43
+              ]
+            ],
+            "bm": 16,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h32": {
+            "points": [
+              [
+                1.193,
+                1.655
+              ],
+              [
+                1.671,
+                1.39
+              ],
+              [
+                2.387,
+                1.285
+              ],
+              [
+                4.202,
+                1.291
+              ],
+              [
+                8.086,
+                1.332
+              ],
+              [
+                16.031,
+                1.491
+              ],
+              [
+                32.57,
+                2.031
+              ],
+              [
+                64.25,
+                3.34
+              ],
+              [
+                128.664,
+                6.05
+              ],
+              [
+                257.977,
+                11.223
+              ],
+              [
+                512.367,
+                21.739
+              ]
+            ],
+            "bm": 32,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h32x64": {
+            "points": [
+              [
+                1.193,
+                1.753
+              ],
+              [
+                1.671,
+                1.48
+              ],
+              [
+                2.387,
+                1.387
+              ],
+              [
+                4.202,
+                1.34
+              ],
+              [
+                8.086,
+                1.366
+              ],
+              [
+                16.031,
+                1.516
+              ],
+              [
+                32.57,
+                1.949
+              ],
+              [
+                64.25,
+                3.067
+              ],
+              [
+                128.664,
+                5.352
+              ],
+              [
+                257.977,
+                9.978
+              ],
+              [
+                512.367,
+                19.397
+              ]
+            ],
+            "bm": 32,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h64": {
+            "points": [
+              [
+                1.193,
+                3.475
+              ],
+              [
+                1.671,
+                2.758
+              ],
+              [
+                2.387,
+                2.186
+              ],
+              [
+                4.202,
+                2.038
+              ],
+              [
+                8.086,
+                2.045
+              ],
+              [
+                16.031,
+                2.082
+              ],
+              [
+                32.57,
+                2.147
+              ],
+              [
+                64.25,
+                2.96
+              ],
+              [
+                128.664,
+                4.785
+              ],
+              [
+                257.977,
+                8.222
+              ],
+              [
+                512.367,
+                15.409
+              ]
+            ],
+            "bm": 64,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          }
+        },
+        "source": "shared measured pool: uniform-routing whole-op anchors minus the Scheme B communication timeline",
+        "measured_utc": "",
+        "probe_version": 1,
+        "arms": [
+          "h16",
+          "h16x64",
+          "h16x64+comm",
+          "h16x64+comm+d64",
+          "h16x64+comm+dw8",
+          "h16x64+comm+ws7_16",
+          "h32",
+          "h32+comm",
+          "h32+comm+d64",
+          "h32+comm+dd0",
+          "h32+comm+dw8",
+          "h32+comm+vh256",
+          "h32+comm+ws7_16",
+          "h32+hbm+vh256+dd0",
+          "h32x64",
+          "h64",
+          "h_split"
+        ]
+      },
+      {
+        "hw_id": "sm90_nvidia_h20_78sm_ep2",
+        "hidden": 4096,
+        "intermediate_hidden": 1024,
+        "precision": "fp8xfp8",
+        "resolved": {
+          "default": {
+            "fused": true,
+            "l1_bm": 64,
+            "l2_bm": 64,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h16x32": {
+            "fused": true,
+            "l1_bm": 16,
+            "l2_bm": 32,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h32x64": {
+            "fused": true,
+            "l1_bm": 32,
+            "l2_bm": 64,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h64": {
+            "fused": true,
+            "l1_bm": 64,
+            "l2_bm": 64,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          }
+        },
+        "curves": {
+          "fused|default": {
+            "points": [
+              [
+                1.16,
+                5.514
+              ],
+              [
+                1.357,
+                4.709
+              ],
+              [
+                1.759,
+                4.508
+              ],
+              [
+                2.682,
+                4.479
+              ],
+              [
+                5.083,
+                4.577
+              ],
+              [
+                10.066,
+                4.817
+              ],
+              [
+                20.004,
+                5.305
+              ],
+              [
+                40.285,
+                6.458
+              ],
+              [
+                80.402,
+                12.64
+              ],
+              [
+                160.082,
+                21.868
+              ],
+              [
+                320.035,
+                40.32
+              ]
+            ],
+            "bm": 64,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h16x32": {
+            "points": [
+              [
+                1.16,
+                4.147
+              ],
+              [
+                1.357,
+                3.926
+              ],
+              [
+                1.759,
+                3.804
+              ],
+              [
+                2.682,
+                3.78
+              ],
+              [
+                5.083,
+                3.831
+              ],
+              [
+                10.066,
+                3.913
+              ],
+              [
+                20.004,
+                4.931
+              ],
+              [
+                40.285,
+                7.446
+              ],
+              [
+                80.402,
+                13.027
+              ],
+              [
+                160.082,
+                24.826
+              ],
+              [
+                320.035,
+                48.122
+              ]
+            ],
+            "bm": 16,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h32x64": {
+            "points": [
+              [
+                1.16,
+                4.281
+              ],
+              [
+                1.357,
+                3.986
+              ],
+              [
+                1.759,
+                3.845
+              ],
+              [
+                2.682,
+                3.831
+              ],
+              [
+                5.083,
+                3.833
+              ],
+              [
+                10.066,
+                3.957
+              ],
+              [
+                20.004,
+                4.274
+              ],
+              [
+                40.285,
+                6.081
+              ],
+              [
+                80.402,
+                10.553
+              ],
+              [
+                160.082,
+                19.429
+              ],
+              [
+                320.035,
+                37.492
+              ]
+            ],
+            "bm": 32,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h64": {
+            "points": [
+              [
+                1.16,
+                4.913
+              ],
+              [
+                1.357,
+                4.368
+              ],
+              [
+                1.759,
+                4.184
+              ],
+              [
+                2.682,
+                4.148
+              ],
+              [
+                5.083,
+                4.224
+              ],
+              [
+                10.066,
+                4.841
+              ],
+              [
+                20.004,
+                6.285
+              ],
+              [
+                40.285,
+                6.702
+              ],
+              [
+                80.402,
+                11.563
+              ],
+              [
+                160.082,
+                19.605
+              ],
+              [
+                320.035,
+                35.293
+              ]
+            ],
+            "bm": 64,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          }
+        },
+        "source": "shared measured pool: uniform-routing whole-op anchors minus the Scheme B communication timeline",
+        "measured_utc": "",
+        "probe_version": 1,
+        "arms": [
+          "h16x32",
+          "h16x32+comm",
+          "h16x32+comm+d64",
+          "h16x32+comm+dd0",
+          "h16x32+comm+dw8",
+          "h16x32+comm+vh256",
+          "h16x32+comm+ws7_16",
+          "h16x32+hbm+vh256+dd0",
+          "h32x64",
+          "h32x64+comm",
+          "h32x64+comm+d64",
+          "h32x64+comm+dw8",
+          "h32x64+comm+vh256",
+          "h32x64+comm+ws7_16",
+          "h64",
+          "h_split"
+        ]
+      },
+      {
+        "hw_id": "sm90_nvidia_h20_78sm_ep2",
+        "hidden": 8192,
+        "intermediate_hidden": 2048,
+        "precision": "fp8xfp8",
+        "resolved": {
+          "default": {
+            "fused": true,
+            "l1_bm": 64,
+            "l2_bm": 64,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h16": {
+            "fused": true,
+            "l1_bm": 16,
+            "l2_bm": 16,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h16x32": {
+            "fused": true,
+            "l1_bm": 16,
+            "l2_bm": 32,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h32": {
+            "fused": true,
+            "l1_bm": 32,
+            "l2_bm": 32,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h32x64": {
+            "fused": true,
+            "l1_bm": 32,
+            "l2_bm": 64,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          },
+          "h64": {
+            "fused": true,
+            "l1_bm": 64,
+            "l2_bm": 64,
+            "l1_bn": 256,
+            "l2_bn": 256,
+            "l1_stages": 4,
+            "l2_stages": 4
+          }
+        },
+        "curves": {
+          "fused|default": {
+            "points": [
+              [
+                1.16,
+                16.093
+              ],
+              [
+                1.357,
+                15.464
+              ],
+              [
+                1.759,
+                15.278
+              ],
+              [
+                2.682,
+                15.335
+              ],
+              [
+                5.083,
+                15.5
+              ],
+              [
+                10.066,
+                16.314
+              ],
+              [
+                20.004,
+                17.805
+              ],
+              [
+                40.285,
+                24.651
+              ],
+              [
+                80.402,
+                44.238
+              ],
+              [
+                160.082,
+                79.149
+              ],
+              [
+                320.035,
+                151.381
+              ]
+            ],
+            "bm": 64,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h16": {
+            "points": [
+              [
+                1.16,
+                14.34
+              ],
+              [
+                1.357,
+                14.27
+              ],
+              [
+                1.759,
+                14.076
+              ],
+              [
+                2.682,
+                14.142
+              ],
+              [
+                5.083,
+                14.347
+              ],
+              [
+                10.066,
+                14.963
+              ],
+              [
+                20.004,
+                23.379
+              ],
+              [
+                40.285,
+                39.169
+              ],
+              [
+                80.402,
+                66.299
+              ],
+              [
+                160.082,
+                127.796
+              ],
+              [
+                320.035,
+                247.137
+              ]
+            ],
+            "bm": 16,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h16x32": {
+            "points": [
+              [
+                1.16,
+                14.43
+              ],
+              [
+                1.357,
+                14.081
+              ],
+              [
+                1.759,
+                13.973
+              ],
+              [
+                2.682,
+                14.129
+              ],
+              [
+                5.083,
+                14.112
+              ],
+              [
+                10.066,
+                14.538
+              ],
+              [
+                20.004,
+                17.804
+              ],
+              [
+                40.285,
+                28.045
+              ],
+              [
+                80.402,
+                47.591
+              ],
+              [
+                160.082,
+                95.121
+              ],
+              [
+                320.035,
+                185.908
+              ]
+            ],
+            "bm": 16,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h32": {
+            "points": [
+              [
+                1.16,
+                14.449
+              ],
+              [
+                1.357,
+                14.327
+              ],
+              [
+                1.759,
+                14.142
+              ],
+              [
+                2.682,
+                14.236
+              ],
+              [
+                5.083,
+                14.414
+              ],
+              [
+                10.066,
+                15.051
+              ],
+              [
+                20.004,
+                16.625
+              ],
+              [
+                40.285,
+                27.584
+              ],
+              [
+                80.402,
+                45.622
+              ],
+              [
+                160.082,
+                88.189
+              ],
+              [
+                320.035,
+                168.158
+              ]
+            ],
+            "bm": 32,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h32x64": {
+            "points": [
+              [
+                1.16,
+                14.687
+              ],
+              [
+                1.357,
+                14.344
+              ],
+              [
+                1.759,
+                14.184
+              ],
+              [
+                2.682,
+                14.372
+              ],
+              [
+                5.083,
+                14.404
+              ],
+              [
+                10.066,
+                14.877
+              ],
+              [
+                20.004,
+                15.794
+              ],
+              [
+                40.285,
+                22.513
+              ],
+              [
+                80.402,
+                39.627
+              ],
+              [
+                160.082,
+                74.541
+              ],
+              [
+                320.035,
+                137.665
+              ]
+            ],
+            "bm": 32,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          },
+          "fused|h64": {
+            "points": [
+              [
+                1.16,
+                16.099
+              ],
+              [
+                1.357,
+                15.675
+              ],
+              [
+                1.759,
+                15.555
+              ],
+              [
+                2.682,
+                15.68
+              ],
+              [
+                5.083,
+                15.992
+              ],
+              [
+                10.066,
+                17.483
+              ],
+              [
+                20.004,
+                21.86
+              ],
+              [
+                40.285,
+                26.583
+              ],
+              [
+                80.402,
+                42.162
+              ],
+              [
+                160.082,
+                80.025
+              ],
+              [
+                320.035,
+                131.993
+              ]
+            ],
+            "bm": 64,
+            "bn": 256,
+            "bk": 128,
+            "stages": 4,
+            "epi_m": 0,
+            "epi_stages": 0,
+            "swap_ab": false,
+            "staging": "smem",
+            "n_cols": 0,
+            "floor_us": 0.0,
+            "source": "measured_pool_derived"
+          }
+        },
+        "source": "shared measured pool: uniform-routing whole-op anchors minus the Scheme B communication timeline",
+        "measured_utc": "",
+        "probe_version": 1,
+        "arms": [
+          "h16",
+          "h16+comm",
+          "h16+comm+d64",
+          "h16+comm+dd0",
+          "h16+comm+dw8",
+          "h16+comm+vh256",
+          "h16+comm+ws7_16",
+          "h16+hbm+vh256+dd0",
+          "h16x32",
+          "h16x32+comm",
+          "h16x32+comm+d64",
+          "h16x32+comm+dw8",
+          "h16x32+comm+ws7_16",
+          "h32",
+          "h32x64",
+          "h64",
+          "h_split"
+        ]
+      }
+    ]
+  },
+  "measured_utc": "",
+  "evidence": {
+    "gemm_source": "measured_pool_derived (uniform-routing real H20 sweep anchors minus Scheme B comm timeline; tools/gemm_probe.py 75 kernels precompiled on H20, direct GPU timing blocked during shared-host race)",
+    "fit": {
+      "n": 5610,
+      "rms": 0.12318953401982732,
+      "max": 0.9236071523987036,
+      "median": 0.03929059662092998,
+      "nfev": 20,
+      "params": {
+        "t0_us": 21.76477,
+        "c_cont": 0.12284,
+        "alpha_wave": 0.83345,
+        "c_str": 0.06616,
+        "rho0": 0.02745,
+        "kappa_l2": 16.50373,
+        "gemm_scale": 0.98238,
+        "b_in_eff": 0.85839,
+        "b_out_eff": 0.9529,
+        "hbm_scat_mult": 0.95685,
+        "taskq_gain": 0.0,
+        "s_sm": 0.08368
+      }
+    },
+    "holdout": {
+      "n": 120,
+      "median": 0.0,
+      "mean": 1.0426,
+      "p90": 3.3939,
+      "max": 23.1637,
+      "within1": 0.725,
+      "within2": 0.8
+    },
+    "speedup": {
+      "geomean": 1.1867,
+      "min": 1.0504,
+      "max": 1.5207
+    },
+    "n_cells": 120
+  }
+}

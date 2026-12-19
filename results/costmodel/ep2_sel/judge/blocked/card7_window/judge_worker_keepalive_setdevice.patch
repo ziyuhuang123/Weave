@@ -1,0 +1,10 @@
+--- <bench-root>/judge/judge_worker.py	2026-12-07 21:03:11.079547643 +0800
++++ work/judge_worker_keepalive_fix.py	2026-12-08 10:00:32.080866997 +0800
+@@ -136,6 +136,7 @@
+ 
+     keep = dict(on=False)
+     def _keepalive():
++        torch.cuda.set_device(rank)
+         s = torch.cuda.Stream()
+         while True:
+             if keep["on"]:

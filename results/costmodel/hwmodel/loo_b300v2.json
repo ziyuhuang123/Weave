@@ -1,0 +1,1359 @@
+{
+ "b300v2_fp8": {
+  "platform": "b300v2_fp8",
+  "precision": "fp8xfp4",
+  "hw_id": "sm103_nvidia_b300_148sm_ep4",
+  "models": [
+   "minimax-m3",
+   "dskv4-flash",
+   "qwen3.5-35b",
+   "qwen3.5-122b",
+   "qwen3.5-397b",
+   "qwen3.8-2.4t"
+  ],
+  "folds": [
+   {
+    "held_out": "minimax-m3",
+    "fit": {
+     "n": 5315,
+     "rms_rel": 0.08784095699724272,
+     "max_abs_rel": 0.4239570522306134,
+     "median_abs_rel": 0.051214486483121345,
+     "nfev": 23,
+     "cost": 14.515758771261513,
+     "bms": [
+      16,
+      32,
+      64,
+      80,
+      96,
+      128,
+      192,
+      240
+     ],
+     "fit_comm_eff": true,
+     "measured": {
+      "b_stream_gbps": 0.0,
+      "t_launch_us": 0.0,
+      "t_gridsync_us": 0.0,
+      "t_xsync_us": 0.0,
+      "t0_measured_us": 0.0,
+      "b_write_gbps": 0.0
+     },
+     "measured_fixed": [],
+     "epi_hidden": true,
+     "t_hoff_active": false,
+     "disabled": [
+      "hot_straggler",
+      "t_hoff"
+     ]
+    },
+    "hwparams": {
+     "schema": "weave_costmodel_hwmodel/v1",
+     "hw_id": "sm103_nvidia_b300_148sm_ep4",
+     "precision": "fp8xfp4",
+     "family": "blackwell",
+     "num_sms": 148,
+     "b_mem": 5963.817152155853,
+     "b_epi": 19999.995103799698,
+     "t_hoff": 0.0,
+     "t0": 39.21217949814498,
+     "p_peak": 1500.0,
+     "bm_half": 64.0,
+     "p_tc": {
+      "16": 527.8580919011616,
+      "32": 1164.2378900362817,
+      "64": 2826.596476752948,
+      "80": 3551.0281558129245,
+      "96": 4407.128711629527,
+      "128": 5339.894492493882,
+      "192": 6688.347795634211,
+      "240": 6646.083455452921
+     },
+     "comm_in_eff": {
+      "4": 0.8171986914219952,
+      "8": 0.5212584758051924
+     },
+     "comm_out_eff": {
+      "4": 0.8427370408976365,
+      "8": 0.9999999953025009
+     },
+     "tc_dw_eff": {
+      "4": 1.0,
+      "8": 0.7136397795379428
+     },
+     "overlap_inv_p": 0.5080480274320447,
+     "hot_straggler": 0.0,
+     "default_comp_factor": 1.0000000001,
+     "default_comp_low": 0.9999999999,
+     "epi_hidden": true
+    },
+    "loo_residual": 0.1409260681774074,
+    "guard_margin": 0.1409260681774074,
+    "calib_summary": {
+     "n": 45,
+     "mean_regret": 0.03812399868933257,
+     "max_regret": 0.08411003900636427,
+     "geomean_over_oracle": 1.0379022550211636,
+     "geomean_over_cd": 0.981876684723302,
+     "fitted_mean_regret": 0.004195220341429939,
+     "fitted_max_regret": 0.03274481625949499,
+     "fitted_geomean_over_cd": 0.9499618467331307,
+     "hw_beats_cd_frac": 0.7111111111111111
+    },
+    "holdout": [
+     {
+      "S": 2048,
+      "routing": "zipf:0.7",
+      "pick": "bm128",
+      "oracle": "bm96+rp2048",
+      "regret": 0.06265560165975104,
+      "over_cd": 1.0000650829808004,
+      "pred_us": 235.9496263103161,
+      "sel_us": 245.856,
+      "fitted_pick": "bm192+rp2048+d128",
+      "fitted_regret": 0.017980636237897585,
+      "fitted_over_cd": 0.9580214773836642
+     },
+     {
+      "S": 2048,
+      "routing": "zipf:1.2",
+      "pick": "bm128",
+      "oracle": "costmodel",
+      "regret": 0.06306306306306309,
+      "over_cd": 1.0036452004860266,
+      "pred_us": 261.4020484982418,
+      "sel_us": 277.536,
+      "fitted_pick": "bm192+rp2048+d128",
+      "fitted_regret": 0.0003064288778573676,
+      "fitted_over_cd": 0.9443962275067985
+     },
+     {
+      "S": 2048,
+      "routing": "zipf:2.0",
+      "pick": "bm128",
+      "oracle": "bm192+rp2048",
+      "regret": 0.045204425773622825,
+      "over_cd": 0.9999433940903429,
+      "pred_us": 263.1497163635984,
+      "sel_us": 282.64,
+      "fitted_pick": "bm192+rp2048+d128",
+      "fitted_regret": 0.0035500857937398322,
+      "fitted_over_cd": 0.9600928336918373
+     },
+     {
+      "S": 6144,
+      "routing": "zipf:0.7",
+      "pick": "bm240",
+      "oracle": "bm240+rp2048",
+      "regret": 0.047227854296301386,
+      "over_cd": 1.000066766816892,
+      "pred_us": 408.64273599213806,
+      "sel_us": 479.312,
+      "fitted_pick": "bm240+rp2048+d128",
+      "fitted_regret": 0.000454450115360272,
+      "fitted_over_cd": 0.9553997663161409
+     },
+     {
+      "S": 6144,
+      "routing": "zipf:1.2",
+      "pick": "bm240",
+      "oracle": "bm240+rp2048+d128",
+      "regret": 0.04888058719844257,
+      "over_cd": 0.9849304577682255,
+      "pred_us": 546.4974854216158,
+      "sel_us": 637.904,
+      "fitted_pick": "bm240+rp2048+d128",
+      "fitted_regret": 0.0,
+      "fitted_over_cd": 0.939030114380296
+     },
+     {
+      "S": 6144,
+      "routing": "zipf:2.0",
+      "pick": "bm240",
+      "oracle": "bm240+rp2048",
+      "regret": 0.029827092264867794,
+      "over_cd": 1.015955421034697,
+      "pred_us": 676.5062263005192,
+      "sel_us": 810.96,
+      "fitted_pick": "bm240asym",
+      "fitted_regret": 0.017920637178210796,
+      "fitted_over_cd": 1.0042093447453344
+     },
+     {
+      "S": 12288,
+      "routing": "zipf:0.7",
+      "pick": "bm240",
+      "oracle": "bm240+rp2048+d128",
+      "regret": 0.06329337986142725,
+      "over_cd": 1.029956400333121,
+      "pred_us": 581.9996729760207,
+      "sel_us": 672.784,
+      "fitted_pick": "bm240+rp2048+d128",
+      "fitted_regret": 0.0,
+      "fitted_over_cd": 0.9686474305589575
+     },
+     {
+      "S": 12288,
+      "routing": "zipf:1.2",
+      "pick": "bm240",
+      "oracle": "bm192+rp2048",
+      "regret": 0.004517404105997658,
+      "over_cd": 0.9735646225262644,
+      "pred_us": 711.5952370969742,
+      "sel_us": 796.96,
+      "fitted_pick": "bm240asym",
+      "fitted_regret": 0.05192998023635709,
+      "fitted_over_cd": 1.0195162472514048
+     },
+     {
+      "S": 12288,
+      "routing": "zipf:2.0",
+      "pick": "bm240",
+      "oracle": "costmodel",
+      "regret": 0.03771756550259031,
+      "over_cd": 1.0176907050696298,
+      "pred_us": 771.176121390399,
+      "sel_us": 890.976,
+      "fitted_pick": "bm240asym",
+      "fitted_regret": 0.030748015355372527,
+      "fitted_over_cd": 1.0108556599290908
+     }
+    ],
+    "holdout_summary": {
+     "n": 9,
+     "mean_regret": 0.044709663747340436,
+     "max_regret": 0.06329337986142725,
+     "geomean_over_oracle": 1.044552937783163,
+     "geomean_over_cd": 1.0027393544411838,
+     "fitted_mean_regret": 0.01365447042164394,
+     "fitted_max_regret": 0.05192998023635709,
+     "fitted_geomean_over_cd": 0.9729415251797883,
+     "hw_beats_cd_frac": 0.3333333333333333
+    }
+   },
+   {
+    "held_out": "dskv4-flash",
+    "fit": {
+     "n": 5341,
+     "rms_rel": 0.08813678384372838,
+     "max_abs_rel": 0.4324244733257434,
+     "median_abs_rel": 0.05114802265413804,
+     "nfev": 15,
+     "cost": 14.59498119176151,
+     "bms": [
+      16,
+      32,
+      64,
+      80,
+      96,
+      128,
+      192,
+      240
+     ],
+     "fit_comm_eff": true,
+     "measured": {
+      "b_stream_gbps": 0.0,
+      "t_launch_us": 0.0,
+      "t_gridsync_us": 0.0,
+      "t_xsync_us": 0.0,
+      "t0_measured_us": 0.0,
+      "b_write_gbps": 0.0
+     },
+     "measured_fixed": [],
+     "epi_hidden": true,
+     "t_hoff_active": false,
+     "disabled": [
+      "hot_straggler",
+      "t_hoff"
+     ]
+    },
+    "hwparams": {
+     "schema": "weave_costmodel_hwmodel/v1",
+     "hw_id": "sm103_nvidia_b300_148sm_ep4",
+     "precision": "fp8xfp4",
+     "family": "blackwell",
+     "num_sms": 148,
+     "b_mem": 5954.348359382808,
+     "b_epi": 19999.99999638922,
+     "t_hoff": 0.0,
+     "t0": 39.15724006392979,
+     "p_peak": 1500.0,
+     "bm_half": 64.0,
+     "p_tc": {
+      "16": 535.5900253505043,
+      "32": 1202.801223262209,
+      "64": 2768.5166432559104,
+      "80": 3451.8652252637967,
+      "96": 4137.1140735511,
+      "128": 4831.093593593527,
+      "192": 5644.104701120823,
+      "240": 5945.34322698781
+     },
+     "comm_in_eff": {
+      "4": 0.5954689936248905,
+      "8": 0.5286978770297853
+     },
+     "comm_out_eff": {
+      "4": 0.9192698750687962,
+      "8": 0.9999999999999718
+     },
+     "tc_dw_eff": {
+      "4": 1.0,
+      "8": 0.7993199486956892
+     },
+     "overlap_inv_p": 0.5355197747018318,
+     "hot_straggler": 0.0,
+     "default_comp_factor": 1.0000000001,
+     "default_comp_low": 0.9999999999,
+     "epi_hidden": true
+    },
+    "loo_residual": 0.052385137204755655,
+    "guard_margin": 0.052385137204755655,
+    "calib_summary": {
+     "n": 44,
+     "mean_regret": 0.05602400951191678,
+     "max_regret": 0.11765817998487527,
+     "geomean_over_oracle": 1.055427161731144,
+     "geomean_over_cd": 1.0150307666445024,
+     "fitted_mean_regret": 0.0014346502646749254,
+     "fitted_max_regret": 0.01718440185062775,
+     "fitted_geomean_over_cd": 0.9630985801827688,
+     "hw_beats_cd_frac": 0.20454545454545456
+    },
+    "holdout": [
+     {
+      "S": 2048,
+      "routing": "zipf:0.7",
+      "pick": "bm192+dw8+rp2048",
+      "oracle": "bm96+rp4096",
+      "regret": 0.1292984869325997,
+      "over_cd": 1.0795946782178218,
+      "pred_us": 201.4670542041208,
+      "sel_us": 223.312,
+      "fitted_pick": "bm192+rp4096+d128",
+      "fitted_regret": 0.025406586293389433,
+      "fitted_over_cd": 0.9802753712871286
+     },
+     {
+      "S": 2048,
+      "routing": "zipf:1.2",
+      "pick": "bm240",
+      "oracle": "bm128+rp4096",
+      "regret": 0.09629685270036803,
+      "over_cd": 1.0,
+      "pred_us": 218.9657188250942,
+      "sel_us": 233.52,
+      "fitted_pick": "bm192+rp4096+d128",
+      "fitted_regret": 0.019680012018327808,
+      "fitted_over_cd": 0.9301130524152106
+     },
+     {
+      "S": 2048,
+      "routing": "zipf:2.0",
+      "pick": "bm240",
+      "oracle": "bm192+rp4096+d128",
+      "regret": 0.11095472671827356,
+      "over_cd": 0.9693661731595825,
+      "pred_us": 207.18593001658536,
+      "sel_us": 227.328,
+      "fitted_pick": "bm192+rp4096+d128",
+      "fitted_regret": 0.0,
+      "fitted_over_cd": 0.8725523640581292
+     },
+     {
+      "S": 6144,
+      "routing": "zipf:0.7",
+      "pick": "bm192+dw8+rp2048",
+      "oracle": "bm192+rp4096",
+      "regret": 0.07637645782478986,
+      "over_cd": 1.0507280910775747,
+      "pred_us": 305.60540423709836,
+      "sel_us": 317.488,
+      "fitted_pick": "bm192+rp4096+d128",
+      "fitted_regret": 0.0028207214537563363,
+      "fitted_over_cd": 0.9789250728091076
+     },
+     {
+      "S": 6144,
+      "routing": "zipf:1.2",
+      "pick": "bm192+dw8+rp2048",
+      "oracle": "costmodel",
+      "regret": 0.09481762285608619,
+      "over_cd": 1.0393223909418063,
+      "pred_us": 367.0656704046254,
+      "sel_us": 378.912,
+      "fitted_pick": "bm192+rp4096+d128",
+      "fitted_regret": 0.008922379917710721,
+      "fitted_over_cd": 0.9577810936539981
+     },
+     {
+      "S": 6144,
+      "routing": "zipf:2.0",
+      "pick": "bm192",
+      "oracle": "bm192",
+      "regret": 0.0,
+      "over_cd": 0.9741499596093118,
+      "pred_us": 440.0377233634121,
+      "sel_us": 424.48,
+      "fitted_pick": "bm240+rp4096",
+      "fitted_regret": 0.03727855258198254,
+      "fitted_over_cd": 1.0104648601013437
+     },
+     {
+      "S": 12288,
+      "routing": "zipf:0.7",
+      "pick": "bm192+dw8+rp2048",
+      "oracle": "bm240+rp4096+d128",
+      "regret": 0.09368503118503124,
+      "over_cd": 1.0648364855462078,
+      "pred_us": 537.8452567617117,
+      "sel_us": 538.688,
+      "fitted_pick": "bm240+rp4096",
+      "fitted_regret": 0.010557432432432456,
+      "fitted_over_cd": 0.9839015750521856
+     },
+     {
+      "S": 12288,
+      "routing": "zipf:1.2",
+      "pick": "bm192+dw8+rp2048",
+      "oracle": "bm240+rp4096+d128",
+      "regret": 0.08570690768237554,
+      "over_cd": 1.0629519138393082,
+      "pred_us": 672.2328941102862,
+      "sel_us": 672.704,
+      "fitted_pick": "bm240+rp4096",
+      "fitted_regret": 0.009683666881859176,
+      "fitted_over_cd": 0.9885220205288971
+     },
+     {
+      "S": 12288,
+      "routing": "zipf:2.0",
+      "pick": "bm192+dw8+rp2048",
+      "oracle": "costmodel",
+      "regret": 0.06483836655413211,
+      "over_cd": 1.0534382577663906,
+      "pred_us": 740.7865487447592,
+      "sel_us": 736.8,
+      "fitted_pick": "bm240+rp4096",
+      "fitted_regret": 0.018175091337927052,
+      "fitted_over_cd": 1.007274557350048
+     }
+    ],
+    "holdout_summary": {
+     "n": 9,
+     "mean_regret": 0.08355271693929514,
+     "max_regret": 0.1292984869325997,
+     "geomean_over_oracle": 1.0829921572338914,
+     "geomean_over_cd": 1.0319744929384573,
+     "fitted_mean_regret": 0.014724938101931725,
+     "fitted_max_regret": 0.03727855258198254,
+     "fitted_geomean_over_cd": 0.9668663782429068,
+     "hw_beats_cd_frac": 0.2222222222222222
+    }
+   },
+   {
+    "held_out": "qwen3.5-35b",
+    "fit": {
+     "n": 5315,
+     "rms_rel": 0.08324829696247706,
+     "max_abs_rel": 0.3176656192800067,
+     "median_abs_rel": 0.04895331604532928,
+     "nfev": 20,
+     "cost": 13.555114645711436,
+     "bms": [
+      16,
+      32,
+      64,
+      80,
+      96,
+      128,
+      192,
+      240
+     ],
+     "fit_comm_eff": true,
+     "measured": {
+      "b_stream_gbps": 0.0,
+      "t_launch_us": 0.0,
+      "t_gridsync_us": 0.0,
+      "t_xsync_us": 0.0,
+      "t0_measured_us": 0.0,
+      "b_write_gbps": 0.0
+     },
+     "measured_fixed": [],
+     "epi_hidden": true,
+     "t_hoff_active": false,
+     "disabled": [
+      "hot_straggler",
+      "t_hoff"
+     ]
+    },
+    "hwparams": {
+     "schema": "weave_costmodel_hwmodel/v1",
+     "hw_id": "sm103_nvidia_b300_148sm_ep4",
+     "precision": "fp8xfp4",
+     "family": "blackwell",
+     "num_sms": 148,
+     "b_mem": 6056.150140647623,
+     "b_epi": 19999.999999639524,
+     "t_hoff": 0.0,
+     "t0": 39.43847032749071,
+     "p_peak": 1500.0,
+     "bm_half": 64.0,
+     "p_tc": {
+      "16": 560.5973447224039,
+      "32": 1203.5862412799938,
+      "64": 2662.054512496124,
+      "80": 3344.027833952936,
+      "96": 3994.5519505497778,
+      "128": 4680.053654826473,
+      "192": 5128.298121066416,
+      "240": 5899.828543121056
+     },
+     "comm_in_eff": {
+      "4": 0.9999999999967161,
+      "8": 0.6324387591576687
+     },
+     "comm_out_eff": {
+      "4": 0.9002030516909049,
+      "8": 0.9999999999869995
+     },
+     "tc_dw_eff": {
+      "4": 1.0,
+      "8": 0.8056644996780591
+     },
+     "overlap_inv_p": 0.5648388955399563,
+     "hot_straggler": 0.0,
+     "default_comp_factor": 1.0000000001,
+     "default_comp_low": 0.9999999999,
+     "epi_hidden": true
+    },
+    "loo_residual": 0.11862815274659609,
+    "guard_margin": 0.11862815274659609,
+    "calib_summary": {
+     "n": 45,
+     "mean_regret": 0.0245792377103892,
+     "max_regret": 0.10819854991634137,
+     "geomean_over_oracle": 1.0241011567377403,
+     "geomean_over_cd": 0.8729229223510573,
+     "fitted_mean_regret": 0.004233249238449055,
+     "fitted_max_regret": 0.03961736305387609,
+     "fitted_geomean_over_cd": 0.8559546378609537,
+     "hw_beats_cd_frac": 0.8666666666666667
+    },
+    "holdout": [
+     {
+      "S": 2048,
+      "routing": "zipf:0.7",
+      "pick": "bm128+dw8+rp2048",
+      "oracle": "costmodel",
+      "regret": 0.011805480342250707,
+      "over_cd": 0.8897142857142858,
+      "pred_us": 78.33454882046242,
+      "sel_us": 74.736,
+      "fitted_pick": "bm128+dw8+rp2048",
+      "fitted_regret": 0.011805480342250707,
+      "fitted_over_cd": 0.8897142857142858
+     },
+     {
+      "S": 2048,
+      "routing": "zipf:1.2",
+      "pick": "bm128+dw8+rp2048",
+      "oracle": "bm128+dw8+rp2048",
+      "regret": 0.0,
+      "over_cd": 0.8701499318491595,
+      "pred_us": 81.82589328930364,
+      "sel_us": 76.608,
+      "fitted_pick": "bm128+dw8+rp2048",
+      "fitted_regret": 0.0,
+      "fitted_over_cd": 0.8701499318491595
+     },
+     {
+      "S": 2048,
+      "routing": "zipf:2.0",
+      "pick": "bm128+dw8+rp2048",
+      "oracle": "bm128+dw8+rp2048",
+      "regret": 0.0,
+      "over_cd": 0.8333875691506671,
+      "pred_us": 87.9453887871074,
+      "sel_us": 81.952,
+      "fitted_pick": "bm128+dw8+rp2048",
+      "fitted_regret": 0.0,
+      "fitted_over_cd": 0.8333875691506671
+     },
+     {
+      "S": 6144,
+      "routing": "zipf:0.7",
+      "pick": "bm240+dw8+rp2048",
+      "oracle": "bm128+dw8+rp2048",
+      "regret": 0.014960106382978955,
+      "over_cd": 0.79470715835141,
+      "pred_us": 147.92460720302674,
+      "sel_us": 146.544,
+      "fitted_pick": "bm128+dw8+rp2048",
+      "fitted_regret": 0.0,
+      "fitted_over_cd": 0.782993492407809
+     },
+     {
+      "S": 6144,
+      "routing": "zipf:1.2",
+      "pick": "bm240+dw8+rp2048",
+      "oracle": "bm128+dw8+rp2048",
+      "regret": 0.019630996309963233,
+      "over_cd": 0.7859228639690546,
+      "pred_us": 168.95002045872238,
+      "sel_us": 165.792,
+      "fitted_pick": "bm128+dw8+rp2048",
+      "fitted_regret": 0.0,
+      "fitted_over_cd": 0.7707914596685501
+     },
+     {
+      "S": 6144,
+      "routing": "zipf:2.0",
+      "pick": "bm240+dw8+rp2048",
+      "oracle": "bm128+dw8+rp2048",
+      "regret": 0.011504120879120894,
+      "over_cd": 0.7735031512605043,
+      "pred_us": 192.59460457787063,
+      "sel_us": 188.512,
+      "fitted_pick": "bm128+dw8+rp2048",
+      "fitted_regret": 0.0,
+      "fitted_over_cd": 0.7647058823529412
+     },
+     {
+      "S": 12288,
+      "routing": "zipf:0.7",
+      "pick": "bm240+dw8+rp2048",
+      "oracle": "bm240+dw8+rp2048",
+      "regret": 0.0,
+      "over_cd": 0.7483041363086129,
+      "pred_us": 264.31412084453126,
+      "sel_us": 262.104,
+      "fitted_pick": "bm128+dw8+rp2048",
+      "fitted_regret": 0.007935781216616533,
+      "fitted_over_cd": 0.7542425142178472
+     },
+     {
+      "S": 12288,
+      "routing": "zipf:1.2",
+      "pick": "bm240+dw8+rp2048",
+      "oracle": "costmodel",
+      "regret": 0.00937263794406662,
+      "over_cd": 0.7709123097350241,
+      "pred_us": 312.3572173590402,
+      "sel_us": 320.496,
+      "fitted_pick": "bm128+dw8+rp2048",
+      "fitted_regret": 0.004610733182161653,
+      "fitted_over_cd": 0.767275386302846
+     },
+     {
+      "S": 12288,
+      "routing": "zipf:2.0",
+      "pick": "bm240+dw8+rp2048",
+      "oracle": "bm128+dw8+rp2048",
+      "regret": 0.01527510010381139,
+      "over_cd": 0.7903182360410975,
+      "pred_us": 321.2897735644336,
+      "sel_us": 328.608,
+      "fitted_pick": "bm128+dw8+rp2048",
+      "fitted_regret": 0.0,
+      "fitted_over_cd": 0.7784276753761497
+     }
+    ],
+    "holdout_summary": {
+     "n": 9,
+     "mean_regret": 0.0091720491069102,
+     "max_regret": 0.019630996309963233,
+     "geomean_over_oracle": 1.0091475285393805,
+     "geomean_over_cd": 0.8050953650506417,
+     "fitted_mean_regret": 0.002705777193447655,
+     "fitted_max_regret": 0.011805480342250707,
+     "fitted_geomean_over_cd": 0.7999492035725518,
+     "hw_beats_cd_frac": 1.0
+    }
+   },
+   {
+    "held_out": "qwen3.5-122b",
+    "fit": {
+     "n": 5720,
+     "rms_rel": 0.08932321390938093,
+     "max_abs_rel": 0.43320279966274866,
+     "median_abs_rel": 0.04802179120505704,
+     "nfev": 24,
+     "cost": 15.8288980009184,
+     "bms": [
+      16,
+      32,
+      64,
+      80,
+      96,
+      128,
+      192,
+      240
+     ],
+     "fit_comm_eff": true,
+     "measured": {
+      "b_stream_gbps": 0.0,
+      "t_launch_us": 0.0,
+      "t_gridsync_us": 0.0,
+      "t_xsync_us": 0.0,
+      "t0_measured_us": 0.0,
+      "b_write_gbps": 0.0
+     },
+     "measured_fixed": [],
+     "epi_hidden": true,
+     "t_hoff_active": false,
+     "disabled": [
+      "hot_straggler",
+      "t_hoff"
+     ]
+    },
+    "hwparams": {
+     "schema": "weave_costmodel_hwmodel/v1",
+     "hw_id": "sm103_nvidia_b300_148sm_ep4",
+     "precision": "fp8xfp4",
+     "family": "blackwell",
+     "num_sms": 148,
+     "b_mem": 6200.972639924796,
+     "b_epi": 19999.996498298642,
+     "t_hoff": 0.0,
+     "t0": 40.48125031158987,
+     "p_peak": 1500.0,
+     "bm_half": 64.0,
+     "p_tc": {
+      "16": 539.9704022187813,
+      "32": 1154.5835545820246,
+      "64": 2411.521228129335,
+      "80": 3170.614165297173,
+      "96": 3788.7173895768337,
+      "128": 4184.793694367421,
+      "192": 4554.2053222404265,
+      "240": 5024.845642820042
+     },
+     "comm_in_eff": {
+      "4": 0.9999986379860671,
+      "8": 0.6129346375245713
+     },
+     "comm_out_eff": {
+      "4": 0.8432546072835777,
+      "8": 0.9999999909161533
+     },
+     "tc_dw_eff": {
+      "4": 1.0,
+      "8": 0.8984505275233716
+     },
+     "overlap_inv_p": 0.5144688850666954,
+     "hot_straggler": 0.0,
+     "default_comp_factor": 1.0000000001,
+     "default_comp_low": 0.9999999999,
+     "epi_hidden": true
+    },
+    "loo_residual": 0.10130247120675595,
+    "guard_margin": 0.10130247120675595,
+    "calib_summary": {
+     "n": 45,
+     "mean_regret": 0.005660294655802896,
+     "max_regret": 0.0498579545454545,
+     "geomean_over_oracle": 1.0056103214671959,
+     "geomean_over_cd": 0.953292785876709,
+     "fitted_mean_regret": 0.0032065110978494477,
+     "fitted_max_regret": 0.025995178839012256,
+     "fitted_geomean_over_cd": 0.9509938713139393,
+     "hw_beats_cd_frac": 0.7333333333333333
+    },
+    "holdout": [
+     {
+      "S": 2048,
+      "routing": "zipf:0.7",
+      "pick": "bm128+dw8",
+      "oracle": "upstream",
+      "regret": 0.01726500411071541,
+      "over_cd": 1.0088327218372062,
+      "pred_us": 116.83006796718516,
+      "sel_us": 118.784,
+      "fitted_pick": "bm128+dw8",
+      "fitted_regret": 0.01726500411071541,
+      "fitted_over_cd": 1.0088327218372062
+     },
+     {
+      "S": 2048,
+      "routing": "zipf:1.2",
+      "pick": "bm128+dw8",
+      "oracle": "bm96",
+      "regret": 0.002209456473707405,
+      "over_cd": 1.0008826125330978,
+      "pred_us": 125.51471592355685,
+      "sel_us": 127.008,
+      "fitted_pick": "bm192",
+      "fitted_regret": 0.010163499779054286,
+      "fitted_over_cd": 1.0088261253309796
+     },
+     {
+      "S": 2048,
+      "routing": "zipf:2.0",
+      "pick": "bm128+dw8",
+      "oracle": "compiled_default",
+      "regret": 0.012051111245685142,
+      "over_cd": 1.0120511112456851,
+      "pred_us": 135.08923491667005,
+      "sel_us": 133.696,
+      "fitted_pick": "bm192",
+      "fitted_regret": 0.008357052019620781,
+      "fitted_over_cd": 1.0083570520196208
+     },
+     {
+      "S": 6144,
+      "routing": "zipf:0.7",
+      "pick": "bm240+dw8",
+      "oracle": "bm192+dw8",
+      "regret": 0.00959232613908867,
+      "over_cd": 0.8977780835110407,
+      "pred_us": 222.15449229654968,
+      "sel_us": 208.816,
+      "fitted_pick": "bm192+dw8",
+      "fitted_regret": 0.0,
+      "fitted_over_cd": 0.8892481254729311
+     },
+     {
+      "S": 6144,
+      "routing": "zipf:1.2",
+      "pick": "bm240+dw8",
+      "oracle": "bm240+dw8",
+      "regret": 0.0,
+      "over_cd": 0.8759358914365933,
+      "pred_us": 260.3765254553961,
+      "sel_us": 239.6,
+      "fitted_pick": "bm192+dw8",
+      "fitted_regret": 0.004073455759599387,
+      "fitted_over_cd": 0.8795039775386055
+     },
+     {
+      "S": 6144,
+      "routing": "zipf:2.0",
+      "pick": "bm240+dw8",
+      "oracle": "costmodel",
+      "regret": 0.014568764568764658,
+      "over_cd": 0.8772990677752583,
+      "pred_us": 301.7334720062183,
+      "sel_us": 278.56,
+      "fitted_pick": "bm192+dw8",
+      "fitted_regret": 0.00017482517482525495,
+      "fitted_over_cd": 0.8648526077097506
+     },
+     {
+      "S": 12288,
+      "routing": "zipf:0.7",
+      "pick": "bm240+dw8",
+      "oracle": "bm192+dw8",
+      "regret": 0.0038557213930348055,
+      "over_cd": 0.8928755807950439,
+      "pred_us": 404.5904702423826,
+      "sel_us": 387.408,
+      "fitted_pick": "bm192+dw8",
+      "fitted_regret": 0.0,
+      "fitted_over_cd": 0.8894461243454533
+     },
+     {
+      "S": 12288,
+      "routing": "zipf:1.2",
+      "pick": "bm240+dw8",
+      "oracle": "costmodel",
+      "regret": 0.00900364349775784,
+      "over_cd": 0.8754635540154415,
+      "pred_us": 484.86761733149905,
+      "sel_us": 460.816,
+      "fitted_pick": "bm192+dw8",
+      "fitted_regret": 0.002487387892376569,
+      "fitted_over_cd": 0.8698097148762841
+     },
+     {
+      "S": 12288,
+      "routing": "zipf:2.0",
+      "pick": "bm240+dw8",
+      "oracle": "bm240+dw8",
+      "regret": 0.0,
+      "over_cd": 0.875184987864796,
+      "pred_us": 503.58865270572215,
+      "sel_us": 473.104,
+      "fitted_pick": "bm192+dw8",
+      "fitted_regret": 0.004193581115357281,
+      "fitted_over_cd": 0.8788551471023501
+     }
+    ],
+    "holdout_summary": {
+     "n": 9,
+     "mean_regret": 0.007616225269861548,
+     "max_regret": 0.01726500411071541,
+     "geomean_over_oracle": 1.0075982415278537,
+     "geomean_over_cd": 0.9221755937409076,
+     "fitted_mean_regret": 0.005190533983505441,
+     "fitted_max_regret": 0.01726500411071541,
+     "fitted_geomean_over_cd": 0.9199584434698619,
+     "hw_beats_cd_frac": 0.6666666666666666
+    }
+   },
+   {
+    "held_out": "qwen3.5-397b",
+    "fit": {
+     "n": 5367,
+     "rms_rel": 0.09145063981061231,
+     "max_abs_rel": 0.44218711578945075,
+     "median_abs_rel": 0.05240419175924984,
+     "nfev": 21,
+     "cost": 15.639004207079859,
+     "bms": [
+      16,
+      32,
+      64,
+      80,
+      96,
+      128,
+      192,
+      240
+     ],
+     "fit_comm_eff": true,
+     "measured": {
+      "b_stream_gbps": 0.0,
+      "t_launch_us": 0.0,
+      "t_gridsync_us": 0.0,
+      "t_xsync_us": 0.0,
+      "t0_measured_us": 0.0,
+      "b_write_gbps": 0.0
+     },
+     "measured_fixed": [],
+     "epi_hidden": true,
+     "t_hoff_active": false,
+     "disabled": [
+      "hot_straggler",
+      "t_hoff"
+     ]
+    },
+    "hwparams": {
+     "schema": "weave_costmodel_hwmodel/v1",
+     "hw_id": "sm103_nvidia_b300_148sm_ep4",
+     "precision": "fp8xfp4",
+     "family": "blackwell",
+     "num_sms": 148,
+     "b_mem": 6071.367229101261,
+     "b_epi": 19999.999435069916,
+     "t_hoff": 0.0,
+     "t0": 39.10982329224837,
+     "p_peak": 1500.0,
+     "bm_half": 64.0,
+     "p_tc": {
+      "16": 559.5380650531067,
+      "32": 1232.4431191233834,
+      "64": 2813.657703347041,
+      "80": 3554.344919815018,
+      "96": 4402.917308730915,
+      "128": 5226.285618207183,
+      "192": 6323.5317164208345,
+      "240": 6525.046108978898
+     },
+     "comm_in_eff": {
+      "4": 0.9999999452766085,
+      "8": 0.6008202664888035
+     },
+     "comm_out_eff": {
+      "4": 0.8151014097634226,
+      "8": 0.9999999996191248
+     },
+     "tc_dw_eff": {
+      "4": 1.0,
+      "8": 0.7372398787216039
+     },
+     "overlap_inv_p": 0.5632922907770681,
+     "hot_straggler": 0.0,
+     "default_comp_factor": 1.0000000001,
+     "default_comp_low": 0.9999999999,
+     "epi_hidden": true
+    },
+    "loo_residual": 0.08218956565324892,
+    "guard_margin": 0.08218956565324892,
+    "calib_summary": {
+     "n": 43,
+     "mean_regret": 0.016247649209823908,
+     "max_regret": 0.05889496053430476,
+     "geomean_over_oracle": 1.016101761323367,
+     "geomean_over_cd": 0.9575125582651457,
+     "fitted_mean_regret": 0.003455176055770036,
+     "fitted_max_regret": 0.02535274607903748,
+     "fitted_geomean_over_cd": 0.9455827337001181,
+     "hw_beats_cd_frac": 0.7441860465116279
+    },
+    "holdout": [
+     {
+      "S": 2048,
+      "routing": "zipf:0.7",
+      "pick": "bm192+dw8+rp2048",
+      "oracle": "bm128+rp4096",
+      "regret": 0.028425494115034367,
+      "over_cd": 0.9775541795665635,
+      "pred_us": 210.79645872797585,
+      "sel_us": 222.288,
+      "fitted_pick": "bm192+rp4096+d128",
+      "fitted_regret": 0.013916648160485545,
+      "fitted_over_cd": 0.9637630171685899
+     },
+     {
+      "S": 2048,
+      "routing": "zipf:1.2",
+      "pick": "bm192+dw8+rp2048",
+      "oracle": "bm128+rp4096",
+      "regret": 0.022213164866517143,
+      "over_cd": 0.9631336405529953,
+      "pred_us": 225.0572235228136,
+      "sel_us": 240.768,
+      "fitted_pick": "bm192+rp4096+d128",
+      "fitted_regret": 0.013789824060865374,
+      "fitted_over_cd": 0.9551971326164874
+     },
+     {
+      "S": 2048,
+      "routing": "zipf:2.0",
+      "pick": "bm192+dw8+rp2048",
+      "oracle": "bm128+rp4096",
+      "regret": 0.0003063021670879351,
+      "over_cd": 0.9155452761424165,
+      "pred_us": 200.9886226137672,
+      "sel_us": 209.008,
+      "fitted_pick": "bm192+rp4096+d128",
+      "fitted_regret": 0.010031395972126544,
+      "fitted_over_cd": 0.9244463134286515
+     },
+     {
+      "S": 6144,
+      "routing": "zipf:0.7",
+      "pick": "bm192+dw8+rp2048",
+      "oracle": "bm192+rp4096",
+      "regret": 0.020396912899669273,
+      "over_cd": 0.9807921579017089,
+      "pred_us": 363.07646291108887,
+      "sel_us": 355.392,
+      "fitted_pick": "bm192+dw8+rp2048+d128",
+      "fitted_regret": 0.017135244395442673,
+      "fitted_over_cd": 0.9776570848235969
+     },
+     {
+      "S": 6144,
+      "routing": "zipf:1.2",
+      "pick": "bm192+dw8+rp2048",
+      "oracle": "bm192+rp4096",
+      "regret": 0.0199119354713011,
+      "over_cd": 0.9831348833715208,
+      "pred_us": 425.5275885570193,
+      "sel_us": 418.784,
+      "fitted_pick": "bm192+dw8+rp2048",
+      "fitted_regret": 0.0199119354713011,
+      "fitted_over_cd": 0.9831348833715208
+     },
+     {
+      "S": 6144,
+      "routing": "zipf:2.0",
+      "pick": "bm192+dw8+rp2048",
+      "oracle": "bm192+rp4096",
+      "regret": 0.02580504470451417,
+      "over_cd": 0.975629990666805,
+      "pred_us": 455.9537748260938,
+      "sel_us": 451.584,
+      "fitted_pick": "bm192+dw8+rp2048",
+      "fitted_regret": 0.02580504470451417,
+      "fitted_over_cd": 0.975629990666805
+     },
+     {
+      "S": 12288,
+      "routing": "zipf:0.7",
+      "pick": "bm128+dw8+rp2048",
+      "oracle": "bm240+dw8+rp2048",
+      "regret": 0.01938154504084655,
+      "over_cd": 0.9192376149510532,
+      "pred_us": 639.2087379817199,
+      "sel_us": 594.96,
+      "fitted_pick": "bm192+dw8+rp2048",
+      "fitted_regret": 0.005345687811831867,
+      "fitted_over_cd": 0.9065806387817661
+     },
+     {
+      "S": 12288,
+      "routing": "zipf:1.2",
+      "pick": "bm128+dw8+rp2048",
+      "oracle": "bm192+dw8+rp2048+d128",
+      "regret": 0.006580915345497873,
+      "over_cd": 0.9063128017071704,
+      "pred_us": 760.4536127508603,
+      "sel_us": 699.92,
+      "fitted_pick": "bm192+dw8+rp2048",
+      "fitted_regret": 0.02432177454612372,
+      "fitted_over_cd": 0.9222864482980089
+     },
+     {
+      "S": 12288,
+      "routing": "zipf:2.0",
+      "pick": "bm128+dw8+rp2048",
+      "oracle": "bm128+dw8+rp2048",
+      "regret": 0.0,
+      "over_cd": 0.9287145777385867,
+      "pred_us": 791.0538726191454,
+      "sel_us": 741.456,
+      "fitted_pick": "bm192+dw8+rp2048",
+      "fitted_regret": 0.017824388770203425,
+      "fitted_over_cd": 0.9452683474287547
+     }
+    ],
+    "holdout_summary": {
+     "n": 9,
+     "mean_regret": 0.015891257178940934,
+     "max_regret": 0.028425494115034367,
+     "geomean_over_oracle": 1.0158404212192687,
+     "geomean_over_cd": 0.9495281528738639,
+     "fitted_mean_regret": 0.01645354932143271,
+     "fitted_max_regret": 0.02580504470451417,
+     "fitted_geomean_over_cd": 0.9500837825081172,
+     "hw_beats_cd_frac": 1.0
+    }
+   },
+   {
+    "held_out": "qwen3.8-2.4t",
+    "fit": {
+     "n": 5367,
+     "rms_rel": 0.08936982327556083,
+     "max_abs_rel": 0.4124728547639097,
+     "median_abs_rel": 0.04676820798441614,
+     "nfev": 14,
+     "cost": 14.84915648769192,
+     "bms": [
+      16,
+      32,
+      64,
+      80,
+      96,
+      128,
+      192,
+      240
+     ],
+     "fit_comm_eff": true,
+     "measured": {
+      "b_stream_gbps": 0.0,
+      "t_launch_us": 0.0,
+      "t_gridsync_us": 0.0,
+      "t_xsync_us": 0.0,
+      "t0_measured_us": 0.0,
+      "b_write_gbps": 0.0
+     },
+     "measured_fixed": [],
+     "epi_hidden": true,
+     "t_hoff_active": false,
+     "disabled": [
+      "hot_straggler",
+      "t_hoff"
+     ]
+    },
+    "hwparams": {
+     "schema": "weave_costmodel_hwmodel/v1",
+     "hw_id": "sm103_nvidia_b300_148sm_ep4",
+     "precision": "fp8xfp4",
+     "family": "blackwell",
+     "num_sms": 148,
+     "b_mem": 6072.449426010513,
+     "b_epi": 19999.999999525662,
+     "t_hoff": 0.0,
+     "t0": 40.10424636455632,
+     "p_peak": 1500.0,
+     "bm_half": 64.0,
+     "p_tc": {
+      "16": 544.7248977881156,
+      "32": 1174.921930465565,
+      "64": 2445.7482082369543,
+      "80": 3171.9484791759137,
+      "96": 3797.564332805243,
+      "128": 4155.410433228032,
+      "192": 4468.370480459866,
+      "240": 4934.529146449127
+     },
+     "comm_in_eff": {
+      "4": 0.7150773813448091,
+      "8": 0.5007385254919222
+     },
+     "comm_out_eff": {
+      "4": 0.869195903752262,
+      "8": 0.9999999999996826
+     },
+     "tc_dw_eff": {
+      "4": 1.0,
+      "8": 0.886976574527341
+     },
+     "overlap_inv_p": 0.44934041392334506,
+     "hot_straggler": 0.0,
+     "default_comp_factor": 1.0000000001,
+     "default_comp_low": 0.9999999999,
+     "epi_hidden": true
+    },
+    "loo_residual": 0.08052486738410337,
+    "guard_margin": 0.08052486738410337,
+    "calib_summary": {
+     "n": 43,
+     "mean_regret": 0.022739954554943067,
+     "max_regret": 0.0980392156862746,
+     "geomean_over_oracle": 1.0225430388569214,
+     "geomean_over_cd": 0.9635340338720186,
+     "fitted_mean_regret": 0.007340367928989813,
+     "fitted_max_regret": 0.03522105681223264,
+     "fitted_geomean_over_cd": 0.949172423121483,
+     "hw_beats_cd_frac": 0.8604651162790697
+    },
+    "holdout": [
+     {
+      "S": 2048,
+      "routing": "zipf:0.7",
+      "pick": "bm192",
+      "oracle": "bm96+rp4096",
+      "regret": 0.100922664814723,
+      "over_cd": 1.0490900496336564,
+      "pred_us": 645.9904605762911,
+      "sel_us": 710.192,
+      "fitted_pick": "bm128+rp4096",
+      "fitted_regret": 0.01907336673446114,
+      "fitted_over_cd": 0.9710943039470574
+     },
+     {
+      "S": 2048,
+      "routing": "zipf:1.2",
+      "pick": "bm192",
+      "oracle": "bm96+rp4096",
+      "regret": 0.08932242883903685,
+      "over_cd": 1.0033878332596846,
+      "pred_us": 698.5302019787864,
+      "sel_us": 762.944,
+      "fitted_pick": "bm192+dw8+rp2048+d128",
+      "fitted_regret": 0.02709370859414273,
+      "fitted_over_cd": 0.946068219598931
+     },
+     {
+      "S": 2048,
+      "routing": "zipf:2.0",
+      "pick": "bm192",
+      "oracle": "bm192+rp4096+d128",
+      "regret": 0.05242213614898916,
+      "over_cd": 0.9250536330566179,
+      "pred_us": 584.1456725556185,
+      "sel_us": 634.72,
+      "fitted_pick": "bm192+dw8+rp2048+d128",
+      "fitted_regret": 0.006897649493287972,
+      "fitted_over_cd": 0.885038709075646
+     },
+     {
+      "S": 6144,
+      "routing": "zipf:0.7",
+      "pick": "bm192",
+      "oracle": "bm192+rp4096+d128",
+      "regret": 0.06462893201723019,
+      "over_cd": 1.0271749965494503,
+      "pred_us": 967.2497400610473,
+      "sel_us": 1071.664,
+      "fitted_pick": "bm192+dw8+rp2048+d128",
+      "fitted_regret": 0.02551142053311728,
+      "fitted_over_cd": 0.9894336497615288
+     },
+     {
+      "S": 6144,
+      "routing": "zipf:1.2",
+      "pick": "bm192",
+      "oracle": "upstream",
+      "regret": 0.028458855445032905,
+      "over_cd": 1.0088321759845913,
+      "pred_us": 1157.7098745965145,
+      "sel_us": 1273.808,
+      "fitted_pick": "bm192+dw8+rp2048+d128",
+      "fitted_regret": 0.06173620979201644,
+      "fitted_over_cd": 1.041474479193066
+     },
+     {
+      "S": 6144,
+      "routing": "zipf:2.0",
+      "pick": "bm192",
+      "oracle": "bm192+dw8+rp2048+d128",
+      "regret": 0.019216341150560146,
+      "over_cd": 1.0100251828756446,
+      "pred_us": 1234.234082478729,
+      "sel_us": 1347.616,
+      "fitted_pick": "bm192+dw8+rp2048+d128",
+      "fitted_regret": 0.0,
+      "fitted_over_cd": 0.990982132150138
+     },
+     {
+      "S": 12288,
+      "routing": "zipf:0.7",
+      "pick": "bm128+dw8+rp2048",
+      "oracle": "bm192",
+      "regret": 0.07175367861002568,
+      "over_cd": 1.0053319036943171,
+      "pred_us": 1606.2551230745817,
+      "sel_us": 1650.192,
+      "fitted_pick": "bm192+dw8+rp2048+d128",
+      "fitted_regret": 0.009175741956937378,
+      "fitted_over_cd": 0.9466322253630958
+     },
+     {
+      "S": 12288,
+      "routing": "zipf:1.2",
+      "pick": "bm128+dw8+rp2048",
+      "oracle": "bm192",
+      "regret": 0.06820228153214547,
+      "over_cd": 1.0396223077974385,
+      "pred_us": 1940.225462756672,
+      "sel_us": 2069.048,
+      "fitted_pick": "bm192+dw8+rp2048+d128",
+      "fitted_regret": 0.03405777348235173,
+      "fitted_over_cd": 1.006391343146792
+     },
+     {
+      "S": 12288,
+      "routing": "zipf:2.0",
+      "pick": "bm128+dw8+rp2048",
+      "oracle": "bm192",
+      "regret": 0.04721092948445982,
+      "over_cd": 1.0234544632086853,
+      "pred_us": 2053.6882565693745,
+      "sel_us": 2172.016,
+      "fitted_pick": "bm192+dw8+rp2048+d128",
+      "fitted_regret": 0.017264388919317142,
+      "fitted_over_cd": 0.9941872738238843
+     }
+    ],
+    "holdout_summary": {
+     "n": 9,
+     "mean_regret": 0.06023758311580036,
+     "max_regret": 0.100922664814723,
+     "geomean_over_oracle": 1.0599416027946724,
+     "geomean_over_cd": 1.0096396703829298,
+     "fitted_mean_regret": 0.02231225105618131,
+     "fitted_max_regret": 0.06173620979201644,
+     "fitted_geomean_over_cd": 0.9736594215667306,
+     "hw_beats_cd_frac": 0.1111111111111111
+    }
+   }
+  ],
+  "calib_summary": {
+   "n": 265,
+   "mean_regret": 0.0272372916147469,
+   "max_regret": 0.11765817998487527,
+   "geomean_over_oracle": 1.0268312788888885,
+   "geomean_over_cd": 0.9560905604446988,
+   "fitted_mean_regret": 0.003965687296181699,
+   "fitted_max_regret": 0.03961736305387609,
+   "fitted_geomean_over_cd": 0.9347759116224769,
+   "hw_beats_cd_frac": 0.6867924528301886
+  },
+  "holdout_summary": {
+   "n": 54,
+   "mean_regret": 0.0368632492263581,
+   "max_regret": 0.1292984869325997,
+   "geomean_over_oracle": 1.036296924918239,
+   "geomean_over_cd": 0.9503101567328758,
+   "fitted_mean_regret": 0.012506920013023797,
+   "fitted_max_regret": 0.06173620979201644,
+   "fitted_geomean_over_cd": 0.9284149651766926,
+   "hw_beats_cd_frac": 0.5555555555555556
+  }
+ }
+}

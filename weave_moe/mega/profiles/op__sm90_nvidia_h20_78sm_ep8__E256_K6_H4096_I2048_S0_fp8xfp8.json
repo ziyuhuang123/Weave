@@ -1,0 +1,224 @@
+{
+ "schema": "weave_costmodel_op/v1",
+ "hw_id": "sm90_nvidia_h20_78sm_ep8",
+ "model": {
+  "E": 256,
+  "K": 6,
+  "H": 4096,
+  "I": 2048,
+  "shared": 0,
+  "mma_type": "fp8xfp8",
+  "ep": 8
+ },
+ "base_env": {},
+ "variants": [
+  {
+   "name": "h_split",
+   "env": {},
+   "block_m": 64,
+   "t0_us": 72.717,
+   "tau_us": 7.5,
+   "gamma_us": 0.109071,
+   "fit": {
+    "n": 42,
+    "rms_rel": 0.06458607413852328,
+    "max_abs_rel": 0.17785513913585935,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   },
+   "tau_extra_us": 4.84696,
+   "block_m2": 64,
+   "tau_extra2_us": null,
+   "psi_us": 0.0113136,
+   "dup_us": 0.0063719,
+   "overlap_inv_p": 1.0,
+   "hot_us": 0.0014642
+  },
+  {
+   "name": "h32",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "32",
+    "WEAVE_GEMM2_CONFIG": "32"
+   },
+   "block_m": 32,
+   "t0_us": 58.821,
+   "tau_us": 7.24347,
+   "gamma_us": 0.190573,
+   "fit": {
+    "n": 42,
+    "rms_rel": 0.015871790090346706,
+    "max_abs_rel": 0.0655486907022314,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   },
+   "tau_extra_us": 5.63297,
+   "block_m2": 32,
+   "tau_extra2_us": null,
+   "psi_us": 0.001495,
+   "dup_us": 0.0059424,
+   "overlap_inv_p": 0.4678,
+   "hot_us": 0.0159236
+  },
+  {
+   "name": "h32x64",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "32",
+    "WEAVE_GEMM2_CONFIG": "64"
+   },
+   "block_m": 32,
+   "t0_us": 62.959,
+   "tau_us": 6.86685,
+   "gamma_us": 0.19398,
+   "fit": {
+    "n": 42,
+    "rms_rel": 0.016535926032094216,
+    "max_abs_rel": 0.04730905706284156,
+    "form": "roofline_pnorm",
+    "dropped": []
+   },
+   "tau_extra_us": 2.33193,
+   "block_m2": 64,
+   "tau_extra2_us": 2.21501,
+   "psi_us": 0.0013387,
+   "dup_us": 0.0043732,
+   "overlap_inv_p": 0.4556,
+   "hot_us": 0.0219297
+  },
+  {
+   "name": "h64",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64",
+    "WEAVE_GEMM2_CONFIG": "64"
+   },
+   "block_m": 64,
+   "t0_us": 54.806,
+   "tau_us": 6.96595,
+   "gamma_us": 0.123892,
+   "fit": {
+    "n": 42,
+    "rms_rel": 0.047043560170567336,
+    "max_abs_rel": 0.13299584176665488,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   },
+   "tau_extra_us": 4.05583,
+   "block_m2": 64,
+   "tau_extra2_us": null,
+   "psi_us": 0.0012911,
+   "dup_us": 0.0080036,
+   "overlap_inv_p": 1.0,
+   "hot_us": 0.0193205
+  },
+  {
+   "name": "h128",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "128",
+    "WEAVE_GEMM2_CONFIG": "128"
+   },
+   "block_m": 128,
+   "t0_us": 54.66,
+   "tau_us": 24.06828,
+   "gamma_us": 0.020892,
+   "fit": {
+    "n": 42,
+    "rms_rel": 0.006667031019055126,
+    "max_abs_rel": 0.023939045954368358,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   },
+   "tau_extra_us": 23.88939,
+   "block_m2": 128,
+   "tau_extra2_us": null,
+   "psi_us": 0.0005,
+   "dup_us": 0.0022127,
+   "overlap_inv_p": 0.96,
+   "hot_us": 0.0075447
+  },
+  {
+   "name": "h32x64+comm",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "32",
+    "WEAVE_GEMM2_CONFIG": "64",
+    "WEAVE_SCATTER_OWNER": "comm_only",
+    "WEAVE_SCATTER_STAGING": "smem"
+   },
+   "block_m": 32,
+   "t0_us": 64.501,
+   "tau_us": 6.89559,
+   "gamma_us": 0.188622,
+   "fit": {
+    "n": 42,
+    "rms_rel": 0.01712151930470826,
+    "max_abs_rel": 0.05366037860456043,
+    "form": "roofline_pnorm",
+    "dropped": []
+   },
+   "tau_extra_us": 2.27624,
+   "block_m2": 64,
+   "tau_extra2_us": 2.54934,
+   "psi_us": 0.0003358,
+   "dup_us": 0.0028882,
+   "overlap_inv_p": 0.4556,
+   "hot_us": 0.0213433
+  },
+  {
+   "name": "h64+comm",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64",
+    "WEAVE_GEMM2_CONFIG": "64",
+    "WEAVE_SCATTER_OWNER": "comm_only",
+    "WEAVE_SCATTER_STAGING": "smem"
+   },
+   "block_m": 64,
+   "t0_us": 61.958,
+   "tau_us": 6.30025,
+   "gamma_us": 0.125556,
+   "fit": {
+    "n": 42,
+    "rms_rel": 0.0533891332965751,
+    "max_abs_rel": 0.13695665250989966,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   },
+   "tau_extra_us": 3.75653,
+   "block_m2": 64,
+   "tau_extra2_us": null,
+   "psi_us": 0.0007194,
+   "dup_us": 0.0071081,
+   "overlap_inv_p": 1.0,
+   "hot_us": 0.0168188
+  }
+ ],
+ "method": {
+  "design": "roofline",
+  "skipped": [],
+  "timing": "eager",
+  "rounds": 3,
+  "weight_pass_lower_bound_us": 9.4431,
+  "hw_profile": "results/costmodel/h20_ep8/hw_h20_ep8.json",
+  "wall_s": 28.5,
+  "created_utc": "2026-12-03T15:02:29Z",
+  "base_env_policy": "empty (comm knobs are per-step variants)",
+  "row_in_bytes": 4224,
+  "row_out_bytes": 8192,
+  "pi_lb_in_us": 0.014578,
+  "pi_lb_out_us": 0.023634,
+  "num_calibration_points": 42,
+  "calibration_point_kinds": [
+   "comm",
+   "concentrated",
+   "grid",
+   "skew"
+  ]
+ }
+}

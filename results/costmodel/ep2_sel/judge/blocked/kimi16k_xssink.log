@@ -1,0 +1,25 @@
+=== GPU equivalence: reference-on-CPU + dup FP8 + input xs sink 2026-12-08T01:07:24Z
+Running 2 items in this shard
+..                                                                       [100%]
+2 passed in 6.05s
+=== judge kimik3 prefill 16K, ntok=262144, xs-sink + extra trim 2026-12-08T01:07:42Z
+card 2 free=41474 MiB (need >= 41000)
+card 3 free=41474 MiB (need >= 41000)
+=== attempt 1/1 2026-12-08T01:07:50Z
+judge f0a21e2bea05 hw=b300 arms=['weave'] gpus=['2', '3'] cells=1
+  weave screen default FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.07 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 1785646 has 718.00 MiB memory in use. Process 1785843 has 680.00 MiB memory in use. Including non-PyTorch memory, t
+  weave screen bm16 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.07 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 1785646 has 718.00 MiB memory in use. Process 1785843 has 682.00 MiB memory in use. Including non-PyTorch memory, t
+  weave screen bm32 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.07 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 1785646 has 718.00 MiB memory in use. Process 1785843 has 682.00 MiB memory in use. Including non-PyTorch memory, t
+  weave screen bm64 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.07 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 1785646 has 718.00 MiB memory in use. Process 1785843 has 682.00 MiB memory in use. Including non-PyTorch memory, t
+  weave screen bm80 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.07 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 1785646 has 718.00 MiB memory in use. Process 1785843 has 682.00 MiB memory in use. Including non-PyTorch memory, t
+  weave screen bm96 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.07 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 1785646 has 718.00 MiB memory in use. Process 1785843 has 682.00 MiB memory in use. Including non-PyTorch memory, t
+  weave screen bm128 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.07 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 1785646 has 718.00 MiB memory in use. Process 1785843 has 682.00 MiB memory in use. Including non-PyTorch memory, t
+  weave screen bm192 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.07 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 1785646 has 718.00 MiB memory in use. Process 1785843 has 682.00 MiB memory in use. Including non-PyTorch memory, t
+  weave screen bm240 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.07 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 1785646 has 718.00 MiB memory in use. Process 1785843 has 682.00 MiB memory in use. Including non-PyTorch memory, t
+  weave screen bm16+bk256 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.07 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 1785646 has 718.00 MiB memory in use. Process 1785843 has 682.00 MiB memory in use. Including non-PyTorch memory, t
+  weave screen bm32+bk256 FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.07 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 1785646 has 718.00 MiB memory in use. Process 1785843 has 682.00 MiB memory in use. Including non-PyTorch memory, t
+  weave screen bm240asym FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 267.69 GiB of which 1.07 GiB is free. Process 3264 has 227.16 GiB memory in use. Process 1785646 has 718.00 MiB memory in use. Process 1785843 has 682.00 MiB memory in use. Including non-PyTorch memory, t
+[1/1] kimik3_prefill_16384: FAILED FAIL (94s)
+done: 1 cells, 1 failed -> <bench-root>/SEL/SEL_q4/work/judge_kimi_16k_xssink.jsonl
+=== all 1 attempts without a measured median
+=== lease_xssink rc=75 2026-12-08T01:09:40Z

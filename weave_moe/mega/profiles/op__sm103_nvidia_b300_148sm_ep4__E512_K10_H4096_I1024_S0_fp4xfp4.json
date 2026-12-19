@@ -1,0 +1,327 @@
+{
+ "schema": "weave_costmodel_op/v1",
+ "hw_id": "sm103_nvidia_b300_148sm_ep4",
+ "model": {
+  "E": 512,
+  "K": 10,
+  "H": 4096,
+  "I": 1024,
+  "shared": 0,
+  "mma_type": "fp4xfp4",
+  "ep": 4,
+  "kernel_base": "v1"
+ },
+ "base_env": {},
+ "variants": [
+  {
+   "name": "bm16",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "16:8",
+    "WEAVE_GEMM2_CONFIG": "16:8"
+   },
+   "block_m": 16,
+   "t0_us": 176.43,
+   "tau_us": 0.99749,
+   "gamma_us": 0.000168,
+   "fit": {
+    "n": 44,
+    "rms_rel": 0.02859357666291762,
+    "max_abs_rel": 0.05720410573075796,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   },
+   "tau_extra_us": 0.6724,
+   "block_m2": 16,
+   "tau_extra2_us": null,
+   "psi_us": 0.0,
+   "dup_us": 0.0008594,
+   "overlap_inv_p": 0.8225
+  },
+  {
+   "name": "bm32",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "32:16",
+    "WEAVE_GEMM2_CONFIG": "32:16"
+   },
+   "block_m": 32,
+   "t0_us": 172.387,
+   "tau_us": 1.08125,
+   "gamma_us": 0.01476,
+   "fit": {
+    "n": 44,
+    "rms_rel": 0.02941199021485526,
+    "max_abs_rel": 0.07385630680425889,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   },
+   "tau_extra_us": 0.45928,
+   "block_m2": 32,
+   "tau_extra2_us": null,
+   "psi_us": 0.0,
+   "dup_us": 0.00042,
+   "overlap_inv_p": 0.6075
+  },
+  {
+   "name": "bm64",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64:16",
+    "WEAVE_GEMM2_CONFIG": "64:16"
+   },
+   "block_m": 64,
+   "t0_us": 173.203,
+   "tau_us": 1.23238,
+   "gamma_us": 0.011702,
+   "fit": {
+    "n": 44,
+    "rms_rel": 0.027470999537732528,
+    "max_abs_rel": 0.0847093654420369,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   },
+   "tau_extra_us": 0.31036,
+   "block_m2": 64,
+   "tau_extra2_us": null,
+   "psi_us": 0.0223521,
+   "dup_us": 0.0046506,
+   "overlap_inv_p": 0.3247
+  },
+  {
+   "name": "bm96",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "96:16",
+    "WEAVE_GEMM2_CONFIG": "96:16"
+   },
+   "block_m": 96,
+   "t0_us": 173.262,
+   "tau_us": 1.2515,
+   "gamma_us": 0.011702,
+   "fit": {
+    "n": 44,
+    "rms_rel": 0.029211664264152386,
+    "max_abs_rel": 0.08355378745970467,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   },
+   "tau_extra_us": 0.20244,
+   "block_m2": 96,
+   "tau_extra2_us": null,
+   "psi_us": 0.0223521,
+   "dup_us": 0.0046506,
+   "overlap_inv_p": 0.3762
+  },
+  {
+   "name": "bm128",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "128:32",
+    "WEAVE_GEMM2_CONFIG": "128:32"
+   },
+   "block_m": 128,
+   "t0_us": 175.715,
+   "tau_us": 1.25524,
+   "gamma_us": 0.011702,
+   "fit": {
+    "n": 44,
+    "rms_rel": 0.030906959420823846,
+    "max_abs_rel": 0.08031618973453847,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   },
+   "tau_extra_us": 0.14892,
+   "block_m2": 128,
+   "tau_extra2_us": null,
+   "psi_us": 0.0223521,
+   "dup_us": 0.0046506,
+   "overlap_inv_p": 0.3949
+  },
+  {
+   "name": "bm192",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "192:32",
+    "WEAVE_GEMM2_CONFIG": "192:32"
+   },
+   "block_m": 192,
+   "t0_us": 174.416,
+   "tau_us": 1.35687,
+   "gamma_us": 0.011702,
+   "fit": {
+    "n": 44,
+    "rms_rel": 0.03257813025879178,
+    "max_abs_rel": 0.11368712112932206,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   },
+   "tau_extra_us": 0.0,
+   "block_m2": 192,
+   "tau_extra2_us": null,
+   "psi_us": 0.0223521,
+   "dup_us": 0.0046506,
+   "overlap_inv_p": 0.3934
+  },
+  {
+   "name": "bm64+d128",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64:16",
+    "WEAVE_GEMM2_CONFIG": "64:16",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+   },
+   "block_m": 64,
+   "t0_us": 176.928,
+   "tau_us": 1.20264,
+   "gamma_us": 0.01213,
+   "fit": {
+    "n": 44,
+    "rms_rel": 0.024802211348245302,
+    "max_abs_rel": 0.08325912928947504,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   },
+   "tau_extra_us": 0.33027,
+   "block_m2": 64,
+   "tau_extra2_us": null,
+   "psi_us": 0.0237768,
+   "dup_us": 0.0064813,
+   "overlap_inv_p": 0.2928
+  },
+  {
+   "name": "bm96+d128",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "96:16",
+    "WEAVE_GEMM2_CONFIG": "96:16",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+   },
+   "block_m": 96,
+   "t0_us": 172.317,
+   "tau_us": 1.23712,
+   "gamma_us": 0.01213,
+   "fit": {
+    "n": 44,
+    "rms_rel": 0.024663754292868167,
+    "max_abs_rel": 0.06943081458643467,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   },
+   "tau_extra_us": 0.14525,
+   "block_m2": 96,
+   "tau_extra2_us": null,
+   "psi_us": 0.0237768,
+   "dup_us": 0.0064813,
+   "overlap_inv_p": 0.3976
+  },
+  {
+   "name": "bm128+d128",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "128:32",
+    "WEAVE_GEMM2_CONFIG": "128:32",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+   },
+   "block_m": 128,
+   "t0_us": 176.476,
+   "tau_us": 1.24381,
+   "gamma_us": 0.01213,
+   "fit": {
+    "n": 44,
+    "rms_rel": 0.025252663391110573,
+    "max_abs_rel": 0.05508488593680015,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   },
+   "tau_extra_us": 0.08353,
+   "block_m2": 128,
+   "tau_extra2_us": null,
+   "psi_us": 0.0237768,
+   "dup_us": 0.0064813,
+   "overlap_inv_p": 0.3746
+  },
+  {
+   "name": "bm192+d128",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "192:32",
+    "WEAVE_GEMM2_CONFIG": "192:32",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+   },
+   "block_m": 192,
+   "t0_us": 176.354,
+   "tau_us": 1.34334,
+   "gamma_us": 0.01213,
+   "fit": {
+    "n": 44,
+    "rms_rel": 0.029288336931058107,
+    "max_abs_rel": 0.11581531616917483,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   },
+   "tau_extra_us": 0.03,
+   "block_m2": 192,
+   "tau_extra2_us": null,
+   "psi_us": 0.0237768,
+   "dup_us": 0.0064813,
+   "overlap_inv_p": 0.353
+  }
+ ],
+ "method": {
+  "design": "roofline",
+  "skipped": [],
+  "timing": "graph",
+  "rounds": 3,
+  "weight_pass_lower_bound_us": 1.0574,
+  "hw_profile": "hw_ep4.json",
+  "wall_s": 20.2,
+  "created_utc": "2026-12-02T12:47:06Z",
+  "base_env_policy": "empty (comm knobs are per-step variants)",
+  "row_in_bytes": 2304,
+  "row_out_bytes": 8192,
+  "pi_lb_in_us": 0.004125,
+  "pi_lb_out_us": 0.011786,
+  "num_calibration_points": 44,
+  "calibration_point_kinds": [
+   "comm",
+   "concentrated",
+   "grid",
+   "imbalanced"
+  ]
+ }
+}

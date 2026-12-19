@@ -1,0 +1,103 @@
+{
+ "summary": {
+  "n_cells": 2,
+  "n_over_2pct": 0,
+  "regret_sampled_max": 0.003279403659516511,
+  "regret_nosample_max": 0.003279403659516511,
+  "hw_rho_vs_judge_median": 0.8458819605869135,
+  "hw_rho_vs_judge_min": 0.8449185402476447,
+  "hw_abs_err_vs_judge_median": 0.0443857236822949,
+  "hw_abs_err_vs_judge_max": 0.11129329587939434,
+  "mt_rho_vs_judge_median": 0.9351845147404612,
+  "mt_rho_vs_judge_min": 0.881818181818182,
+  "mt_abs_err_vs_judge_median": 0.019963603831689915
+ },
+ "cells": [
+  {
+   "model": "qwen38",
+   "S": 2,
+   "phase": "decode",
+   "size": 1,
+   "route_file": "qwen38max_S262144.pt",
+   "tuning": [
+    8192,
+    9213,
+    10234,
+    11255
+   ],
+   "n_candidates": 12,
+   "judge_oracle": "bm16",
+   "judge_oracle_us": 86.01599931716919,
+   "judge_chosen": "default",
+   "judge_reported_us": 89.9870004504919,
+   "entry_picks": [
+    "bm16",
+    "bm16",
+    "bm16",
+    "bm16"
+   ],
+   "entry_nosample_pick": "bm16",
+   "entry_full_set_picks": [
+    "bm16+rp4096",
+    "bm16+rp4096",
+    "bm16+rp4096",
+    "bm16+rp4096"
+   ],
+   "regret_sampled_max": 0.0,
+   "regret_sampled_mean": 0.0,
+   "regret_nosample": 0.0,
+   "cos": 0.9995895188420749,
+   "cos_gate": true,
+   "hw_rho_vs_judge": 0.8468453809261822,
+   "hw_rho_vs_judge_min": 0.8468453809261822,
+   "hw_abs_err_vs_judge": 0.034037196081185384,
+   "hw_abs_err_vs_judge_max": 0.08093964991344094,
+   "mt_rho_vs_judge": 0.961278120390013,
+   "mt_rho_vs_judge_min": 0.961278120390013,
+   "mt_abs_err_vs_judge": 0.02107716832586362
+  },
+  {
+   "model": "kimik3",
+   "S": 2,
+   "phase": "decode",
+   "size": 1,
+   "route_file": "kimi_k3_S262144.pt",
+   "tuning": [
+    8192,
+    9213,
+    10234,
+    11255
+   ],
+   "n_candidates": 12,
+   "judge_oracle": "default",
+   "judge_oracle_us": 143.92799884080887,
+   "judge_chosen": "default",
+   "judge_reported_us": 140.1979997754097,
+   "entry_picks": [
+    "bm16",
+    "bm16",
+    "bm16",
+    "bm16"
+   ],
+   "entry_nosample_pick": "bm16",
+   "entry_full_set_picks": [
+    "bm16+rp3584",
+    "bm16+rp3584",
+    "bm16+rp3584",
+    "bm16+rp3584"
+   ],
+   "regret_sampled_max": 0.003279403659516511,
+   "regret_sampled_mean": 0.003279403659516511,
+   "regret_nosample": 0.003279403659516511,
+   "cos": 0.9995578556649309,
+   "cos_gate": true,
+   "hw_rho_vs_judge": 0.8449185402476447,
+   "hw_rho_vs_judge_min": 0.8449185402476447,
+   "hw_abs_err_vs_judge": 0.054734251283404416,
+   "hw_abs_err_vs_judge_max": 0.11129329587939434,
+   "mt_rho_vs_judge": 0.9090909090909093,
+   "mt_rho_vs_judge_min": 0.881818181818182,
+   "mt_abs_err_vs_judge": 0.01885003933751621
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+  "token_alignment": 1920,
+  "cells": [
+    {
+      "model": "qwen38",
+      "cell": "decode",
+      "tmax": 8,
+      "tmax_aligned": 1920,
+      "buffer_gib": 1.2430585622787476,
+      "y_gib": 0.0001220703125
+    },
+    {
+      "model": "qwen38",
+      "cell": "4K",
+      "tmax": 16384,
+      "tmax_aligned": 17280,
+      "buffer_gib": 5.544434905052185,
+      "y_gib": 0.25
+    },
+    {
+      "model": "qwen38",
+      "cell": "8K",
+      "tmax": 32768,
+      "tmax_aligned": 34560,
+      "buffer_gib": 10.383483290672302,
+      "y_gib": 0.5
+    },
+    {
+      "model": "qwen38",
+      "cell": "16K",
+      "tmax": 65536,
+      "tmax_aligned": 67200,
+      "buffer_gib": 19.523908019065857,
+      "y_gib": 1.0
+    },
+    {
+      "model": "kimik3",
+      "cell": "decode",
+      "tmax": 8,
+      "tmax_aligned": 1920,
+      "buffer_gib": 1.0387243032455444,
+      "y_gib": 0.0001068115234375
+    },
+    {
+      "model": "kimik3",
+      "cell": "4K",
+      "tmax": 16384,
+      "tmax_aligned": 17280,
+      "buffer_gib": 5.281084895133972,
+      "y_gib": 0.21875
+    },
+    {
+      "model": "kimik3",
+      "cell": "8K",
+      "tmax": 32768,
+      "tmax_aligned": 34560,
+      "buffer_gib": 10.039430975914001,
+      "y_gib": 0.4375
+    },
+    {
+      "model": "kimik3",
+      "cell": "16K",
+      "tmax": 65536,
+      "tmax_aligned": 67200,
+      "buffer_gib": 19.04013764858246,
+      "y_gib": 0.875
+    }
+  ]
+}

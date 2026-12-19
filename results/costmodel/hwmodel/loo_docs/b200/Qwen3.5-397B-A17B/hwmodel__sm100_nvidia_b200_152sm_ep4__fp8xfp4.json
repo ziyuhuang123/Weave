@@ -1,0 +1,516 @@
+{
+ "schema": "weave_costmodel_hwmodel/v1",
+ "hw_id": "sm100_nvidia_b200_152sm_ep4",
+ "precision": "fp8xfp4",
+ "family": "blackwell",
+ "num_sms": 152,
+ "b_mem": 6859.479993140527,
+ "b_epi": 6660.95,
+ "t_hoff": 0.0,
+ "t0": 34.84589621471432,
+ "p_peak": 1500.0,
+ "bm_half": 64.0,
+ "p_tc": {
+  "16": 542.4627945067987,
+  "32": 1179.2035548658569,
+  "64": 2471.2040440013097,
+  "80": 3398.94026698996,
+  "96": 3837.0198629315673,
+  "128": 3532.470102581577,
+  "192": 4461.418320173265,
+  "240": 5095.5655652464275
+ },
+ "comm_in_eff": {
+  "4": 0.6409151972704378,
+  "8": 0.5650361363997273
+ },
+ "comm_out_eff": {
+  "4": 0.9362440701969864,
+  "8": 0.9999999999817462
+ },
+ "tc_dw_eff": {
+  "4": 1.0,
+  "8": 0.8929524004586806
+ },
+ "overlap_inv_p": 0.5951603856086398,
+ "hot_straggler": 0.0,
+ "default_comp_factor": 1.0000000001,
+ "default_comp_low": 0.9999999999,
+ "epi_hidden": true,
+ "variants": [
+  {
+   "name": "bm16",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "16:8:128",
+    "WEAVE_GEMM2_CONFIG": "16:8:128"
+   },
+   "block_m": 16,
+   "block_m2": 16,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm32",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "32:16:128",
+    "WEAVE_GEMM2_CONFIG": "32:16:128"
+   },
+   "block_m": 32,
+   "block_m2": 32,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm64",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64:16:128",
+    "WEAVE_GEMM2_CONFIG": "64:16:128"
+   },
+   "block_m": 64,
+   "block_m2": 64,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm80",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "80:8:128",
+    "WEAVE_GEMM2_CONFIG": "80:8:128"
+   },
+   "block_m": 80,
+   "block_m2": 80,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm96",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "96:16:128",
+    "WEAVE_GEMM2_CONFIG": "96:8:128"
+   },
+   "block_m": 96,
+   "block_m2": 96,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm128",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "128:32:128",
+    "WEAVE_GEMM2_CONFIG": "128:32:128"
+   },
+   "block_m": 128,
+   "block_m2": 128,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm192",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "192:32:128",
+    "WEAVE_GEMM2_CONFIG": "192:32:128"
+   },
+   "block_m": 192,
+   "block_m2": 192,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm240",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "240:40:128",
+    "WEAVE_GEMM2_CONFIG": "240:40:128"
+   },
+   "block_m": 240,
+   "block_m2": 240,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm16+rp2048",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "16:8:128",
+    "WEAVE_GEMM2_CONFIG": "16:8:128",
+    "WEAVE_REG_PULL_BYTES": "2048"
+   },
+   "block_m": 16,
+   "block_m2": 16,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm32+rp2048",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "32:16:128",
+    "WEAVE_GEMM2_CONFIG": "32:16:128",
+    "WEAVE_REG_PULL_BYTES": "2048"
+   },
+   "block_m": 32,
+   "block_m2": 32,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm64+rp2048",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64:16:128",
+    "WEAVE_GEMM2_CONFIG": "64:16:128",
+    "WEAVE_REG_PULL_BYTES": "2048"
+   },
+   "block_m": 64,
+   "block_m2": 64,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm80+rp2048",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "80:8:128",
+    "WEAVE_GEMM2_CONFIG": "80:8:128",
+    "WEAVE_REG_PULL_BYTES": "2048"
+   },
+   "block_m": 80,
+   "block_m2": 80,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm96+rp2048",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "96:16:128",
+    "WEAVE_GEMM2_CONFIG": "96:8:128",
+    "WEAVE_REG_PULL_BYTES": "2048"
+   },
+   "block_m": 96,
+   "block_m2": 96,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm128+rp2048",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "128:32:128",
+    "WEAVE_GEMM2_CONFIG": "128:32:128",
+    "WEAVE_REG_PULL_BYTES": "2048"
+   },
+   "block_m": 128,
+   "block_m2": 128,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm192+rp2048",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "192:32:128",
+    "WEAVE_GEMM2_CONFIG": "192:32:128",
+    "WEAVE_REG_PULL_BYTES": "2048"
+   },
+   "block_m": 192,
+   "block_m2": 192,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm240+rp2048",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "240:40:128",
+    "WEAVE_GEMM2_CONFIG": "240:40:128",
+    "WEAVE_REG_PULL_BYTES": "2048"
+   },
+   "block_m": 240,
+   "block_m2": 240,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm16+bk256",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "16:8:256",
+    "WEAVE_GEMM2_CONFIG": "16:8:256"
+   },
+   "block_m": 16,
+   "block_m2": 16,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm32+bk256",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "32:16:256",
+    "WEAVE_GEMM2_CONFIG": "32:16:256"
+   },
+   "block_m": 32,
+   "block_m2": 32,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm240asym",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "240:24:128",
+    "WEAVE_GEMM2_CONFIG": "240:8:128"
+   },
+   "block_m": 240,
+   "block_m2": 240,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm192+rp2048+d128",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "192:32:128",
+    "WEAVE_GEMM2_CONFIG": "192:32:128",
+    "WEAVE_REG_PULL_BYTES": "2048",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+   },
+   "block_m": 192,
+   "block_m2": 192,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm240+rp2048+d128",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "240:40:128",
+    "WEAVE_GEMM2_CONFIG": "240:40:128",
+    "WEAVE_REG_PULL_BYTES": "2048",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+   },
+   "block_m": 240,
+   "block_m2": 240,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm64+dw8+rp2048",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64:16:128",
+    "WEAVE_GEMM2_CONFIG": "64:16:128",
+    "WEAVE_DISPATCH_WARPS": "8",
+    "WEAVE_REG_PULL_BYTES": "2048"
+   },
+   "block_m": 64,
+   "block_m2": 64,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm128+dw8+rp2048",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "128:32:128",
+    "WEAVE_GEMM2_CONFIG": "128:32:128",
+    "WEAVE_DISPATCH_WARPS": "8",
+    "WEAVE_REG_PULL_BYTES": "2048"
+   },
+   "block_m": 128,
+   "block_m2": 128,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm192+dw8+rp2048",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "192:32:128",
+    "WEAVE_GEMM2_CONFIG": "192:32:128",
+    "WEAVE_DISPATCH_WARPS": "8",
+    "WEAVE_REG_PULL_BYTES": "2048"
+   },
+   "block_m": 192,
+   "block_m2": 192,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm240+dw8+rp2048",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "240:40:128",
+    "WEAVE_GEMM2_CONFIG": "240:40:128",
+    "WEAVE_DISPATCH_WARPS": "8",
+    "WEAVE_REG_PULL_BYTES": "2048"
+   },
+   "block_m": 240,
+   "block_m2": 240,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm192+dw8+rp2048+d128",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "192:32:128",
+    "WEAVE_GEMM2_CONFIG": "192:32:128",
+    "WEAVE_DISPATCH_WARPS": "8",
+    "WEAVE_REG_PULL_BYTES": "2048",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+   },
+   "block_m": 192,
+   "block_m2": 192,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm16+rp4096",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "16:8:128",
+    "WEAVE_GEMM2_CONFIG": "16:8:128",
+    "WEAVE_REG_PULL_BYTES": "4096"
+   },
+   "block_m": 16,
+   "block_m2": 16,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm32+rp4096",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "32:16:128",
+    "WEAVE_GEMM2_CONFIG": "32:16:128",
+    "WEAVE_REG_PULL_BYTES": "4096"
+   },
+   "block_m": 32,
+   "block_m2": 32,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm64+rp4096",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64:16:128",
+    "WEAVE_GEMM2_CONFIG": "64:16:128",
+    "WEAVE_REG_PULL_BYTES": "4096"
+   },
+   "block_m": 64,
+   "block_m2": 64,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm80+rp4096",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "80:8:128",
+    "WEAVE_GEMM2_CONFIG": "80:8:128",
+    "WEAVE_REG_PULL_BYTES": "4096"
+   },
+   "block_m": 80,
+   "block_m2": 80,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm96+rp4096",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "96:16:128",
+    "WEAVE_GEMM2_CONFIG": "96:8:128",
+    "WEAVE_REG_PULL_BYTES": "4096"
+   },
+   "block_m": 96,
+   "block_m2": 96,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm128+rp4096",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "128:32:128",
+    "WEAVE_GEMM2_CONFIG": "128:32:128",
+    "WEAVE_REG_PULL_BYTES": "4096"
+   },
+   "block_m": 128,
+   "block_m2": 128,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm192+rp4096",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "192:32:128",
+    "WEAVE_GEMM2_CONFIG": "192:32:128",
+    "WEAVE_REG_PULL_BYTES": "4096"
+   },
+   "block_m": 192,
+   "block_m2": 192,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm240+rp4096",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "240:40:128",
+    "WEAVE_GEMM2_CONFIG": "240:40:128",
+    "WEAVE_REG_PULL_BYTES": "4096"
+   },
+   "block_m": 240,
+   "block_m2": 240,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm192+rp4096+d128",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "192:32:128",
+    "WEAVE_GEMM2_CONFIG": "192:32:128",
+    "WEAVE_REG_PULL_BYTES": "4096",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+   },
+   "block_m": 192,
+   "block_m2": 192,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm240+rp4096+d128",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "240:40:128",
+    "WEAVE_GEMM2_CONFIG": "240:40:128",
+    "WEAVE_REG_PULL_BYTES": "4096",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+   },
+   "block_m": 240,
+   "block_m2": 240,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm192+d128",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "192:32:128",
+    "WEAVE_GEMM2_CONFIG": "192:32:128",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+   },
+   "block_m": 192,
+   "block_m2": 192,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm64+dw8",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64:16:128",
+    "WEAVE_GEMM2_CONFIG": "64:16:128",
+    "WEAVE_DISPATCH_WARPS": "8"
+   },
+   "block_m": 64,
+   "block_m2": 64,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm128+dw8",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "128:32:128",
+    "WEAVE_GEMM2_CONFIG": "128:32:128",
+    "WEAVE_DISPATCH_WARPS": "8"
+   },
+   "block_m": 128,
+   "block_m2": 128,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm192+dw8",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "192:32:128",
+    "WEAVE_GEMM2_CONFIG": "192:32:128",
+    "WEAVE_DISPATCH_WARPS": "8"
+   },
+   "block_m": 192,
+   "block_m2": 192,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm240+dw8",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "240:40:128",
+    "WEAVE_GEMM2_CONFIG": "240:40:128",
+    "WEAVE_DISPATCH_WARPS": "8"
+   },
+   "block_m": 240,
+   "block_m2": 240,
+   "adaptive_plan": false
+  },
+  {
+   "name": "bm192+dw8+d128",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "192:32:128",
+    "WEAVE_GEMM2_CONFIG": "192:32:128",
+    "WEAVE_DISPATCH_WARPS": "8",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+   },
+   "block_m": 192,
+   "block_m2": 192,
+   "adaptive_plan": false
+  }
+ ],
+ "guard_residual": 0.08443291376112518,
+ "fit_rms_rel": 0.08789275653365233,
+ "fit_models": [
+  "minimax-m3",
+  "dskv4-flash",
+  "qwen3.5-35b",
+  "qwen3.5-122b",
+  "qwen3.8-2.4t"
+ ],
+ "held_out_model": "qwen3.5-397b",
+ "distrust_shapes": [],
+ "loo_note": "hardware params fitted excluding the tested model; synthetic routing only"
+}

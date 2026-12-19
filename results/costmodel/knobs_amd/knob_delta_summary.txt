@@ -1,0 +1,25 @@
+# MI308X (gfx942, ROCm 7.2) EP8 fp8xfp8: per-knob delta% vs best-BM base
+# Aggregated over 18 cells (qwen3.8-2.4t / minimax-m3 / qwen3.5-35b x S{1024,16384} x {uniform,concentrated,zipf:1.5}).
+# Points: 630 representative-ladder + 3978 full-domain (DISPATCH_ACTIVE_SMS 1..79, SCATTER_ACTIVE_SMS 1..79, V_HEAD 1..63).
+# Correctness: min_cos=0.999998, 0 device errors. negative = faster.
+# Raw per-cell sweep/coord/val JSONs are archived on calibration branches; bundled L1 profiles live in weave_moe/mega/profiles/.
+
+knob                         max|delta|%    best%   worst%  best_cell / worst_cell
+WEAVE_ADAPT_BM                     11.52    -8.93    11.52  qwen3.5-35b S1024 concentrated (None) / qwen3.8-2.4t S16384 concentrated (None)
+WEAVE_BN2_MODE                    154.53   -10.81   154.53  qwen3.5-35b S1024 concentrated (128) / qwen3.8-2.4t S16384 concentrated (64)
+WEAVE_CU_WAVE_SPLIT                36.29   -16.07    36.29  qwen3.5-35b S1024 uniform (8-0) / qwen3.8-2.4t S16384 concentrated (4-4)
+WEAVE_DEDUP_MODE                   22.78    -3.15    22.78  qwen3.5-35b S1024 concentrated (0) / qwen3.8-2.4t S16384 concentrated (0)
+WEAVE_DISPATCH_ACTIVE_SMS         205.22   -19.60   205.22  minimax-m3 S16384 concentrated (40) / qwen3.5-35b S16384 uniform (1)
+WEAVE_GEMM1_CONFIG                 98.04   -10.99    98.04  minimax-m3 S16384 concentrated (64) / qwen3.8-2.4t S16384 concentrated (16)
+WEAVE_GEMM2_CONFIG                 72.23   -10.10    72.23  qwen3.5-35b S1024 concentrated (128) / minimax-m3 S16384 zipf:1.5 (16)
+WEAVE_S2_NGROUP_MODE               28.67   -10.87    28.67  minimax-m3 S16384 uniform (4) / qwen3.8-2.4t S1024 uniform (1)
+WEAVE_SCATTER_ACTIVE_SMS          635.76   -20.67   635.76  minimax-m3 S16384 concentrated (48) / qwen3.5-35b S16384 zipf:1.5 (1)
+WEAVE_SCATTER_OWNER                 8.42    -8.07     8.42  qwen3.5-35b S16384 uniform (epilogue_only) / qwen3.8-2.4t S16384 uniform (epilogue_only)
+WEAVE_SM0_STREAM_SCHED             13.14   -13.14    10.23  qwen3.8-2.4t S1024 uniform (1) / minimax-m3 S16384 zipf:1.5 (1)
+WEAVE_V_HEAD                       29.88   -19.92    29.88  minimax-m3 S16384 concentrated (53) / qwen3.5-35b S16384 concentrated (1)
+
+# Coordinate-descent 18-cell summary (geomean ratios):
+representative_ladder_oracle_vs_w3_oracle       = 1.06671x
+representative_ladder_oracle_vs_compiled_default = 1.01131x
+overall_best_in_window_vs_w3_oracle             = 1.08464x
+overall_best_in_window_vs_compiled_default      = 1.02830x

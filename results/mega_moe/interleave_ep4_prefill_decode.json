@@ -1,0 +1,2876 @@
+{
+ "schema": "weave_mega_moe_interleave_ep4_evidence/v1",
+ "command": "python tests/test_mega_moe_interleave_ep4.py --num-processes 4 --steps 200 --model qwen3.5-35b --mma fp8xfp4 --kernel-base {v1,v2}",
+ "note": "EP4 on b300 (sm103, 148 SM). 200 steps, prefill 2048 global tokens and decode 64 global tokens alternating 1:1. Run A uses WEAVE_KERNEL_BASE=v1 (the base the bundled profile was measured on); run B uses v2 to show the kernel_base rejection. Per-step records are in the run logs; this file keeps the verdicts and the per-step (source, variant) table.",
+ "runs": [
+  {
+   "kernel_base": "v1",
+   "verdict": {
+    "hw_id": "sm103_nvidia_b300_148sm_ep4",
+    "ep": 4,
+    "steps": 200,
+    "prefill_steps": 100,
+    "decode_steps": 100,
+    "prefill_global_tokens": 2048,
+    "decode_global_tokens": 64,
+    "sources": {
+     "compiled_default": 1,
+     "decode_fixed": 100,
+     "costmodel": 99
+    },
+    "prefill_sources": {
+     "compiled_default": 1,
+     "costmodel": 99
+    },
+    "decode_sources": {
+     "decode_fixed": 100
+    },
+    "prefill_variants": {
+     "bm128": 99
+    },
+    "first_prefill_source": "compiled_default",
+    "late_prefill_costmodel": true,
+    "decode_all_fixed": true,
+    "all_finite": true,
+    "cos_min": 0.9967734813690186,
+    "profile_paths": [
+     "weave_moe/mega/profiles/op__sm103_nvidia_b300_148sm_ep4__E256_K8_H2048_I512_S0_fp8xfp4.json"
+    ]
+   },
+   "cross_rank_mismatches": [],
+   "per_step": [
+    {
+     "step": 0,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 1,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 2,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 3,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 4,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 5,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 6,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 7,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 8,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 9,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 10,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 11,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 12,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 13,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 14,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 15,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 16,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 17,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 18,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 19,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 20,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 21,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 22,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 23,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 24,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 25,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 26,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 27,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 28,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 29,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 30,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 31,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 32,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 33,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 34,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 35,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 36,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 37,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 38,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 39,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 40,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 41,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 42,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 43,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 44,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 45,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 46,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 47,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 48,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 49,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 50,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 51,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 52,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 53,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 54,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 55,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 56,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 57,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 58,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 59,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 60,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 61,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 62,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 63,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 64,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 65,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 66,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 67,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 68,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 69,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 70,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 71,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 72,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 73,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 74,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 75,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 76,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 77,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 78,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 79,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 80,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 81,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 82,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 83,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 84,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 85,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 86,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 87,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 88,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 89,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 90,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 91,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 92,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 93,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 94,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 95,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 96,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 97,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 98,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 99,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 100,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 101,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 102,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 103,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 104,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 105,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 106,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 107,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 108,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 109,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 110,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 111,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 112,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 113,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 114,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 115,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 116,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 117,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 118,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 119,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 120,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 121,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 122,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 123,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 124,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 125,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 126,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 127,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 128,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 129,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 130,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 131,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 132,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 133,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 134,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 135,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 136,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 137,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 138,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 139,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 140,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 141,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 142,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 143,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 144,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 145,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 146,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 147,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 148,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 149,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 150,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 151,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 152,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 153,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 154,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 155,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 156,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 157,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 158,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 159,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 160,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 161,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 162,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 163,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 164,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 165,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 166,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 167,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 168,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 169,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 170,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 171,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 172,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 173,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 174,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 175,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 176,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 177,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 178,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 179,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 180,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 181,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 182,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 183,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 184,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 185,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 186,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 187,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 188,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 189,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 190,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 191,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 192,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 193,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 194,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 195,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 196,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 197,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    },
+    {
+     "step": 198,
+     "phase": "prefill",
+     "source": "costmodel",
+     "variant": "bm128",
+     "finite": true
+    },
+    {
+     "step": 199,
+     "phase": "decode",
+     "source": "decode_fixed",
+     "variant": "bm16",
+     "finite": true
+    }
+   ]
+  },
+  {
+   "kernel_base": "v2",
+   "verdict": {
+    "hw_id": "sm103_nvidia_b300_148sm_ep4",
+    "ep": 4,
+    "steps": 200,
+    "prefill_steps": 100,
+    "decode_steps": 100,
+    "prefill_global_tokens": 2048,
+    "decode_global_tokens": 64,
+    "sources": {
+     "compiled_default": 200
+    },
+    "prefill_sources": {
+     "compiled_default": 100
+    },
+    "decode_sources": {
+     "compiled_default": 100
+    },
+    "prefill_variants": {},
+    "first_prefill_source": "compiled_default",
+    "late_prefill_costmodel": true,
+    "decode_all_fixed": false,
+    "all_finite": true,
+    "cos_min": 0.9967734813690186,
+    "profile_paths": []
+   },
+   "cross_rank_mismatches": [],
+   "per_step": [
+    {
+     "step": 0,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 1,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 2,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 3,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 4,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 5,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 6,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 7,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 8,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 9,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 10,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 11,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 12,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 13,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 14,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 15,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 16,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 17,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 18,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 19,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 20,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 21,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 22,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 23,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 24,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 25,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 26,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 27,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 28,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 29,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 30,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 31,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 32,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 33,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 34,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 35,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 36,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 37,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 38,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 39,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 40,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 41,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 42,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 43,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 44,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 45,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 46,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 47,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 48,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 49,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 50,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 51,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 52,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 53,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 54,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 55,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 56,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 57,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 58,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 59,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 60,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 61,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 62,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 63,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 64,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 65,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 66,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 67,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 68,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 69,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 70,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 71,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 72,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 73,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 74,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 75,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 76,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 77,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 78,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 79,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 80,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 81,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 82,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 83,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 84,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 85,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 86,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 87,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 88,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 89,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 90,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 91,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 92,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 93,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 94,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 95,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 96,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 97,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 98,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 99,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 100,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 101,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 102,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 103,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 104,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 105,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 106,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 107,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 108,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 109,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 110,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 111,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 112,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 113,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 114,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 115,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 116,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 117,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 118,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 119,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 120,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 121,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 122,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 123,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 124,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 125,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 126,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 127,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 128,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 129,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 130,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 131,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 132,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 133,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 134,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 135,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 136,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 137,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 138,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 139,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 140,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 141,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 142,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 143,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 144,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 145,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 146,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 147,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 148,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 149,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 150,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 151,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 152,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 153,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 154,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 155,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 156,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 157,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 158,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 159,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 160,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 161,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 162,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 163,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 164,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 165,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 166,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 167,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 168,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 169,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 170,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 171,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 172,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 173,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 174,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 175,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 176,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 177,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 178,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 179,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 180,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 181,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 182,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 183,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 184,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 185,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 186,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 187,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 188,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 189,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 190,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 191,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 192,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 193,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 194,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 195,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 196,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 197,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 198,
+     "phase": "prefill",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    },
+    {
+     "step": 199,
+     "phase": "decode",
+     "source": "compiled_default",
+     "variant": null,
+     "finite": true
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+--- gpu index/uuid map ---
+0, GPU-578fd9a0-cbe0-c18b-f1b6-7f19e921425a
+1, GPU-31820d0f-36f8-540f-7cf1-72e683c839fc
+2, GPU-b31b4561-f2a3-2970-61ed-073922588454
+3, GPU-2fd8b42e-b2b9-24eb-9f8e-986cf06063ea
+4, GPU-f3d73081-ded6-b319-ae75-6c04c75a8f9a
+5, GPU-1b59f1c9-b29e-4af2-6e84-af70ae22b2a2
+6, GPU-d0e19c5b-d68c-c4f4-78b5-b85aa7901ea0
+7, GPU-ad972ffd-9f22-fda3-ce49-e3c1adb19b71
+rank0=8686 rank1=8687 cvd=0,1
+=== 00_after_init ===
+8686, GPU-578fd9a0-cbe0-c18b-f1b6-7f19e921425a, 1060 MiB
+8687, GPU-31820d0f-36f8-540f-7cf1-72e683c839fc, 1060 MiB
+=== 01_after_import_weave ===
+8686, GPU-578fd9a0-cbe0-c18b-f1b6-7f19e921425a, 1060 MiB
+8687, GPU-31820d0f-36f8-540f-7cf1-72e683c839fc, 1060 MiB
+=== 02_after_quant_w1 ===
+8686, GPU-578fd9a0-cbe0-c18b-f1b6-7f19e921425a, 6720 MiB
+8687, GPU-31820d0f-36f8-540f-7cf1-72e683c839fc, 6720 MiB
+=== 03_after_quant_w2 ===
+8686, GPU-578fd9a0-cbe0-c18b-f1b6-7f19e921425a, 9020 MiB
+8687, GPU-31820d0f-36f8-540f-7cf1-72e683c839fc, 9020 MiB
+=== 04_after_transform_sf ===
+8686, GPU-578fd9a0-cbe0-c18b-f1b6-7f19e921425a, 9020 MiB
+8687, GPU-31820d0f-36f8-540f-7cf1-72e683c839fc, 9020 MiB
+=== 05_after_transform_weights ===
+8686, GPU-578fd9a0-cbe0-c18b-f1b6-7f19e921425a, 7620 MiB
+8687, GPU-31820d0f-36f8-540f-7cf1-72e683c839fc, 7620 MiB
+=== 06_after_xs_rand ===
+8686, GPU-578fd9a0-cbe0-c18b-f1b6-7f19e921425a, 8660 MiB
+8687, GPU-31820d0f-36f8-540f-7cf1-72e683c839fc, 8660 MiB
+=== 07_after_cast_packed ===
+8686, GPU-578fd9a0-cbe0-c18b-f1b6-7f19e921425a, 8660 MiB
+8687, GPU-31820d0f-36f8-540f-7cf1-72e683c839fc, 8660 MiB
+=== 08_after_cast_unpacked ===
+8686, GPU-578fd9a0-cbe0-c18b-f1b6-7f19e921425a, 8660 MiB
+8687, GPU-31820d0f-36f8-540f-7cf1-72e683c839fc, 8660 MiB
+PROBE_DONE
+rc0=0 rc1=0

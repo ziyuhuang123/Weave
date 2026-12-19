@@ -1,0 +1,231 @@
+name: CI
+
+# GPU-free lanes only. Kernel correctness and performance need real devices and
+# are run on the hardware they target (see CONTRIBUTING.md and docs/benchmarks.md).
+
+on:
+  push:
+    branches: [main, integration, polish]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  cpu-tests:
+    name: CPU-only tests and doc verifier
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PyTorch (CPU build)
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install weave-moe without the CUDA extension
+        run: |
+          pip install "setuptools>=64" wheel pytest
+          WEAVE_SKIP_CUDA_BUILD=1 pip install --no-build-isolation .
+
+      - name: Import check
+        run: python -c "import weave_moe; print(weave_moe.__version__, weave_moe._HAS_CUDA_EXT)"
+
+      - name: Selector, cost model, packaging and contract tests
+        run: |
+          # test_idle_rank_selector_lockstep spawns real NCCL ranks and needs the
+          # CUDA extension. It self-skips when no GPU is visible, but deselect it
+          # explicitly so this lane stays CPU-only even on a GPU-equipped runner.
+          python -m pytest -q \
+            --deselect tests/test_weave_moe_idle_rank_sync.py::test_idle_rank_selector_lockstep \
+            tests/test_costmodel.py \
+            tests/test_runtime_selector.py \
+            tests/test_runtime_multiproc.py \
+            tests/test_bundled_profiles_discovery.py \
+            tests/test_weave_moe_packaging.py \
+            tests/test_cleanup_contracts.py \
+            tests/test_perf_link_c1.py \
+            tests/test_itest_harnesses.py \
+            tests/test_weave_moe_coexistence.py \
+            tests/test_weave_moe_idle_rank_sync.py \
+            tests/test_jit_include_closure.py
+
+      - name: Wiring and generated-doc checks
+        run: |
+          python tests/check_weave_knob_schema.py
+          python tests/check_precision_mode_wiring.py
+          python tests/check_kernel_policy_wiring.py --no-write
+          python tests/verify_tunable_params_doc.py
+          python tools/gen_tunable_params_doc.py --check
+          python tests/test_amd_build_knob_dry_run.py
+
+      - name: Harness dry runs
+        run: |
+          python ablation/run_progressive_ablation.py --backend h20 --presets 0,1,2,3 --dry-run
+          python baselines/run_b300_baselines.py --baseline all --dry-run
+
+      - name: Every documented number reproduces from shipped receipts
+        run: python scripts/verify_docs_numbers.py
+
+      - name: Offline selection example (no GPU)
+        run: bash examples/calibrate_costmodel.sh --offline-demo
+
+  packaging:
+    name: sdist and wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install build dependencies
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "setuptools>=64" wheel build
+
+      - name: Build sdist and wheel (CPU-only, no CUDA toolkit on the runner)
+        run: WEAVE_SKIP_CUDA_BUILD=1 python -m build --no-isolation
+
+      - name: Check the JIT headers and assets are bundled
+        run: |
+          python - <<'PY'
+          import glob, sys, tarfile, zipfile
+
+          whl = sorted(glob.glob("dist/weave_moe-*.whl"))
+          sdist = sorted(glob.glob("dist/weave_moe-*.tar.gz"))
+          if not whl or not sdist:
+              sys.exit(f"missing artifacts: {whl} {sdist}")
+
+          names = zipfile.ZipFile(whl[-1]).namelist()
+          required = [
+              "weave_moe/include/cutlass/arch/barrier.h",
+              "weave_moe/include/cute/tensor.hpp",
+              "weave_moe/include/deep_gemm/common/compile.cuh",
+              "weave_moe/THIRD_PARTY_LICENSES",
+          ]
+          missing = [r for r in required if r not in names]
+          if missing:
+              sys.exit(f"wheel is missing bundled assets: {missing}")
+          if not any(n.startswith("weave_moe/mega/profiles/") and n.endswith(".json") for n in names):
+              sys.exit("wheel ships no bundled cost-model profiles")
+          if not any(n.endswith(".dist-info/entry_points.txt") for n in names):
+              sys.exit("wheel has no entry_points.txt (weave-moe CLI would be missing)")
+
+          with tarfile.open(sdist[-1]) as tf:
+              sn = tf.getnames()
+          for probe in ("setup.py", "pyproject.toml", "csrc/python_api.cpp"):
+              if not any(n.endswith("/" + probe) for n in sn):
+                  sys.exit(f"sdist is missing {probe}")
+          if not any("/third-party/cutlass/include/cutlass/" in n for n in sn):
+              sys.exit("sdist is missing the CUTLASS headers needed to rebuild")
+          print(f"wheel OK ({len(names)} entries), sdist OK ({len(sn)} entries)")
+          PY
+
+      - name: Install the wheel into a clean venv and import outside the source tree
+        run: |
+          python -m venv /tmp/verify
+          /tmp/verify/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
+          /tmp/verify/bin/pip install --no-deps dist/weave_moe-*.whl
+          cd /tmp
+          /tmp/verify/bin/python -c "import weave_moe, pathlib; \
+            p = pathlib.Path(weave_moe.__file__).parent; \
+            assert (p / 'include/cutlass/arch/barrier.h').is_file(), 'JIT headers missing'; \
+            print('installed', weave_moe.__version__, 'from', p)"
+          /tmp/verify/bin/weave-moe --version
+          /tmp/verify/bin/weave-moe info
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/*
+          if-no-files-found: error
+
+  style:
+    name: Lint and formatting
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install tools
+        run: pip install ruff black isort
+
+      # Scope: the user-facing surface (examples/ and the public API modules).
+      # The wider kernel/host tree carries pre-existing lint debt that is tracked
+      # separately; see CONTRIBUTING.md "Style".
+      - name: ruff — examples and public API modules
+        run: |
+          ruff check --select E,F,W --ignore E741 --line-length 120 \
+            examples/*.py weave_moe/cli.py weave_moe/exceptions.py
+
+      # __init__.py is a re-export facade: unused-import and late-import warnings
+      # there are by design. E741 is ignored repo-wide because `I` is the
+      # established name for the MoE intermediate size.
+      - name: ruff — public facade
+        run: |
+          ruff check --select E,F,W --ignore E741,F401,E402 --line-length 120 \
+            weave_moe/__init__.py
+
+      - name: black — examples
+        run: black --check --line-length 120 --target-version py310 examples/*.py
+
+      - name: isort — examples and public API modules
+        run: |
+          isort --check-only --profile black --line-length 120 \
+            examples/*.py weave_moe/cli.py weave_moe/exceptions.py
+
+      - name: Shell syntax
+        run: |
+          set -e
+          for f in examples/*.sh build.sh install.sh develop.sh; do
+            bash -n "$f"
+          done
+
+      - name: Markdown link check (README and docs)
+        run: |
+          python - <<'PY'
+          import pathlib, re, sys
+
+          root = pathlib.Path(".")
+          files = [root / "README.md", root / "README_zh.md", root / "CONTRIBUTING.md", root / "CHANGELOG.md"]
+          files += sorted(root.glob("docs/*.md")) + sorted(root.glob("examples/*.md"))
+          bad = []
+          for f in files:
+              if not f.is_file():
+                  bad.append(f"{f}: missing")
+                  continue
+              text = f.read_text(encoding="utf-8")
+              for target in re.findall(r"\[[^\]]*\]\(([^)\s]+)\)", text):
+                  if target.startswith(("http://", "https://", "mailto:", "#")):
+                      continue
+                  path = target.split("#", 1)[0]
+                  if not path:
+                      continue
+                  if not (f.parent / path).exists():
+                      bad.append(f"{f}: broken link -> {target}")
+          if bad:
+              print("\n".join(bad))
+              sys.exit(1)
+          print(f"all local links resolve in {len(files)} markdown files")
+          PY

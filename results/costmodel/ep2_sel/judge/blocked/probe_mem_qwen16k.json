@@ -1,0 +1,109 @@
+{
+  "model": "qwen38",
+  "ntok": 262144,
+  "tmax_requested": 65536,
+  "steps": [
+    {
+      "step": "start",
+      "alloc_gib": 0.0,
+      "reserved_gib": 0.0,
+      "peak_gib": 0.0,
+      "card_free_gib": 39.89398193359375
+    },
+    {
+      "step": "quant w1/s1",
+      "alloc_gib": 5.0,
+      "reserved_gib": 5.533203125,
+      "peak_gib": 5.5078125,
+      "card_free_gib": 34.2572021484375,
+      "w1_gib": 4.0,
+      "s1_gib": 1.0
+    },
+    {
+      "step": "quant w2/s2",
+      "alloc_gib": 7.5,
+      "reserved_gib": 8.033203125,
+      "peak_gib": 7.75390625,
+      "card_free_gib": 31.7572021484375,
+      "w2_gib": 2.0,
+      "s2_gib": 0.5
+    },
+    {
+      "step": "sf->required layout",
+      "alloc_gib": 7.875,
+      "reserved_gib": 8.283203125,
+      "peak_gib": 7.875,
+      "card_free_gib": 31.5072021484375,
+      "t1_gib": 0.25,
+      "t2_gib": 0.125,
+      "t1_dtype": "torch.int32",
+      "t1_shape": [
+        256,
+        4096,
+        64
+      ],
+      "t1_stride": [
+        262144,
+        1,
+        4096
+      ]
+    },
+    {
+      "step": "transform_weights (peak reset)",
+      "alloc_gib": 12.25,
+      "reserved_gib": 13.033203125,
+      "peak_gib": 12.625,
+      "card_free_gib": 26.7572021484375,
+      "l1w_gib": 4.0,
+      "l1sf_gib": 0.25,
+      "l2sf_gib": 0.125,
+      "l1w_stride": [
+        16777216,
+        4096,
+        1
+      ],
+      "l1sf_stride": [
+        262144,
+        1,
+        4096
+      ]
+    },
+    {
+      "step": "xs = rand(ntok,H) (peak reset)",
+      "alloc_gib": 16.25,
+      "reserved_gib": 29.033203125,
+      "peak_gib": 28.25,
+      "card_free_gib": 10.7572021484375,
+      "xs_gib": 4.0
+    },
+    {
+      "step": "activation casts",
+      "alloc_gib": 20.5625,
+      "reserved_gib": 22.25,
+      "peak_gib": 28.25,
+      "card_free_gib": 17.5404052734375,
+      "x8_gib": 2.0,
+      "xsf_gib": 0.0625,
+      "xsu_gib": 0.25
+    },
+    {
+      "step": "del xs + flush + empty_cache",
+      "alloc_gib": 16.800918579101562,
+      "reserved_gib": 22.25,
+      "peak_gib": 28.25,
+      "card_free_gib": 17.5404052734375
+    },
+    {
+      "step": "after size query",
+      "alloc_gib": 16.800918579101562,
+      "reserved_gib": 22.25,
+      "peak_gib": 28.25,
+      "card_free_gib": 17.5404052734375
+    }
+  ],
+  "token_alignment": 1920,
+  "tmax_aligned": 67200,
+  "buffer_gib": 19.523908019065857,
+  "y_gib": 1.0,
+  "total_needed_gib": 37.32482659816742
+}

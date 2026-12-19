@@ -1,0 +1,2537 @@
+{
+ "schema": "weave_costmodel_op/v1",
+ "hw_id": "gfx942_amd_instinct_mi308x_80cu_ep8",
+ "model": {
+  "E": 256,
+  "K": 8,
+  "H": 3072,
+  "I": 1024,
+  "shared": 0,
+  "mma_type": "fp8xfp8",
+  "ep": 8
+ },
+ "base_env": {},
+ "variants": [
+  {
+   "name": "a16",
+   "env": {
+    "WEAVE_ADAPT_BM": "0",
+    "WEAVE_GEMM1_CONFIG": "16",
+    "WEAVE_GEMM2_CONFIG": "16"
+   },
+   "block_m": 16,
+   "t0_us": 255.376,
+   "tau_us": 6.46676,
+   "gamma_us": 0.173263,
+   "fit": {
+    "n": 60,
+    "rms_rel": 0.05302436439427101,
+    "max_abs_rel": 0.1593368007773753,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   },
+   "tau_extra_us": 4.66026,
+   "block_m2": 16,
+   "tau_extra2_us": null,
+   "pi_us": 0.0,
+   "psi_us": 0.273471,
+   "dup_us": 0.0,
+   "overlap_inv_p": 0.2,
+   "flat_us": 0.0,
+   "adaptive_plan": false,
+   "tile_workers": 0,
+   "switch_margin": 0.078059
+  },
+  {
+   "name": "a32",
+   "env": {
+    "WEAVE_ADAPT_BM": "0",
+    "WEAVE_GEMM1_CONFIG": "32",
+    "WEAVE_GEMM2_CONFIG": "32"
+   },
+   "block_m": 32,
+   "t0_us": 248.552,
+   "tau_us": 6.83848,
+   "gamma_us": 0.235758,
+   "fit": {
+    "n": 60,
+    "rms_rel": 0.05369726388343873,
+    "max_abs_rel": 0.15228795266798564,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   },
+   "tau_extra_us": 1.31844,
+   "block_m2": 32,
+   "tau_extra2_us": null,
+   "pi_us": 0.0,
+   "psi_us": 0.1518911,
+   "dup_us": 0.0,
+   "overlap_inv_p": 0.6371,
+   "flat_us": 0.0,
+   "adaptive_plan": false,
+   "tile_workers": 0,
+   "switch_margin": 0.071762
+  },
+  {
+   "name": "a64",
+   "env": {
+    "WEAVE_ADAPT_BM": "0",
+    "WEAVE_GEMM1_CONFIG": "64",
+    "WEAVE_GEMM2_CONFIG": "64"
+   },
+   "block_m": 64,
+   "t0_us": 258.521,
+   "tau_us": 8.26824,
+   "gamma_us": 0.143023,
+   "fit": {
+    "n": 60,
+    "rms_rel": 0.06099265153446649,
+    "max_abs_rel": 0.1608373931779774,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   },
+   "tau_extra_us": 2.54428,
+   "block_m2": 64,
+   "tau_extra2_us": null,
+   "pi_us": 0.0,
+   "psi_us": 0.1513201,
+   "dup_us": 0.0,
+   "overlap_inv_p": 0.5734,
+   "flat_us": 0.0,
+   "adaptive_plan": false,
+   "tile_workers": 0,
+   "switch_margin": 0.05652
+  },
+  {
+   "name": "f64",
+   "env": {
+    "WEAVE_ADAPT_BM": "0"
+   },
+   "block_m": 64,
+   "t0_us": 258.036,
+   "tau_us": 7.51983,
+   "gamma_us": 0.131942,
+   "fit": {
+    "n": 60,
+    "rms_rel": 0.062080967925391396,
+    "max_abs_rel": 0.16987771545181157,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   },
+   "tau_extra_us": 2.28988,
+   "block_m2": 64,
+   "tau_extra2_us": null,
+   "pi_us": 0.0,
+   "psi_us": 0.1458844,
+   "dup_us": 0.0,
+   "overlap_inv_p": 0.6902,
+   "flat_us": 0.0,
+   "adaptive_plan": false,
+   "tile_workers": 0,
+   "switch_margin": 0.054401
+  },
+  {
+   "name": "f64+sm0",
+   "env": {
+    "WEAVE_ADAPT_BM": "0",
+    "WEAVE_SM0_STREAM_SCHED": "1",
+    "WEAVE_BN2_MODE": "128",
+    "WEAVE_S2_NGROUP_MODE": "4"
+   },
+   "block_m": 64,
+   "t0_us": 274.469,
+   "tau_us": 6.89686,
+   "gamma_us": 0.124265,
+   "fit": {
+    "n": 60,
+    "rms_rel": 0.06198263959031573,
+    "max_abs_rel": 0.14911484472855788,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   },
+   "tau_extra_us": 2.7399,
+   "block_m2": 64,
+   "tau_extra2_us": null,
+   "pi_us": 0.0,
+   "psi_us": 0.1566062,
+   "dup_us": 0.0,
+   "overlap_inv_p": 0.6413,
+   "flat_us": 0.0,
+   "adaptive_plan": false,
+   "tile_workers": 0,
+   "switch_margin": 0.054696
+  },
+  {
+   "name": "f64+sm0+d16",
+   "env": {
+    "WEAVE_ADAPT_BM": "0",
+    "WEAVE_SM0_STREAM_SCHED": "1",
+    "WEAVE_BN2_MODE": "128",
+    "WEAVE_S2_NGROUP_MODE": "4",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "16",
+    "WEAVE_SCATTER_ACTIVE_SMS": "64"
+   },
+   "block_m": 64,
+   "t0_us": 245.344,
+   "tau_us": 7.72194,
+   "gamma_us": 0.125138,
+   "fit": {
+    "n": 60,
+    "rms_rel": 0.07249601328030682,
+    "max_abs_rel": 0.1843541035813839,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   },
+   "tau_extra_us": 4.0031,
+   "block_m2": 64,
+   "tau_extra2_us": null,
+   "pi_us": 0.0,
+   "psi_us": 0.1738222,
+   "dup_us": 0.0,
+   "overlap_inv_p": 0.5601,
+   "flat_us": 0.0,
+   "adaptive_plan": false,
+   "tile_workers": 0,
+   "switch_margin": 0.05546
+  },
+  {
+   "name": "auto",
+   "env": {},
+   "block_m": 64,
+   "t0_us": 258.759,
+   "tau_us": 5.72319,
+   "gamma_us": 0.118117,
+   "fit": {
+    "n": 60,
+    "rms_rel": 0.07444737255556723,
+    "max_abs_rel": 0.17054316696521565,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   },
+   "tau_extra_us": 3.95706,
+   "block_m2": 64,
+   "tau_extra2_us": null,
+   "pi_us": 0.0,
+   "psi_us": 0.1474801,
+   "dup_us": 0.0,
+   "overlap_inv_p": 0.8977,
+   "flat_us": 0.0,
+   "adaptive_plan": true,
+   "tile_workers": 0,
+   "switch_margin": 0.0
+  },
+  {
+   "name": "auto+sm0",
+   "env": {
+    "WEAVE_SM0_STREAM_SCHED": "1",
+    "WEAVE_BN2_MODE": "128",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "16",
+    "WEAVE_SCATTER_ACTIVE_SMS": "64"
+   },
+   "block_m": 64,
+   "t0_us": 241.1,
+   "tau_us": 6.36704,
+   "gamma_us": 0.122506,
+   "fit": {
+    "n": 60,
+    "rms_rel": 0.08115959200177436,
+    "max_abs_rel": 0.1866266215207177,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   },
+   "tau_extra_us": 4.61571,
+   "block_m2": 64,
+   "tau_extra2_us": null,
+   "pi_us": 0.0,
+   "psi_us": 0.1672528,
+   "dup_us": 0.0,
+   "overlap_inv_p": 0.8025,
+   "flat_us": 0.0,
+   "adaptive_plan": true,
+   "tile_workers": 0,
+   "switch_margin": 0.020064
+  },
+  {
+   "name": "auto+bn2",
+   "env": {
+    "WEAVE_BN2_MODE": "128",
+    "WEAVE_S2_NGROUP_MODE": "4",
+    "WEAVE_CU_WAVE_SPLIT": "0-8",
+    "WEAVE_SCATTER_OWNER": "epilogue_only",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "48",
+    "WEAVE_V_HEAD": "8"
+   },
+   "block_m": 64,
+   "t0_us": 257.354,
+   "tau_us": 4.67623,
+   "gamma_us": 0.123239,
+   "fit": {
+    "n": 60,
+    "rms_rel": 0.08832009083769157,
+    "max_abs_rel": 0.2458903823027447,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   },
+   "tau_extra_us": 3.72753,
+   "block_m2": 64,
+   "tau_extra2_us": null,
+   "pi_us": 0.0,
+   "psi_us": 0.1363094,
+   "dup_us": 0.0,
+   "overlap_inv_p": 1.0,
+   "flat_us": 0.0,
+   "adaptive_plan": true,
+   "tile_workers": 0,
+   "switch_margin": 0.026734
+  },
+  {
+   "name": "auto+w0-8",
+   "env": {
+    "WEAVE_CU_WAVE_SPLIT": "0-8",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "48"
+   },
+   "block_m": 64,
+   "t0_us": 254.985,
+   "tau_us": 5.26988,
+   "gamma_us": 0.111743,
+   "fit": {
+    "n": 60,
+    "rms_rel": 0.08035979562389801,
+    "max_abs_rel": 0.1647333615089711,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   },
+   "tau_extra_us": 3.99502,
+   "block_m2": 64,
+   "tau_extra2_us": null,
+   "pi_us": 0.0,
+   "psi_us": 0.1471692,
+   "dup_us": 0.0,
+   "overlap_inv_p": 1.0,
+   "flat_us": 0.0,
+   "adaptive_plan": true,
+   "tile_workers": 0,
+   "switch_margin": 0.027268
+  }
+ ],
+ "method": {
+  "design": "roofline",
+  "points": [
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 1,
+    "S": 32,
+    "feat": {
+     "experts": 32,
+     "rows": 32,
+     "flat_rows": 32,
+     "k_tiles": {
+      "16": 32,
+      "32": 32,
+      "64": 32,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 512,
+     "r_in": 28,
+     "u_in": 28
+    },
+    "us": {
+     "a16": 425.179,
+     "a32": 463.079,
+     "a64": 523.819,
+     "f64": 502.719,
+     "f64+sm0": 495.039,
+     "f64+sm0+d16": 484.699,
+     "auto": 425.999,
+     "auto+sm0": 418.999,
+     "auto+bn2": 382.94,
+     "auto+w0-8": 387.919,
+     "hw_default": 425.999,
+     "compiled_default": 425.999
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 2,
+    "S": 64,
+    "feat": {
+     "experts": 32,
+     "rows": 64,
+     "flat_rows": 64,
+     "k_tiles": {
+      "16": 32,
+      "32": 32,
+      "64": 32,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 512,
+     "r_in": 56,
+     "u_in": 56
+    },
+    "us": {
+     "a16": 460.859,
+     "a32": 516.299,
+     "a64": 563.399,
+     "f64": 553.079,
+     "f64+sm0": 537.919,
+     "f64+sm0+d16": 531.42,
+     "auto": 485.089,
+     "auto+sm0": 485.689,
+     "auto+bn2": 467.229,
+     "auto+w0-8": 479.829,
+     "hw_default": 485.089,
+     "compiled_default": 485.089
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 4,
+    "S": 128,
+    "feat": {
+     "experts": 32,
+     "rows": 128,
+     "flat_rows": 128,
+     "k_tiles": {
+      "16": 32,
+      "32": 32,
+      "64": 32,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 512,
+     "r_in": 112,
+     "u_in": 112
+    },
+    "us": {
+     "a16": 443.159,
+     "a32": 455.379,
+     "a64": 483.679,
+     "f64": 472.799,
+     "f64+sm0": 457.739,
+     "f64+sm0+d16": 448.479,
+     "auto": 437.699,
+     "auto+sm0": 432.759,
+     "auto+bn2": 423.799,
+     "auto+w0-8": 434.559,
+     "hw_default": 437.699,
+     "compiled_default": 437.699
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 8,
+    "S": 256,
+    "feat": {
+     "experts": 32,
+     "rows": 256,
+     "flat_rows": 256,
+     "k_tiles": {
+      "16": 32,
+      "32": 32,
+      "64": 32,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 512,
+     "r_in": 224,
+     "u_in": 224
+    },
+    "us": {
+     "a16": 551.619,
+     "a32": 529.139,
+     "a64": 557.219,
+     "f64": 546.379,
+     "f64+sm0": 533.919,
+     "f64+sm0+d16": 518.259,
+     "auto": 506.119,
+     "auto+sm0": 500.959,
+     "auto+bn2": 486.919,
+     "auto+w0-8": 542.539,
+     "hw_default": 506.119,
+     "compiled_default": 506.119
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 16,
+    "S": 512,
+    "feat": {
+     "experts": 32,
+     "rows": 512,
+     "flat_rows": 512,
+     "k_tiles": {
+      "16": 32,
+      "32": 32,
+      "64": 32,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 512,
+     "r_in": 448,
+     "u_in": 448
+    },
+    "us": {
+     "a16": 525.739,
+     "a32": 544.439,
+     "a64": 539.379,
+     "f64": 536.459,
+     "f64+sm0": 522.739,
+     "f64+sm0+d16": 511.0,
+     "auto": 522.379,
+     "auto+sm0": 514.159,
+     "auto+bn2": 500.599,
+     "auto+w0-8": 517.359,
+     "hw_default": 522.379,
+     "compiled_default": 522.379
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 24,
+    "S": 768,
+    "feat": {
+     "experts": 32,
+     "rows": 768,
+     "flat_rows": 768,
+     "k_tiles": {
+      "16": 64,
+      "32": 32,
+      "64": 32,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 1024,
+     "r_in": 672,
+     "u_in": 672
+    },
+    "us": {
+     "a16": 628.639,
+     "a32": 592.759,
+     "a64": 570.859,
+     "f64": 564.779,
+     "f64+sm0": 554.939,
+     "f64+sm0+d16": 543.399,
+     "auto": 564.279,
+     "auto+sm0": 561.759,
+     "auto+bn2": 541.459,
+     "auto+w0-8": 559.939,
+     "hw_default": 564.279,
+     "compiled_default": 564.279
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 32,
+    "S": 1024,
+    "feat": {
+     "experts": 32,
+     "rows": 1024,
+     "flat_rows": 1024,
+     "k_tiles": {
+      "16": 64,
+      "32": 32,
+      "64": 32,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 1024,
+     "r_in": 896,
+     "u_in": 896
+    },
+    "us": {
+     "a16": 760.199,
+     "a32": 727.979,
+     "a64": 732.618,
+     "f64": 726.718,
+     "f64+sm0": 710.979,
+     "f64+sm0+d16": 699.419,
+     "auto": 746.478,
+     "auto+sm0": 744.038,
+     "auto+bn2": 728.579,
+     "auto+w0-8": 741.559,
+     "hw_default": 746.478,
+     "compiled_default": 746.478
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 48,
+    "S": 1536,
+    "feat": {
+     "experts": 32,
+     "rows": 1536,
+     "flat_rows": 1536,
+     "k_tiles": {
+      "16": 96,
+      "32": 64,
+      "64": 32,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 2048,
+     "r_in": 1344,
+     "u_in": 1344
+    },
+    "us": {
+     "a16": 913.138,
+     "a32": 911.799,
+     "a64": 731.839,
+     "f64": 723.339,
+     "f64+sm0": 725.479,
+     "f64+sm0+d16": 703.919,
+     "auto": 724.999,
+     "auto+sm0": 719.679,
+     "auto+bn2": 707.258,
+     "auto+w0-8": 727.219,
+     "hw_default": 724.999,
+     "compiled_default": 724.999
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 64,
+    "S": 2048,
+    "feat": {
+     "experts": 32,
+     "rows": 2048,
+     "flat_rows": 2048,
+     "k_tiles": {
+      "16": 128,
+      "32": 64,
+      "64": 32,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 2048,
+     "r_in": 1792,
+     "u_in": 1792
+    },
+    "us": {
+     "a16": 1212.698,
+     "a32": 1150.518,
+     "a64": 922.558,
+     "f64": 911.118,
+     "f64+sm0": 900.779,
+     "f64+sm0+d16": 883.279,
+     "auto": 848.278,
+     "auto+sm0": 845.259,
+     "auto+bn2": 809.198,
+     "auto+w0-8": 836.758,
+     "hw_default": 848.278,
+     "compiled_default": 848.278
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 80,
+    "S": 2560,
+    "feat": {
+     "experts": 32,
+     "rows": 2560,
+     "flat_rows": 2560,
+     "k_tiles": {
+      "16": 160,
+      "32": 96,
+      "64": 64,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 64,
+     "plan_pad": 2560,
+     "r_in": 2240,
+     "u_in": 2240
+    },
+    "us": {
+     "a16": 1376.898,
+     "a32": 1322.677,
+     "a64": 1111.978,
+     "f64": 1091.458,
+     "f64+sm0": 1203.458,
+     "f64+sm0+d16": 1202.398,
+     "auto": 1178.118,
+     "auto+sm0": 1192.958,
+     "auto+bn2": 1244.638,
+     "auto+w0-8": 1250.338,
+     "hw_default": 1178.118,
+     "compiled_default": 1178.118
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 96,
+    "S": 3072,
+    "feat": {
+     "experts": 32,
+     "rows": 3072,
+     "flat_rows": 3072,
+     "k_tiles": {
+      "16": 192,
+      "32": 96,
+      "64": 64,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 4096,
+     "r_in": 2688,
+     "u_in": 2688
+    },
+    "us": {
+     "a16": 1559.537,
+     "a32": 1478.877,
+     "a64": 1213.058,
+     "f64": 1195.158,
+     "f64+sm0": 1206.718,
+     "f64+sm0+d16": 1208.118,
+     "auto": 1174.078,
+     "auto+sm0": 1181.758,
+     "auto+bn2": 1164.878,
+     "auto+w0-8": 1170.578,
+     "hw_default": 1174.078,
+     "compiled_default": 1174.078
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 112,
+    "S": 3584,
+    "feat": {
+     "experts": 32,
+     "rows": 3584,
+     "flat_rows": 3584,
+     "k_tiles": {
+      "16": 224,
+      "32": 128,
+      "64": 64,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 4096,
+     "r_in": 3136,
+     "u_in": 3136
+    },
+    "us": {
+     "a16": 1757.657,
+     "a32": 1690.737,
+     "a64": 1325.158,
+     "f64": 1307.038,
+     "f64+sm0": 1308.238,
+     "f64+sm0+d16": 1321.938,
+     "auto": 1265.297,
+     "auto+sm0": 1295.118,
+     "auto+bn2": 1259.997,
+     "auto+w0-8": 1259.957,
+     "hw_default": 1265.297,
+     "compiled_default": 1265.297
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 128,
+    "S": 4096,
+    "feat": {
+     "experts": 32,
+     "rows": 4096,
+     "flat_rows": 4096,
+     "k_tiles": {
+      "16": 256,
+      "32": 128,
+      "64": 64,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 4096,
+     "r_in": 3584,
+     "u_in": 3584
+    },
+    "us": {
+     "a16": 1981.916,
+     "a32": 1855.617,
+     "a64": 1439.857,
+     "f64": 1417.978,
+     "f64+sm0": 1423.457,
+     "f64+sm0+d16": 1447.977,
+     "auto": 1384.037,
+     "auto+sm0": 1416.777,
+     "auto+bn2": 1372.837,
+     "auto+w0-8": 1375.437,
+     "hw_default": 1384.037,
+     "compiled_default": 1384.037
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 160,
+    "S": 5120,
+    "feat": {
+     "experts": 32,
+     "rows": 5120,
+     "flat_rows": 5120,
+     "k_tiles": {
+      "16": 320,
+      "32": 160,
+      "64": 96,
+      "128": 64,
+      "256": 32
+     },
+     "plan_tiles": 64,
+     "plan_pad": 5120,
+     "r_in": 4480,
+     "u_in": 4480
+    },
+    "us": {
+     "a16": 2404.556,
+     "a32": 2266.735,
+     "a64": 1799.556,
+     "f64": 1769.656,
+     "f64+sm0": 1787.516,
+     "f64+sm0+d16": 1831.897,
+     "auto": 1746.157,
+     "auto+sm0": 1810.857,
+     "auto+bn2": 1739.596,
+     "auto+w0-8": 1885.317,
+     "hw_default": 1746.157,
+     "compiled_default": 1746.157
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 192,
+    "S": 6144,
+    "feat": {
+     "experts": 32,
+     "rows": 6144,
+     "flat_rows": 6144,
+     "k_tiles": {
+      "16": 384,
+      "32": 192,
+      "64": 96,
+      "128": 64,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 8192,
+     "r_in": 5376,
+     "u_in": 5376
+    },
+    "us": {
+     "a16": 2804.175,
+     "a32": 2638.095,
+     "a64": 2021.356,
+     "f64": 1997.737,
+     "f64+sm0": 1999.257,
+     "f64+sm0+d16": 2090.476,
+     "auto": 1913.817,
+     "auto+sm0": 2029.417,
+     "auto+bn2": 1927.437,
+     "auto+w0-8": 1914.737,
+     "hw_default": 1913.817,
+     "compiled_default": 1913.817
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 240,
+    "S": 7680,
+    "feat": {
+     "experts": 32,
+     "rows": 7680,
+     "flat_rows": 7680,
+     "k_tiles": {
+      "16": 480,
+      "32": 256,
+      "64": 128,
+      "128": 64,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 8192,
+     "r_in": 6720,
+     "u_in": 6720
+    },
+    "us": {
+     "a16": 3825.253,
+     "a32": 3622.393,
+     "a64": 2760.595,
+     "f64": 2716.936,
+     "f64+sm0": 2499.955,
+     "f64+sm0+d16": 2602.615,
+     "auto": 2375.975,
+     "auto+sm0": 2545.036,
+     "auto+bn2": 2396.216,
+     "auto+w0-8": 2377.656,
+     "hw_default": 2375.975,
+     "compiled_default": 2375.975
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 256,
+    "S": 8192,
+    "feat": {
+     "experts": 32,
+     "rows": 8192,
+     "flat_rows": 8192,
+     "k_tiles": {
+      "16": 512,
+      "32": 256,
+      "64": 128,
+      "128": 64,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 8192,
+     "r_in": 7168,
+     "u_in": 7168
+    },
+    "us": {
+     "a16": 3716.154,
+     "a32": 3480.374,
+     "a64": 2644.195,
+     "f64": 2601.295,
+     "f64+sm0": 2598.555,
+     "f64+sm0+d16": 2732.375,
+     "auto": 2501.036,
+     "auto+sm0": 2673.355,
+     "auto+bn2": 2516.295,
+     "auto+w0-8": 2496.695,
+     "hw_default": 2501.036,
+     "compiled_default": 2501.036
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 320,
+    "S": 10240,
+    "feat": {
+     "experts": 32,
+     "rows": 10240,
+     "flat_rows": 10240,
+     "k_tiles": {
+      "16": 640,
+      "32": 320,
+      "64": 160,
+      "128": 96,
+      "256": 64
+     },
+     "plan_tiles": 64,
+     "plan_pad": 10240,
+     "r_in": 8960,
+     "u_in": 8960
+    },
+    "us": {
+     "a16": 4571.352,
+     "a32": 4280.052,
+     "a64": 3256.894,
+     "f64": 3201.594,
+     "f64+sm0": 3180.754,
+     "f64+sm0+d16": 3374.113,
+     "auto": 3069.134,
+     "auto+sm0": 3316.654,
+     "auto+bn2": 3095.875,
+     "auto+w0-8": 3080.434,
+     "hw_default": 3069.134,
+     "compiled_default": 3069.134
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 384,
+    "S": 12288,
+    "feat": {
+     "experts": 32,
+     "rows": 12288,
+     "flat_rows": 12288,
+     "k_tiles": {
+      "16": 768,
+      "32": 384,
+      "64": 192,
+      "128": 96,
+      "256": 64
+     },
+     "plan_tiles": 64,
+     "plan_pad": 12288,
+     "r_in": 10752,
+     "u_in": 10752
+    },
+    "us": {
+     "a16": 5455.15,
+     "a32": 5081.69,
+     "a64": 3862.033,
+     "f64": 3792.853,
+     "f64+sm0": 3769.953,
+     "f64+sm0+d16": 4042.053,
+     "auto": 3737.513,
+     "auto+sm0": 4072.153,
+     "auto+bn2": 3756.373,
+     "auto+w0-8": 3740.973,
+     "hw_default": 3737.513,
+     "compiled_default": 3737.513
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 32,
+    "r": 512,
+    "S": 16384,
+    "feat": {
+     "experts": 32,
+     "rows": 16384,
+     "flat_rows": 16384,
+     "k_tiles": {
+      "16": 1024,
+      "32": 512,
+      "64": 256,
+      "128": 128,
+      "256": 64
+     },
+     "plan_tiles": 64,
+     "plan_pad": 16384,
+     "r_in": 14336,
+     "u_in": 14336
+    },
+    "us": {
+     "a16": 7288.427,
+     "a32": 6801.528,
+     "a64": 5655.23,
+     "f64": 5559.229,
+     "f64+sm0": 5504.81,
+     "f64+sm0+d16": 5882.289,
+     "auto": 4841.472,
+     "auto+sm0": 5258.45,
+     "auto+bn2": 4842.431,
+     "auto+w0-8": 4868.111,
+     "hw_default": 4841.472,
+     "compiled_default": 4841.472
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 16,
+    "r": 4,
+    "S": 64,
+    "feat": {
+     "experts": 16,
+     "rows": 64,
+     "flat_rows": 64,
+     "k_tiles": {
+      "16": 16,
+      "32": 16,
+      "64": 16,
+      "128": 16,
+      "256": 16
+     },
+     "plan_tiles": 16,
+     "plan_pad": 256,
+     "r_in": 56,
+     "u_in": 56
+    },
+    "us": {
+     "a16": 314.8,
+     "a32": 327.079,
+     "a64": 353.26,
+     "f64": 352.759,
+     "f64+sm0": 357.14,
+     "f64+sm0+d16": 343.419,
+     "auto": 323.6,
+     "auto+sm0": 313.6,
+     "auto+bn2": 311.819,
+     "auto+w0-8": 319.08,
+     "hw_default": 323.6,
+     "compiled_default": 323.6
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 16,
+    "r": 32,
+    "S": 512,
+    "feat": {
+     "experts": 16,
+     "rows": 512,
+     "flat_rows": 512,
+     "k_tiles": {
+      "16": 32,
+      "32": 16,
+      "64": 16,
+      "128": 16,
+      "256": 16
+     },
+     "plan_tiles": 16,
+     "plan_pad": 512,
+     "r_in": 448,
+     "u_in": 448
+    },
+    "us": {
+     "a16": 498.799,
+     "a32": 485.459,
+     "a64": 470.319,
+     "f64": 469.4,
+     "f64+sm0": 468.639,
+     "f64+sm0+d16": 412.279,
+     "auto": 434.479,
+     "auto+sm0": 421.299,
+     "auto+bn2": 415.96,
+     "auto+w0-8": 426.798,
+     "hw_default": 434.479,
+     "compiled_default": 434.479
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 16,
+    "r": 96,
+    "S": 1536,
+    "feat": {
+     "experts": 16,
+     "rows": 1536,
+     "flat_rows": 1536,
+     "k_tiles": {
+      "16": 96,
+      "32": 48,
+      "64": 32,
+      "128": 16,
+      "256": 16
+     },
+     "plan_tiles": 16,
+     "plan_pad": 2048,
+     "r_in": 1344,
+     "u_in": 1344
+    },
+    "us": {
+     "a16": 864.138,
+     "a32": 807.719,
+     "a64": 698.699,
+     "f64": 684.359,
+     "f64+sm0": 688.379,
+     "f64+sm0+d16": 665.219,
+     "auto": 700.438,
+     "auto+sm0": 689.659,
+     "auto+bn2": 688.038,
+     "auto+w0-8": 701.538,
+     "hw_default": 700.438,
+     "compiled_default": 700.438
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 16,
+    "r": 192,
+    "S": 3072,
+    "feat": {
+     "experts": 16,
+     "rows": 3072,
+     "flat_rows": 3072,
+     "k_tiles": {
+      "16": 192,
+      "32": 96,
+      "64": 48,
+      "128": 32,
+      "256": 16
+     },
+     "plan_tiles": 16,
+     "plan_pad": 4096,
+     "r_in": 2688,
+     "u_in": 2688
+    },
+    "us": {
+     "a16": 1663.538,
+     "a32": 1560.798,
+     "a64": 1222.338,
+     "f64": 1104.118,
+     "f64+sm0": 1086.458,
+     "f64+sm0+d16": 1094.998,
+     "auto": 1095.698,
+     "auto+sm0": 1102.358,
+     "auto+bn2": 1094.178,
+     "auto+w0-8": 1096.098,
+     "hw_default": 1095.698,
+     "compiled_default": 1095.698
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 16,
+    "r": 320,
+    "S": 5120,
+    "feat": {
+     "experts": 16,
+     "rows": 5120,
+     "flat_rows": 5120,
+     "k_tiles": {
+      "16": 320,
+      "32": 160,
+      "64": 80,
+      "128": 48,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 5120,
+     "r_in": 4480,
+     "u_in": 4480
+    },
+    "us": {
+     "a16": 2370.276,
+     "a32": 2229.216,
+     "a64": 1705.576,
+     "f64": 1689.577,
+     "f64+sm0": 1690.057,
+     "f64+sm0+d16": 1742.276,
+     "auto": 1635.717,
+     "auto+sm0": 1717.877,
+     "auto+bn2": 1638.097,
+     "auto+w0-8": 1622.397,
+     "hw_default": 1635.717,
+     "compiled_default": 1635.717
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 8,
+    "r": 8,
+    "S": 64,
+    "feat": {
+     "experts": 8,
+     "rows": 64,
+     "flat_rows": 64,
+     "k_tiles": {
+      "16": 8,
+      "32": 8,
+      "64": 8,
+      "128": 8,
+      "256": 8
+     },
+     "plan_tiles": 8,
+     "plan_pad": 128,
+     "r_in": 56,
+     "u_in": 56
+    },
+    "us": {
+     "a16": 300.34,
+     "a32": 314.819,
+     "a64": 337.619,
+     "f64": 340.5,
+     "f64+sm0": 350.479,
+     "f64+sm0+d16": 339.939,
+     "auto": 311.36,
+     "auto+sm0": 307.0,
+     "auto+bn2": 315.399,
+     "auto+w0-8": 306.819,
+     "hw_default": 311.36,
+     "compiled_default": 311.36
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 8,
+    "r": 64,
+    "S": 512,
+    "feat": {
+     "experts": 8,
+     "rows": 512,
+     "flat_rows": 512,
+     "k_tiles": {
+      "16": 32,
+      "32": 16,
+      "64": 8,
+      "128": 8,
+      "256": 8
+     },
+     "plan_tiles": 8,
+     "plan_pad": 512,
+     "r_in": 448,
+     "u_in": 448
+    },
+    "us": {
+     "a16": 538.219,
+     "a32": 519.94,
+     "a64": 447.299,
+     "f64": 448.599,
+     "f64+sm0": 464.379,
+     "f64+sm0+d16": 450.399,
+     "auto": 452.519,
+     "auto+sm0": 433.26,
+     "auto+bn2": 448.959,
+     "auto+w0-8": 488.798,
+     "hw_default": 452.519,
+     "compiled_default": 452.519
+    }
+   },
+   {
+    "kind": "grid",
+    "a": 8,
+    "r": 256,
+    "S": 2048,
+    "feat": {
+     "experts": 8,
+     "rows": 2048,
+     "flat_rows": 2048,
+     "k_tiles": {
+      "16": 128,
+      "32": 64,
+      "64": 32,
+      "128": 16,
+      "256": 8
+     },
+     "plan_tiles": 8,
+     "plan_pad": 2048,
+     "r_in": 1792,
+     "u_in": 1792
+    },
+    "us": {
+     "a16": 1068.598,
+     "a32": 985.778,
+     "a64": 798.558,
+     "f64": 800.719,
+     "f64+sm0": 786.559,
+     "f64+sm0+d16": 768.718,
+     "auto": 921.218,
+     "auto+sm0": 906.998,
+     "auto+bn2": 987.438,
+     "auto+w0-8": 926.578,
+     "hw_default": 921.218,
+     "compiled_default": 921.218
+    }
+   },
+   {
+    "kind": "comm",
+    "a": 32,
+    "t_r": 1024,
+    "kr": 0,
+    "S": 8192,
+    "feat": {
+     "experts": 32,
+     "rows": 8192,
+     "flat_rows": 8192,
+     "k_tiles": {
+      "16": 512,
+      "32": 256,
+      "64": 128,
+      "128": 64,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 8192,
+     "r_in": 0,
+     "u_in": 0
+    },
+    "us": {
+     "a16": 2769.515,
+     "a32": 2417.876,
+     "a64": 1649.717,
+     "f64": 1548.238,
+     "f64+sm0": 1529.797,
+     "f64+sm0+d16": 1547.457,
+     "auto": 1445.517,
+     "auto+sm0": 1459.758,
+     "auto+bn2": 1549.117,
+     "auto+w0-8": 1434.377,
+     "hw_default": 1445.517,
+     "compiled_default": 1445.517
+    }
+   },
+   {
+    "kind": "comm",
+    "a": 32,
+    "t_r": 1024,
+    "kr": 8,
+    "S": 8192,
+    "feat": {
+     "experts": 32,
+     "rows": 8197,
+     "flat_rows": 8170,
+     "k_tiles": {
+      "16": 517,
+      "32": 261,
+      "64": 133,
+      "128": 69,
+      "256": 37
+     },
+     "plan_tiles": 37,
+     "plan_pad": 8272,
+     "r_in": 8197,
+     "u_in": 7168
+    },
+    "us": {
+     "a16": 3953.193,
+     "a32": 3318.673,
+     "a64": 2551.056,
+     "f64": 2506.956,
+     "f64+sm0": 2498.976,
+     "f64+sm0+d16": 2622.776,
+     "auto": 2394.956,
+     "auto+sm0": 2565.215,
+     "auto+bn2": 2415.435,
+     "auto+w0-8": 2391.815,
+     "hw_default": 2394.956,
+     "compiled_default": 2394.956
+    }
+   },
+   {
+    "kind": "concentrated",
+    "a": 32,
+    "t_r": 1024,
+    "S": 8192,
+    "feat": {
+     "experts": 32,
+     "rows": 8192,
+     "flat_rows": 8192,
+     "k_tiles": {
+      "16": 512,
+      "32": 256,
+      "64": 128,
+      "128": 64,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 8192,
+     "r_in": 8192,
+     "u_in": 2048
+    },
+    "us": {
+     "a16": 2870.875,
+     "a32": 2581.616,
+     "a64": 1859.476,
+     "f64": 1794.257,
+     "f64+sm0": 1767.977,
+     "f64+sm0+d16": 1791.856,
+     "auto": 1662.037,
+     "auto+sm0": 1690.697,
+     "auto+bn2": 1720.017,
+     "auto+w0-8": 1652.137,
+     "hw_default": 1662.037,
+     "compiled_default": 1662.037
+    }
+   },
+   {
+    "kind": "comm",
+    "a": 32,
+    "t_r": 2048,
+    "kr": 0,
+    "S": 16384,
+    "feat": {
+     "experts": 32,
+     "rows": 16384,
+     "flat_rows": 16384,
+     "k_tiles": {
+      "16": 1024,
+      "32": 512,
+      "64": 256,
+      "128": 128,
+      "256": 64
+     },
+     "plan_tiles": 64,
+     "plan_pad": 16384,
+     "r_in": 0,
+     "u_in": 0
+    },
+    "us": {
+     "a16": 5738.03,
+     "a32": 5115.971,
+     "a64": 3356.294,
+     "f64": 3293.374,
+     "f64+sm0": 2863.535,
+     "f64+sm0+d16": 2884.694,
+     "auto": 2694.775,
+     "auto+sm0": 2738.255,
+     "auto+bn2": 2787.315,
+     "auto+w0-8": 2696.255,
+     "hw_default": 2694.775,
+     "compiled_default": 2694.775
+    }
+   },
+   {
+    "kind": "comm",
+    "a": 32,
+    "t_r": 2048,
+    "kr": 8,
+    "S": 16384,
+    "feat": {
+     "experts": 32,
+     "rows": 16387,
+     "flat_rows": 16358,
+     "k_tiles": {
+      "16": 1027,
+      "32": 515,
+      "64": 259,
+      "128": 131,
+      "256": 67
+     },
+     "plan_tiles": 67,
+     "plan_pad": 16432,
+     "r_in": 16387,
+     "u_in": 14336
+    },
+    "us": {
+     "a16": 7766.606,
+     "a32": 6441.769,
+     "a64": 4916.271,
+     "f64": 4826.172,
+     "f64+sm0": 4790.031,
+     "f64+sm0+d16": 5131.811,
+     "auto": 4608.932,
+     "auto+sm0": 5001.611,
+     "auto+bn2": 4621.971,
+     "auto+w0-8": 4630.912,
+     "hw_default": 4608.932,
+     "compiled_default": 4608.932
+    }
+   },
+   {
+    "kind": "concentrated",
+    "a": 32,
+    "t_r": 2048,
+    "S": 16384,
+    "feat": {
+     "experts": 32,
+     "rows": 16384,
+     "flat_rows": 16384,
+     "k_tiles": {
+      "16": 1024,
+      "32": 512,
+      "64": 256,
+      "128": 128,
+      "256": 64
+     },
+     "plan_tiles": 64,
+     "plan_pad": 16384,
+     "r_in": 16384,
+     "u_in": 4096
+    },
+    "us": {
+     "a16": 5444.79,
+     "a32": 4894.49,
+     "a64": 3424.354,
+     "f64": 3337.714,
+     "f64+sm0": 3271.154,
+     "f64+sm0+d16": 3395.573,
+     "auto": 3074.295,
+     "auto+sm0": 3228.374,
+     "auto+bn2": 3155.614,
+     "auto+w0-8": 3051.595,
+     "hw_default": 3074.295,
+     "compiled_default": 3074.295
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 512,
+    "routing": "uniform",
+    "feat": {
+     "experts": 32,
+     "rows": 532,
+     "flat_rows": 368,
+     "k_tiles": {
+      "16": 51,
+      "32": 32,
+      "64": 32,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 816,
+     "r_in": 462,
+     "u_in": 314
+    },
+    "us": {
+     "a16": 554.659,
+     "a32": 553.499,
+     "a64": 555.619,
+     "f64": 557.999,
+     "f64+sm0": 544.179,
+     "f64+sm0+d16": 535.699,
+     "auto": 533.939,
+     "auto+sm0": 530.459,
+     "auto+bn2": 513.58,
+     "auto+w0-8": 530.959,
+     "hw_default": 533.939,
+     "compiled_default": 533.939
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 512,
+    "routing": "skew",
+    "feat": {
+     "experts": 27,
+     "rows": 592,
+     "flat_rows": 193,
+     "k_tiles": {
+      "16": 53,
+      "32": 37,
+      "64": 28,
+      "128": 27,
+      "256": 27
+     },
+     "plan_tiles": 28,
+     "plan_pad": 944,
+     "r_in": 520,
+     "u_in": 327
+    },
+    "us": {
+     "a16": 590.519,
+     "a32": 570.679,
+     "a64": 563.399,
+     "f64": 534.859,
+     "f64+sm0": 528.119,
+     "f64+sm0+d16": 514.099,
+     "auto": 512.76,
+     "auto+sm0": 507.019,
+     "auto+bn2": 488.619,
+     "auto+w0-8": 504.899,
+     "hw_default": 512.76,
+     "compiled_default": 512.76
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 512,
+    "routing": "zipf:0.9",
+    "feat": {
+     "experts": 32,
+     "rows": 787,
+     "flat_rows": 55,
+     "k_tiles": {
+      "16": 67,
+      "32": 47,
+      "64": 38,
+      "128": 34,
+      "256": 33
+     },
+     "plan_tiles": 33,
+     "plan_pad": 1120,
+     "r_in": 690,
+     "u_in": 399
+    },
+    "us": {
+     "a16": 650.639,
+     "a32": 635.559,
+     "a64": 622.599,
+     "f64": 616.259,
+     "f64+sm0": 604.199,
+     "f64+sm0+d16": 592.799,
+     "auto": 692.658,
+     "auto+sm0": 695.459,
+     "auto+bn2": 745.379,
+     "auto+w0-8": 687.539,
+     "hw_default": 692.658,
+     "compiled_default": 692.658
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 512,
+    "routing": "zipf:1.8",
+    "feat": {
+     "experts": 23,
+     "rows": 977,
+     "flat_rows": 81,
+     "k_tiles": {
+      "16": 80,
+      "32": 50,
+      "64": 35,
+      "128": 28,
+      "256": 25
+     },
+     "plan_tiles": 26,
+     "plan_pad": 1312,
+     "r_in": 847,
+     "u_in": 448
+    },
+    "us": {
+     "a16": 651.439,
+     "a32": 623.279,
+     "a64": 572.378,
+     "f64": 564.699,
+     "f64+sm0": 549.499,
+     "f64+sm0+d16": 541.359,
+     "auto": 676.279,
+     "auto+sm0": 656.919,
+     "auto+bn2": 719.558,
+     "auto+w0-8": 674.059,
+     "hw_default": 676.279,
+     "compiled_default": 676.279
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 512,
+    "routing": "concentrated",
+    "feat": {
+     "experts": 32,
+     "rows": 608,
+     "flat_rows": 427,
+     "k_tiles": {
+      "16": 54,
+      "32": 32,
+      "64": 32,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 864,
+     "r_in": 536,
+     "u_in": 134
+    },
+    "us": {
+     "a16": 578.699,
+     "a32": 609.119,
+     "a64": 634.579,
+     "f64": 623.119,
+     "f64+sm0": 609.999,
+     "f64+sm0+d16": 605.079,
+     "auto": 588.119,
+     "auto+sm0": 589.839,
+     "auto+bn2": 560.719,
+     "auto+w0-8": 581.998,
+     "hw_default": 588.119,
+     "compiled_default": 588.119
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 512,
+    "routing": "spread",
+    "feat": {
+     "experts": 32,
+     "rows": 512,
+     "flat_rows": 356,
+     "k_tiles": {
+      "16": 47,
+      "32": 32,
+      "64": 32,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 752,
+     "r_in": 448,
+     "u_in": 448
+    },
+    "us": {
+     "a16": 541.519,
+     "a32": 544.219,
+     "a64": 545.279,
+     "f64": 546.819,
+     "f64+sm0": 529.799,
+     "f64+sm0+d16": 519.759,
+     "auto": 525.479,
+     "auto+sm0": 521.019,
+     "auto+bn2": 501.519,
+     "auto+w0-8": 516.759,
+     "hw_default": 525.479,
+     "compiled_default": 525.479
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 1536,
+    "routing": "uniform",
+    "feat": {
+     "experts": 32,
+     "rows": 1625,
+     "flat_rows": 1269,
+     "k_tiles": {
+      "16": 119,
+      "32": 65,
+      "64": 33,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 33,
+     "plan_pad": 2064,
+     "r_in": 1422,
+     "u_in": 929
+    },
+    "us": {
+     "a16": 977.138,
+     "a32": 859.238,
+     "a64": 769.578,
+     "f64": 758.259,
+     "f64+sm0": 803.719,
+     "f64+sm0+d16": 792.118,
+     "auto": 813.699,
+     "auto+sm0": 809.059,
+     "auto+bn2": 805.138,
+     "auto+w0-8": 814.098,
+     "hw_default": 813.699,
+     "compiled_default": 813.699
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 1536,
+    "routing": "skew",
+    "feat": {
+     "experts": 32,
+     "rows": 1673,
+     "flat_rows": 455,
+     "k_tiles": {
+      "16": 122,
+      "32": 72,
+      "64": 47,
+      "128": 37,
+      "256": 32
+     },
+     "plan_tiles": 38,
+     "plan_pad": 2192,
+     "r_in": 1459,
+     "u_in": 951
+    },
+    "us": {
+     "a16": 942.818,
+     "a32": 905.098,
+     "a64": 789.858,
+     "f64": 776.359,
+     "f64+sm0": 765.519,
+     "f64+sm0+d16": 759.819,
+     "auto": 772.598,
+     "auto+sm0": 758.959,
+     "auto+bn2": 790.219,
+     "auto+w0-8": 774.239,
+     "hw_default": 772.598,
+     "compiled_default": 772.598
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 1536,
+    "routing": "zipf:0.9",
+    "feat": {
+     "experts": 32,
+     "rows": 2454,
+     "flat_rows": 178,
+     "k_tiles": {
+      "16": 168,
+      "32": 94,
+      "64": 59,
+      "128": 44,
+      "256": 37
+     },
+     "plan_tiles": 40,
+     "plan_pad": 2800,
+     "r_in": 2171,
+     "u_in": 1203
+    },
+    "us": {
+     "a16": 1161.958,
+     "a32": 1082.938,
+     "a64": 903.219,
+     "f64": 884.219,
+     "f64+sm0": 903.558,
+     "f64+sm0+d16": 878.618,
+     "auto": 898.399,
+     "auto+sm0": 872.058,
+     "auto+bn2": 945.278,
+     "auto+w0-8": 904.478,
+     "hw_default": 898.399,
+     "compiled_default": 898.399
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 1536,
+    "routing": "zipf:1.8",
+    "feat": {
+     "experts": 28,
+     "rows": 3078,
+     "flat_rows": 220,
+     "k_tiles": {
+      "16": 211,
+      "32": 117,
+      "64": 71,
+      "128": 48,
+      "256": 37
+     },
+     "plan_tiles": 38,
+     "plan_pad": 3488,
+     "r_in": 2710,
+     "u_in": 1344
+    },
+    "us": {
+     "a16": 1330.938,
+     "a32": 1245.138,
+     "a64": 1009.858,
+     "f64": 985.898,
+     "f64+sm0": 1001.199,
+     "f64+sm0+d16": 993.418,
+     "auto": 969.898,
+     "auto+sm0": 969.218,
+     "auto+bn2": 988.058,
+     "auto+w0-8": 970.358,
+     "hw_default": 969.898,
+     "compiled_default": 969.898
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 1536,
+    "routing": "concentrated",
+    "feat": {
+     "experts": 32,
+     "rows": 1572,
+     "flat_rows": 1265,
+     "k_tiles": {
+      "16": 111,
+      "32": 64,
+      "64": 32,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 2048,
+     "r_in": 1348,
+     "u_in": 337
+    },
+    "us": {
+     "a16": 961.558,
+     "a32": 834.399,
+     "a64": 668.739,
+     "f64": 667.979,
+     "f64+sm0": 648.879,
+     "f64+sm0+d16": 637.758,
+     "auto": 667.359,
+     "auto+sm0": 712.979,
+     "auto+bn2": 707.079,
+     "auto+w0-8": 730.499,
+     "hw_default": 667.359,
+     "compiled_default": 667.359
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 1536,
+    "routing": "spread",
+    "feat": {
+     "experts": 32,
+     "rows": 1536,
+     "flat_rows": 1152,
+     "k_tiles": {
+      "16": 114,
+      "32": 64,
+      "64": 32,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 2048,
+     "r_in": 1344,
+     "u_in": 1344
+    },
+    "us": {
+     "a16": 923.138,
+     "a32": 895.219,
+     "a64": 753.498,
+     "f64": 743.299,
+     "f64+sm0": 740.699,
+     "f64+sm0+d16": 714.639,
+     "auto": 739.979,
+     "auto+sm0": 727.059,
+     "auto+bn2": 712.659,
+     "auto+w0-8": 733.418,
+     "hw_default": 739.979,
+     "compiled_default": 739.979
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 3072,
+    "routing": "uniform",
+    "feat": {
+     "experts": 32,
+     "rows": 3125,
+     "flat_rows": 2608,
+     "k_tiles": {
+      "16": 210,
+      "32": 113,
+      "64": 64,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 33,
+     "plan_pad": 4048,
+     "r_in": 2725,
+     "u_in": 1811
+    },
+    "us": {
+     "a16": 1490.997,
+     "a32": 1397.057,
+     "a64": 1132.718,
+     "f64": 1116.438,
+     "f64+sm0": 1118.558,
+     "f64+sm0+d16": 1119.198,
+     "auto": 1067.218,
+     "auto+sm0": 1067.238,
+     "auto+bn2": 1056.598,
+     "auto+w0-8": 1065.318,
+     "hw_default": 1067.218,
+     "compiled_default": 1067.218
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 3072,
+    "routing": "skew",
+    "feat": {
+     "experts": 32,
+     "rows": 4563,
+     "flat_rows": 1564,
+     "k_tiles": {
+      "16": 301,
+      "32": 161,
+      "64": 91,
+      "128": 57,
+      "256": 41
+     },
+     "plan_tiles": 47,
+     "plan_pad": 4992,
+     "r_in": 4013,
+     "u_in": 2189
+    },
+    "us": {
+     "a16": 1852.937,
+     "a32": 1704.377,
+     "a64": 1345.097,
+     "f64": 1313.698,
+     "f64+sm0": 1310.357,
+     "f64+sm0+d16": 1328.598,
+     "auto": 1259.677,
+     "auto+sm0": 1261.638,
+     "auto+bn2": 1243.798,
+     "auto+w0-8": 1260.138,
+     "hw_default": 1259.677,
+     "compiled_default": 1259.677
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 3072,
+    "routing": "zipf:0.9",
+    "feat": {
+     "experts": 32,
+     "rows": 6432,
+     "flat_rows": 617,
+     "k_tiles": {
+      "16": 417,
+      "32": 216,
+      "64": 116,
+      "128": 70,
+      "256": 49
+     },
+     "plan_tiles": 52,
+     "plan_pad": 7056,
+     "r_in": 5623,
+     "u_in": 2548
+    },
+    "us": {
+     "a16": 2336.636,
+     "a32": 2124.716,
+     "a64": 1578.657,
+     "f64": 1540.637,
+     "f64+sm0": 1532.877,
+     "f64+sm0+d16": 1551.597,
+     "auto": 1461.138,
+     "auto+sm0": 1469.117,
+     "auto+bn2": 1470.037,
+     "auto+w0-8": 1451.678,
+     "hw_default": 1461.138,
+     "compiled_default": 1461.138
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 3072,
+    "routing": "zipf:1.8",
+    "feat": {
+     "experts": 30,
+     "rows": 8912,
+     "flat_rows": 861,
+     "k_tiles": {
+      "16": 575,
+      "32": 299,
+      "64": 161,
+      "128": 93,
+      "256": 59
+     },
+     "plan_tiles": 62,
+     "plan_pad": 9408,
+     "r_in": 7801,
+     "u_in": 2688
+    },
+    "us": {
+     "a16": 2943.215,
+     "a32": 2641.235,
+     "a64": 1896.236,
+     "f64": 1853.477,
+     "f64+sm0": 1816.917,
+     "f64+sm0+d16": 1840.676,
+     "auto": 1667.677,
+     "auto+sm0": 1677.657,
+     "auto+bn2": 1691.517,
+     "auto+w0-8": 1662.117,
+     "hw_default": 1667.677,
+     "compiled_default": 1667.677
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 3072,
+    "routing": "concentrated",
+    "feat": {
+     "experts": 32,
+     "rows": 3252,
+     "flat_rows": 2777,
+     "k_tiles": {
+      "16": 218,
+      "32": 118,
+      "64": 64,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 4096,
+     "r_in": 2828,
+     "u_in": 707
+    },
+    "us": {
+     "a16": 1333.097,
+     "a32": 1382.277,
+     "a64": 1047.478,
+     "f64": 1034.378,
+     "f64+sm0": 1027.098,
+     "f64+sm0+d16": 1013.498,
+     "auto": 883.419,
+     "auto+sm0": 862.399,
+     "auto+bn2": 888.299,
+     "auto+w0-8": 878.059,
+     "hw_default": 883.419,
+     "compiled_default": 883.419
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 3072,
+    "routing": "spread",
+    "feat": {
+     "experts": 32,
+     "rows": 3072,
+     "flat_rows": 2609,
+     "k_tiles": {
+      "16": 209,
+      "32": 113,
+      "64": 64,
+      "128": 32,
+      "256": 32
+     },
+     "plan_tiles": 33,
+     "plan_pad": 4048,
+     "r_in": 2688,
+     "u_in": 2688
+    },
+    "us": {
+     "a16": 1713.217,
+     "a32": 1468.477,
+     "a64": 1213.937,
+     "f64": 1200.558,
+     "f64+sm0": 1206.918,
+     "f64+sm0+d16": 1205.238,
+     "auto": 1158.298,
+     "auto+sm0": 1165.678,
+     "auto+bn2": 1136.478,
+     "auto+w0-8": 1153.238,
+     "hw_default": 1158.298,
+     "compiled_default": 1158.298
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 10240,
+    "routing": "uniform",
+    "feat": {
+     "experts": 32,
+     "rows": 10372,
+     "flat_rows": 9012,
+     "k_tiles": {
+      "16": 662,
+      "32": 340,
+      "64": 176,
+      "128": 96,
+      "256": 64
+     },
+     "plan_tiles": 73,
+     "plan_pad": 10832,
+     "r_in": 9055,
+     "u_in": 5935
+    },
+    "us": {
+     "a16": 4150.393,
+     "a32": 3822.493,
+     "a64": 2921.275,
+     "f64": 2861.595,
+     "f64+sm0": 2837.635,
+     "f64+sm0+d16": 3208.235,
+     "auto": 2979.535,
+     "auto+sm0": 3108.654,
+     "auto+bn2": 3005.615,
+     "auto+w0-8": 2713.055,
+     "hw_default": 2979.535,
+     "compiled_default": 2979.535
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 10240,
+    "routing": "skew",
+    "feat": {
+     "experts": 32,
+     "rows": 14962,
+     "flat_rows": 5655,
+     "k_tiles": {
+      "16": 949,
+      "32": 483,
+      "64": 250,
+      "128": 134,
+      "256": 77
+     },
+     "plan_tiles": 85,
+     "plan_pad": 15648,
+     "r_in": 13082,
+     "u_in": 7307
+    },
+    "us": {
+     "a16": 5410.19,
+     "a32": 4923.031,
+     "a64": 3586.573,
+     "f64": 3525.193,
+     "f64+sm0": 3458.654,
+     "f64+sm0+d16": 3584.754,
+     "auto": 3286.695,
+     "auto+sm0": 3396.613,
+     "auto+bn2": 3315.374,
+     "auto+w0-8": 3279.574,
+     "hw_default": 3286.695,
+     "compiled_default": 3286.695
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 10240,
+    "routing": "zipf:0.9",
+    "feat": {
+     "experts": 32,
+     "rows": 17705,
+     "flat_rows": 1424,
+     "k_tiles": {
+      "16": 1121,
+      "32": 568,
+      "64": 292,
+      "128": 151,
+      "256": 85
+     },
+     "plan_tiles": 94,
+     "plan_pad": 18400,
+     "r_in": 15491,
+     "u_in": 8157
+    },
+    "us": {
+     "a16": 6252.048,
+     "a32": 5646.45,
+     "a64": 4071.412,
+     "f64": 3982.653,
+     "f64+sm0": 3934.713,
+     "f64+sm0+d16": 3945.292,
+     "auto": 3687.873,
+     "auto+sm0": 3763.654,
+     "auto+bn2": 3738.653,
+     "auto+w0-8": 3689.333,
+     "hw_default": 3687.873,
+     "compiled_default": 3687.873
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 10240,
+    "routing": "zipf:1.8",
+    "feat": {
+     "experts": 32,
+     "rows": 19422,
+     "flat_rows": 1151,
+     "k_tiles": {
+      "16": 1229,
+      "32": 624,
+      "64": 322,
+      "128": 175,
+      "256": 99
+     },
+     "plan_tiles": 106,
+     "plan_pad": 19952,
+     "r_in": 16963,
+     "u_in": 8960
+    },
+    "us": {
+     "a16": 6797.567,
+     "a32": 6110.669,
+     "a64": 4420.192,
+     "f64": 4324.852,
+     "f64+sm0": 4292.873,
+     "f64+sm0+d16": 4290.192,
+     "auto": 3995.852,
+     "auto+sm0": 4049.532,
+     "auto+bn2": 4061.632,
+     "auto+w0-8": 3990.033,
+     "hw_default": 3995.852,
+     "compiled_default": 3995.852
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 10240,
+    "routing": "concentrated",
+    "feat": {
+     "experts": 32,
+     "rows": 10512,
+     "flat_rows": 9434,
+     "k_tiles": {
+      "16": 672,
+      "32": 346,
+      "64": 185,
+      "128": 96,
+      "256": 64
+     },
+     "plan_tiles": 81,
+     "plan_pad": 11024,
+     "r_in": 9072,
+     "u_in": 2268
+    },
+    "us": {
+     "a16": 3595.114,
+     "a32": 3248.414,
+     "a64": 2346.356,
+     "f64": 2475.195,
+     "f64+sm0": 2465.655,
+     "f64+sm0+d16": 2721.355,
+     "auto": 2555.535,
+     "auto+sm0": 2607.075,
+     "auto+bn2": 2637.095,
+     "auto+w0-8": 2537.435,
+     "hw_default": 2555.535,
+     "compiled_default": 2555.535
+    }
+   },
+   {
+    "kind": "natural",
+    "S": 10240,
+    "routing": "spread",
+    "feat": {
+     "experts": 32,
+     "rows": 10240,
+     "flat_rows": 9497,
+     "k_tiles": {
+      "16": 657,
+      "32": 337,
+      "64": 177,
+      "128": 96,
+      "256": 64
+     },
+     "plan_tiles": 78,
+     "plan_pad": 10656,
+     "r_in": 8960,
+     "u_in": 8960
+    },
+    "us": {
+     "a16": 4524.011,
+     "a32": 4193.712,
+     "a64": 3297.214,
+     "f64": 3239.334,
+     "f64+sm0": 3258.434,
+     "f64+sm0+d16": 3417.094,
+     "auto": 3114.614,
+     "auto+sm0": 3347.633,
+     "auto+bn2": 3121.454,
+     "auto+w0-8": 3118.454,
+     "hw_default": 3114.614,
+     "compiled_default": 3114.614
+    }
+   },
+   {
+    "kind": "imbalanced",
+    "a": 32,
+    "t_r": 384,
+    "hot_slots": 2,
+    "S": 3072,
+    "feat": {
+     "experts": 32,
+     "rows": 6144,
+     "flat_rows": 6144,
+     "k_tiles": {
+      "16": 384,
+      "32": 192,
+      "64": 96,
+      "128": 64,
+      "256": 32
+     },
+     "plan_tiles": 32,
+     "plan_pad": 8192,
+     "r_in": 5376,
+     "u_in": 2688
+    },
+    "us": {
+     "a16": 2260.476,
+     "a32": 2096.316,
+     "a64": 1444.677,
+     "f64": 1420.818,
+     "f64+sm0": 1396.178,
+     "f64+sm0+d16": 1424.937,
+     "auto": 1320.697,
+     "auto+sm0": 1341.938,
+     "auto+bn2": 1352.077,
+     "auto+w0-8": 1324.358,
+     "hw_default": 1320.697,
+     "compiled_default": 1320.697
+    }
+   },
+   {
+    "kind": "imbalanced",
+    "a": 32,
+    "t_r": 1280,
+    "hot_slots": 3,
+    "S": 10240,
+    "feat": {
+     "experts": 32,
+     "rows": 30720,
+     "flat_rows": 30720,
+     "k_tiles": {
+      "16": 1920,
+      "32": 960,
+      "64": 480,
+      "128": 256,
+      "256": 128
+     },
+     "plan_tiles": 128,
+     "plan_pad": 32768,
+     "r_in": 26880,
+     "u_in": 8960
+    },
+    "us": {
+     "a16": 9435.263,
+     "a32": 8458.704,
+     "a64": 5486.31,
+     "f64": 5316.81,
+     "f64+sm0": 5167.45,
+     "f64+sm0+d16": 5320.71,
+     "auto": 4836.971,
+     "auto+sm0": 5024.751,
+     "auto+bn2": 4920.731,
+     "auto+w0-8": 4822.691,
+     "hw_default": 4836.971,
+     "compiled_default": 4836.971
+    }
+   }
+  ],
+  "skipped": [],
+  "timing": "eager",
+  "rounds": 3,
+  "weight_pass_lower_bound_us": 2.1491,
+  "hw_profile": "mi308x_ep8.hw.json",
+  "wall_s": 40.4,
+  "created_utc": "2026-12-02T10:31:54Z",
+  "base_env_policy": "empty (comm knobs are per-step variants)",
+  "row_in_bytes": 3168,
+  "row_out_bytes": 6144,
+  "pi_lb_in_us": 0.014115,
+  "pi_lb_out_us": 0.019539,
+  "runtime": "precompiled gfx942 .co; immutable content-keyed artifacts",
+  "adaptive_plan_variants": [
+   "auto",
+   "auto+sm0",
+   "auto+bn2",
+   "auto+w0-8"
+  ],
+  "adaptive_plan_rule": "greedy tile ladder of direct_gather_and_greedy_tiles.hpp (WEAVE_BM_TIER_MODE=2, WEAVE_ROUNDUP_SINGLE_TILE=2); comp = tau*experts + tau_x1*(plan_tiles-experts) + flat*plan_pad",
+  "amd_artifacts": {
+   "n_entries": 12,
+   "distinct_sha256": [
+    "01f3d5b78d122bcc3418a45b19b663d2251b53ca4bf79882e8b2edc165b3ea32",
+    "12be92809aafe439061ef83d40e97ae26204b7d734777593fd1d3891d3330eb1",
+    "531ffd5abb79b4739c174bb31401a5de50255e7eeaadd5972840ed1cc8532ca3",
+    "87275990690198a37a0a16e65a24cdd2c1f13af82191a4408bec5739526ed5c6",
+    "b58ec78c7814b0882066822f7ff9a262067bcc5b1a5a1e303a2aa3f0ae41313a",
+    "c4a883b731b9674d5fbf6a71a9e4982095dc6c435c7dbeb6446f52e7029de64a",
+    "e45eb5d1cf6baa8358227b772d2e62a84eb0b78da434baf8b180f2f63e31cbf4",
+    "e57cddd71c15ad3bfcd6677ced2b03410debcfa40b3752db9db570b1af076b3d",
+    "e5c28fb963bfe5855651c7f5884b77c12de7a9d2d88f468d6477c85b41e3effc",
+    "f8ca7a558f7edfab52a83acfd324eac56a02132cc7742d95e81874b2a82354dd"
+   ],
+   "note": "full registry omitted from the archived copy; per-arm SHA256 is in every val/hold cell"
+  },
+  "switch_margins": {
+   "a16": 0.078059,
+   "a32": 0.071762,
+   "a64": 0.05652,
+   "f64": 0.054401,
+   "f64+sm0": 0.054696,
+   "f64+sm0+d16": 0.05546,
+   "auto+sm0": 0.020064,
+   "auto+bn2": 0.026734,
+   "auto+w0-8": 0.027268
+  },
+  "switch_margin_rule": "z=1 times calibration RMS of (pred_v-pred_default)-(meas_v-meas_default) / meas_default",
+  "refit": {
+   "source": "op_qwen3.5-122b.json",
+   "tile_workers": 0,
+   "note": "margins from method.points only; no evaluation data used"
+  }
+ }
+}

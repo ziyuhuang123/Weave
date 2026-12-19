@@ -1,0 +1,120 @@
+{
+ "whole": {
+  "n": 704,
+  "rms_rel": 0.044760066512703235,
+  "max_abs_rel": 0.22000942476311355,
+  "median_abs_rel": 0.02476150671364452,
+  "nfev": 32,
+  "cost": 0.5910692938583794,
+  "bms": [
+   16,
+   32,
+   64,
+   80,
+   96,
+   128,
+   192,
+   240
+  ],
+  "fit_comm_eff": true,
+  "measured": {
+   "b_stream_gbps": 6692.31,
+   "t_launch_us": 2.2832,
+   "t_gridsync_us": 5.9631,
+   "t_xsync_us": 3.059,
+   "t0_measured_us": 11.305299999999999,
+   "b_write_gbps": 6595.06
+  },
+  "measured_fixed": [
+   0
+  ],
+  "epi_hidden": false,
+  "t_hoff_active": false,
+  "disabled": [
+   "t_hoff"
+  ]
+ },
+ "guard_residual": 0.029012349145601576,
+ "folds": [
+  {
+   "held_out_S": 2,
+   "n_holdout": 64,
+   "median_abs_rel": 0.042014767893347994,
+   "max_abs_rel": 0.08109827907096691
+  },
+  {
+   "held_out_S": 4,
+   "n_holdout": 64,
+   "median_abs_rel": 0.03168804204798753,
+   "max_abs_rel": 0.12568649115969874
+  },
+  {
+   "held_out_S": 8,
+   "n_holdout": 64,
+   "median_abs_rel": 0.02549432889291024,
+   "max_abs_rel": 0.056326227431944036
+  },
+  {
+   "held_out_S": 64,
+   "n_holdout": 64,
+   "median_abs_rel": 0.027468849228899472,
+   "max_abs_rel": 0.05685045813941244
+  },
+  {
+   "held_out_S": 128,
+   "n_holdout": 64,
+   "median_abs_rel": 0.0223078816724516,
+   "max_abs_rel": 0.06176503990157497
+  },
+  {
+   "held_out_S": 512,
+   "n_holdout": 64,
+   "median_abs_rel": 0.027628656225524392,
+   "max_abs_rel": 0.10595077201428085
+  },
+  {
+   "held_out_S": 1024,
+   "n_holdout": 64,
+   "median_abs_rel": 0.02449656823339649,
+   "max_abs_rel": 0.10339351227163476
+  },
+  {
+   "held_out_S": 2048,
+   "n_holdout": 64,
+   "median_abs_rel": 0.03154648850849103,
+   "max_abs_rel": 0.08914261643047651
+  },
+  {
+   "held_out_S": 4096,
+   "n_holdout": 64,
+   "median_abs_rel": 0.045003229484251964,
+   "max_abs_rel": 0.20021944634796765
+  },
+  {
+   "held_out_S": 32768,
+   "n_holdout": 64,
+   "median_abs_rel": 0.04239606506290132,
+   "max_abs_rel": 0.2328345302133809
+  },
+  {
+   "held_out_S": 65536,
+   "n_holdout": 64,
+   "median_abs_rel": 0.029012349145601576,
+   "max_abs_rel": 0.21940425850073447
+  }
+ ],
+ "n_points": 704,
+ "levels": [
+  2,
+  4,
+  8,
+  64,
+  128,
+  512,
+  1024,
+  2048,
+  4096,
+  32768,
+  65536
+ ]
+}

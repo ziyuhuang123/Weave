@@ -1,0 +1,14 @@
+=== control qwen38 decode bs1, no WEAVE_* 2026-12-08T00:10:57Z
+card 0 free=41602 MiB (need >= 30000)
+card 1 free=41472 MiB (need >= 30000)
+judge f0a21e2bea05 hw=b300 arms=['weave'] gpus=['0', '1'] cells=1
+[1/1] qwen38_decode_1: weave=90.0us cos=0.999590 util=nan% paper=91.7 ratio=nan OK (43s)
+done: 1 cells, 0 failed -> <bench-root>/SEL/SEL_q4/work/judge_ctrl_qwen_dec1.jsonl
+=== rc=0 2026-12-08T00:12:15Z
+=== control kimik3 decode bs1, no WEAVE_* 2026-12-08T00:12:20Z
+card 0 free=41602 MiB (need >= 30000)
+card 1 free=41472 MiB (need >= 30000)
+judge f0a21e2bea05 hw=b300 arms=['weave'] gpus=['0', '1'] cells=1
+[1/1] kimik3_decode_1: weave=140.2us cos=0.999558 util=nan% paper=144.2 ratio=nan OK (68s)
+done: 1 cells, 0 failed -> <bench-root>/SEL/SEL_q4/work/judge_ctrl_kimi_dec1.jsonl
+=== lease7 rc=0 2026-12-08T00:13:59Z

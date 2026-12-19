@@ -1,0 +1,20 @@
+dskv4-flash {'geomean_model_over_compiled_default': 0.91274, 'geomean_model_over_oracle': 1.0008, 'max_regret': 0.00724, 'runtime_check_failures': 0}
+minimax-m3 {'geomean_model_over_compiled_default': 0.94892, 'geomean_model_over_oracle': 1.00017, 'max_regret': 0.00151, 'runtime_check_failures': 0}
+qwen3.5-122b {'geomean_model_over_compiled_default': 0.94676, 'geomean_model_over_oracle': 1.00734, 'max_regret': 0.04413, 'runtime_check_failures': 0}
+qwen3.5-35b {'geomean_model_over_compiled_default': 0.90358, 'geomean_model_over_oracle': 1.00768, 'max_regret': 0.04897, 'runtime_check_failures': 0}
+qwen3.5-397b {'geomean_model_over_compiled_default': 0.91743, 'geomean_model_over_oracle': 1.00597, 'max_regret': 0.02762, 'runtime_check_failures': 0}
+qwen3.8-2.4t {'geomean_model_over_compiled_default': 0.8948, 'geomean_model_over_oracle': 1.00525, 'max_regret': 0.02222, 'runtime_check_failures': 0}
+--- ref24 ---
+dskv4-flash {'geomean_model_over_compiled_default': 0.90781, 'geomean_model_over_oracle': 1.004, 'max_regret': 0.03541, 'n_cells': 24}
+minimax-m3 {'geomean_model_over_compiled_default': 0.89359, 'geomean_model_over_oracle': 1.00289, 'max_regret': 0.02716, 'n_cells': 24}
+qwen3.5-122b {'geomean_model_over_compiled_default': 0.88039, 'geomean_model_over_oracle': 1.00081, 'max_regret': 0.01332, 'n_cells': 24}
+qwen3.5-35b {'geomean_model_over_compiled_default': 0.88247, 'geomean_model_over_oracle': 1.00516, 'max_regret': 0.03429, 'n_cells': 24}
+qwen3.5-397b {'geomean_model_over_compiled_default': 0.84159, 'geomean_model_over_oracle': 1.01186, 'max_regret': 0.19368, 'n_cells': 24}
+qwen3.8-2.4t {'geomean_model_over_compiled_default': 0.82795, 'geomean_model_over_oracle': 1.00463, 'max_regret': 0.05689, 'n_cells': 24}
+--- calib kinds ---
+op_dskv4-flash_ep8.json {'grid': 32, 'comm': 4, 'concentrated': 2, 'skew': 4}
+op_minimax-m3_ep8.json {'grid': 33, 'comm': 4, 'concentrated': 2}
+op_qwen3.5-122b_ep8.json {'grid': 33, 'comm': 4, 'concentrated': 2, 'skew': 4}
+op_qwen3.5-35b_ep8.json {'grid': 33, 'comm': 4, 'concentrated': 2, 'skew': 4}
+op_qwen3.5-397b_ep8.json {'grid': 31, 'comm': 4, 'concentrated': 2, 'skew': 4}
+op_qwen3.8-2.4t_ep8.json {'grid': 31, 'comm': 4, 'concentrated': 2, 'skew': 4}

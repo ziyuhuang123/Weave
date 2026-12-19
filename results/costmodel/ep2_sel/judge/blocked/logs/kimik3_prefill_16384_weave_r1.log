@@ -1,0 +1,2 @@
+[rank1]:[W1208 13:13:21.943423745 CUDACachingAllocator.cpp:508] expandable_segments: memory mapping failed with OOM on device 1 while trying to map 20971520 bytes (free: 9764864, total: 287428771840).
+[rank1]:[W1208 13:13:21.944681446 CUDACachingAllocator.cpp:508] expandable_segments: memory mapping failed with OOM on device 1 while trying to map 20971520 bytes (free: 9764864, total: 287428771840).

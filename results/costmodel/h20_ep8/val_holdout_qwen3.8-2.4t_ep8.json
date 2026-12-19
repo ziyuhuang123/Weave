@@ -1,0 +1,2736 @@
+{
+ "schema": "weave_costmodel_bench/v1",
+ "hw": {
+  "cc_major": 9,
+  "cc_minor": 0,
+  "device_name": "NVIDIA H20",
+  "num_sms": 78,
+  "smem_per_sm": 233472,
+  "l2_bytes": 62914560,
+  "ep": 8,
+  "hw_id": "sm90_nvidia_h20_78sm_ep8",
+  "family": "hopper"
+ },
+ "model": "qwen3.8-2.4t",
+ "dims": {
+  "E": 512,
+  "K": 10,
+  "H": 8192,
+  "I": 2048
+ },
+ "mma_type": "fp8xfp8",
+ "world": 8,
+ "op_profile": "results/costmodel/h20_ep8/op_qwen3.8-2.4t_ep8.json",
+ "op_profile_hw_id": "sm90_nvidia_h20_78sm_ep8",
+ "op_profile_model": {
+  "E": 512,
+  "K": 10,
+  "H": 8192,
+  "I": 2048,
+  "shared": 0,
+  "mma_type": "fp8xfp8",
+  "ep": 8
+ },
+ "op_profile_ep_matches": true,
+ "op_profile_matches_runtime": true,
+ "base_env": {},
+ "variants": [
+  {
+   "name": "h_split",
+   "block_m": 64,
+   "block_m2": 64,
+   "env": {},
+   "t0_us": 112.49,
+   "tau_us": 14.3022,
+   "tau_extra_us": 11.15056,
+   "tau_extra2_us": null,
+   "gamma_us": 0.216788,
+   "pi_us": 0.0,
+   "psi_us": 0.0,
+   "dup_us": 0.0074472,
+   "overlap_inv_p": 1.0,
+   "fit": {
+    "n": 41,
+    "rms_rel": 0.06918751513162993,
+    "max_abs_rel": 0.19562725415602786,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   }
+  },
+  {
+   "name": "h32",
+   "block_m": 32,
+   "block_m2": 32,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "32",
+    "WEAVE_GEMM2_CONFIG": "32"
+   },
+   "t0_us": 82.771,
+   "tau_us": 14.03113,
+   "tau_extra_us": 10.10614,
+   "tau_extra2_us": null,
+   "gamma_us": 0.401269,
+   "pi_us": 0.0,
+   "psi_us": 0.0,
+   "dup_us": 0.0061147,
+   "overlap_inv_p": 0.3993,
+   "fit": {
+    "n": 41,
+    "rms_rel": 0.012265395564260628,
+    "max_abs_rel": 0.03618489072827139,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   }
+  },
+  {
+   "name": "h32x64",
+   "block_m": 32,
+   "block_m2": 64,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "32",
+    "WEAVE_GEMM2_CONFIG": "64"
+   },
+   "t0_us": 93.268,
+   "tau_us": 13.52459,
+   "tau_extra_us": 5.8979,
+   "tau_extra2_us": 4.06821,
+   "gamma_us": 0.365608,
+   "pi_us": 0.0,
+   "psi_us": 0.0005001,
+   "dup_us": 0.007852,
+   "overlap_inv_p": 0.3465,
+   "fit": {
+    "n": 41,
+    "rms_rel": 0.013269708219672929,
+    "max_abs_rel": 0.028343991034969554,
+    "form": "roofline_pnorm",
+    "dropped": []
+   }
+  },
+  {
+   "name": "h64",
+   "block_m": 64,
+   "block_m2": 64,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64",
+    "WEAVE_GEMM2_CONFIG": "64"
+   },
+   "t0_us": 54.807,
+   "tau_us": 14.25512,
+   "tau_extra_us": 8.94313,
+   "tau_extra2_us": null,
+   "gamma_us": 0.232512,
+   "pi_us": 0.0,
+   "psi_us": 0.0,
+   "dup_us": 0.0208817,
+   "overlap_inv_p": 1.0,
+   "fit": {
+    "n": 41,
+    "rms_rel": 0.05607776061448213,
+    "max_abs_rel": 0.13479874987292892,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   }
+  },
+  {
+   "name": "h128",
+   "block_m": 128,
+   "block_m2": 128,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "128",
+    "WEAVE_GEMM2_CONFIG": "128"
+   },
+   "t0_us": 87.812,
+   "tau_us": 46.84663,
+   "tau_extra_us": 46.36564,
+   "tau_extra2_us": null,
+   "gamma_us": 0.039941,
+   "pi_us": 0.0,
+   "psi_us": 0.00016,
+   "dup_us": 0.0071006,
+   "overlap_inv_p": 0.98,
+   "fit": {
+    "n": 41,
+    "rms_rel": 0.008261882948210982,
+    "max_abs_rel": 0.03133901173879221,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   }
+  },
+  {
+   "name": "h32x64+comm",
+   "block_m": 32,
+   "block_m2": 64,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "32",
+    "WEAVE_GEMM2_CONFIG": "64",
+    "WEAVE_SCATTER_OWNER": "comm_only",
+    "WEAVE_SCATTER_STAGING": "smem"
+   },
+   "t0_us": 96.165,
+   "tau_us": 13.45139,
+   "tau_extra_us": 5.41314,
+   "tau_extra2_us": 4.76029,
+   "gamma_us": 0.341607,
+   "pi_us": 0.0,
+   "psi_us": 5.05e-05,
+   "dup_us": 0.0071801,
+   "overlap_inv_p": 0.3998,
+   "fit": {
+    "n": 41,
+    "rms_rel": 0.013645796950601198,
+    "max_abs_rel": 0.030217040743675573,
+    "form": "roofline_pnorm",
+    "dropped": []
+   }
+  },
+  {
+   "name": "h64+comm",
+   "block_m": 64,
+   "block_m2": 64,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64",
+    "WEAVE_GEMM2_CONFIG": "64",
+    "WEAVE_SCATTER_OWNER": "comm_only",
+    "WEAVE_SCATTER_STAGING": "smem"
+   },
+   "t0_us": 62.253,
+   "tau_us": 13.27193,
+   "tau_extra_us": 8.72139,
+   "tau_extra2_us": null,
+   "gamma_us": 0.223769,
+   "pi_us": 0.0,
+   "psi_us": 0.0,
+   "dup_us": 0.0174968,
+   "overlap_inv_p": 1.0,
+   "fit": {
+    "n": 41,
+    "rms_rel": 0.06568273686549554,
+    "max_abs_rel": 0.15876312307049584,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   }
+  }
+ ],
+ "op_profile_method": {
+  "design": "roofline",
+  "base_env_policy": "empty (comm knobs are per-step variants)",
+  "timing": "eager",
+  "rounds": 3,
+  "wall_s": 51.1,
+  "created_utc": "2026-12-03T16:02:13Z",
+  "weight_pass_lower_bound_us": 18.8862,
+  "pi_lb_in_us": 0.029156,
+  "pi_lb_out_us": 0.047268
+ },
+ "timing": "aligned_eager_launch, palindromic multi-arm windows x5, slowest rank per window",
+ "rounds": 5,
+ "seed": 20261126,
+ "check_runtime": true,
+ "legacy_envs_file": "",
+ "selector_wiring": {
+  "selection_has_variant": true,
+  "selection_has_predicted_us": true,
+  "select_accepts_hist_fn": true,
+  "select_accepts_feat_fn": true,
+  "select_launch_env_builds_hist_fn": true,
+  "select_launch_env_builds_feat_fn": true,
+  "non_tuning_env_has_costmodel_file": true
+ },
+ "cells": [
+  {
+   "S": 2048,
+   "routing": "zipf:0.7",
+   "tokens_per_rank": 256,
+   "ref_rows": 64,
+   "legacy_bucket_S": null,
+   "arms": {
+    "h_split": {
+     "env": {},
+     "cos_vs_ref": 0.999636,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2302.528
+    },
+    "h32": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "32"
+     },
+     "cos_vs_ref": 0.999636,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2003.2
+    },
+    "h32x64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "64"
+     },
+     "cos_vs_ref": 0.999636,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1751.184
+    },
+    "h64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64",
+      "WEAVE_GEMM2_CONFIG": "64"
+     },
+     "cos_vs_ref": 0.999636,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1996.928
+    },
+    "h128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128",
+      "WEAVE_GEMM2_CONFIG": "128"
+     },
+     "cos_vs_ref": 0.999636,
+     "finite": true,
+     "status": "ok",
+     "median_us": 3607.152
+    },
+    "h32x64+comm": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "64",
+      "WEAVE_SCATTER_OWNER": "comm_only",
+      "WEAVE_SCATTER_STAGING": "smem"
+     },
+     "cos_vs_ref": 0.999636,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1742.048
+    },
+    "h64+comm": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64",
+      "WEAVE_GEMM2_CONFIG": "64",
+      "WEAVE_SCATTER_OWNER": "comm_only",
+      "WEAVE_SCATTER_STAGING": "smem"
+     },
+     "cos_vs_ref": 0.999636,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1868.768
+    },
+    "hw_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "h_split",
+     "cos_vs_ref": 0.999636,
+     "finite": true,
+     "median_us": 2302.528
+    },
+    "compiled_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "h_split",
+     "cos_vs_ref": 0.999636,
+     "finite": true,
+     "median_us": 2302.528
+    }
+   },
+   "routing_stats": {
+    "rank_rows": [
+     2363,
+     2760,
+     3083,
+     2238,
+     2437,
+     3268,
+     2267,
+     2064
+    ],
+    "total_slots": 20480,
+    "hot_expert_rows": [
+     263,
+     900,
+     484,
+     331,
+     341,
+     602,
+     161,
+     243
+    ],
+    "r_in": [
+     2075,
+     2404,
+     2698,
+     1943,
+     2121,
+     2882,
+     1970,
+     1796
+    ],
+    "u_in": [
+     1300,
+     1436,
+     1482,
+     1243,
+     1278,
+     1487,
+     1226,
+     1177
+    ],
+    "k_tiles_by_bm": {
+     "32": [
+      103,
+      114,
+      123,
+      101,
+      105,
+      130,
+      100,
+      90
+     ],
+     "64": [
+      75,
+      84,
+      88,
+      73,
+      75,
+      88,
+      74,
+      74
+     ],
+     "128": [
+      68,
+      72,
+      70,
+      66,
+      67,
+      72,
+      67,
+      66
+     ]
+    },
+    "pad_by_bm": {
+     "32": [
+      3296,
+      3648,
+      3936,
+      3232,
+      3360,
+      4160,
+      3200,
+      2880
+     ],
+     "64": [
+      4800,
+      5376,
+      5632,
+      4672,
+      4800,
+      5632,
+      4736,
+      4736
+     ],
+     "128": [
+      8704,
+      9216,
+      8960,
+      8448,
+      8576,
+      9216,
+      8576,
+      8448
+     ]
+    }
+   },
+   "predicted_us": {
+    "h_split": 2014.296,
+    "h32": 2015.881,
+    "h32x64": 1753.248,
+    "h64": 1999.788,
+    "h128": 3593.974,
+    "h32x64+comm": 1757.167,
+    "h64+comm": 1904.817
+   },
+   "predicted_rel_err": {
+    "h_split": -0.12518,
+    "h32": 0.00633,
+    "h32x64": 0.00118,
+    "h64": 0.00143,
+    "h128": -0.00365,
+    "h32x64+comm": 0.00868,
+    "h64+comm": 0.01929
+   },
+   "model": {
+    "pick": "h32x64",
+    "pick_any": "h32x64",
+    "pick_overrode_skipped": false,
+    "predicted_us": 1753.248,
+    "predicted_us_pick": 1753.248,
+    "us": 1751.184,
+    "accuracy_cos": 0.999636,
+    "select_argmin": "h32x64",
+    "select_env_matches_prediction": true,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "32",
+     "WEAVE_GEMM2_CONFIG": "64"
+    }
+   },
+   "oracle": {
+    "arm": "h32x64+comm",
+    "us": 1742.048
+   },
+   "model_over_oracle": 1.00524,
+   "regret": 0.00524,
+   "model_over_compiled_default": 0.76055,
+   "model_over_hw_default": 0.76055,
+   "model_over_legacy": null,
+   "model_picked_best_variant": false,
+   "model_picked_oracle": false,
+   "spearman": 0.9286,
+   "runtime": {
+    "expected_variant": "h32x64",
+    "expected_predicted_us": 1753.248,
+    "manual_keys": [],
+    "source": "costmodel",
+    "variant": "h32x64",
+    "predicted_us": 1753.248,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "32",
+     "WEAVE_GEMM2_CONFIG": "64"
+    },
+    "source_ok": true,
+    "variant_matches": true,
+    "predicted_us_abs_delta": 0.0,
+    "overhead_us": 705.258,
+    "version_bump_ok": true,
+    "overhead_invalidated_us": 686.081,
+    "invalidated_variant": "h32x64",
+    "invalidated_predicted_us": 1753.248,
+    "env_matches": true,
+    "ok": true
+   },
+   "wall_s": 1.52
+  },
+  {
+   "S": 2048,
+   "routing": "zipf:1.2",
+   "tokens_per_rank": 256,
+   "ref_rows": 64,
+   "legacy_bucket_S": null,
+   "arms": {
+    "h_split": {
+     "env": {},
+     "cos_vs_ref": 0.999637,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2753.576
+    },
+    "h32": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "32"
+     },
+     "cos_vs_ref": 0.999637,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2486.864
+    },
+    "h32x64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "64"
+     },
+     "cos_vs_ref": 0.999637,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2181.032
+    },
+    "h64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64",
+      "WEAVE_GEMM2_CONFIG": "64"
+     },
+     "cos_vs_ref": 0.999637,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2256.016
+    },
+    "h128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128",
+      "WEAVE_GEMM2_CONFIG": "128"
+     },
+     "cos_vs_ref": 0.999637,
+     "finite": true,
+     "status": "ok",
+     "median_us": 4154.312
+    },
+    "h32x64+comm": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "64",
+      "WEAVE_SCATTER_OWNER": "comm_only",
+      "WEAVE_SCATTER_STAGING": "smem"
+     },
+     "cos_vs_ref": 0.999637,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2167.096
+    },
+    "h64+comm": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64",
+      "WEAVE_GEMM2_CONFIG": "64",
+      "WEAVE_SCATTER_OWNER": "comm_only",
+      "WEAVE_SCATTER_STAGING": "smem"
+     },
+     "cos_vs_ref": 0.999637,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2133.624
+    },
+    "hw_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "h_split",
+     "cos_vs_ref": 0.999637,
+     "finite": true,
+     "median_us": 2753.576
+    },
+    "compiled_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "h_split",
+     "cos_vs_ref": 0.999637,
+     "finite": true,
+     "median_us": 2753.576
+    }
+   },
+   "routing_stats": {
+    "rank_rows": [
+     2142,
+     3093,
+     3881,
+     1884,
+     2211,
+     3984,
+     1705,
+     1580
+    ],
+    "total_slots": 20480,
+    "hot_expert_rows": [
+     588,
+     1955,
+     1235,
+     701,
+     824,
+     1573,
+     295,
+     483
+    ],
+    "r_in": [
+     1877,
+     2704,
+     3400,
+     1629,
+     1925,
+     3518,
+     1499,
+     1375
+    ],
+    "u_in": [
+     1290,
+     1751,
+     1680,
+     1150,
+     1304,
+     1678,
+     1068,
+     1020
+    ],
+    "k_tiles_by_bm": {
+     "32": [
+      109,
+      140,
+      162,
+      102,
+      112,
+      166,
+      96,
+      95
+     ],
+     "64": [
+      85,
+      99,
+      109,
+      78,
+      83,
+      109,
+      75,
+      77
+     ],
+     "128": [
+      73,
+      81,
+      81,
+      70,
+      72,
+      84,
+      67,
+      68
+     ]
+    },
+    "pad_by_bm": {
+     "32": [
+      3488,
+      4480,
+      5184,
+      3264,
+      3584,
+      5312,
+      3072,
+      3040
+     ],
+     "64": [
+      5440,
+      6336,
+      6976,
+      4992,
+      5312,
+      6976,
+      4800,
+      4928
+     ],
+     "128": [
+      9344,
+      10368,
+      10368,
+      8960,
+      9216,
+      10752,
+      8576,
+      8704
+     ]
+    }
+   },
+   "predicted_us": {
+    "h_split": 2406.992,
+    "h32": 2483.92,
+    "h32x64": 2157.793,
+    "h64": 2410.204,
+    "h128": 4192.448,
+    "h32x64+comm": 2166.285,
+    "h64+comm": 2301.396
+   },
+   "predicted_rel_err": {
+    "h_split": -0.12587,
+    "h32": -0.00118,
+    "h32x64": -0.01065,
+    "h64": 0.06835,
+    "h128": 0.00918,
+    "h32x64+comm": -0.00037,
+    "h64+comm": 0.07863
+   },
+   "model": {
+    "pick": "h32x64",
+    "pick_any": "h32x64",
+    "pick_overrode_skipped": false,
+    "predicted_us": 2157.793,
+    "predicted_us_pick": 2157.793,
+    "us": 2181.032,
+    "accuracy_cos": 0.999637,
+    "select_argmin": "h32x64",
+    "select_env_matches_prediction": true,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "32",
+     "WEAVE_GEMM2_CONFIG": "64"
+    }
+   },
+   "oracle": {
+    "arm": "h64+comm",
+    "us": 2133.624
+   },
+   "model_over_oracle": 1.02222,
+   "regret": 0.02222,
+   "model_over_compiled_default": 0.79207,
+   "model_over_hw_default": 0.79207,
+   "model_over_legacy": null,
+   "model_picked_best_variant": false,
+   "model_picked_oracle": false,
+   "spearman": 0.75,
+   "runtime": {
+    "expected_variant": "h32x64",
+    "expected_predicted_us": 2157.793,
+    "manual_keys": [],
+    "source": "costmodel",
+    "variant": "h32x64",
+    "predicted_us": 2157.793,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "32",
+     "WEAVE_GEMM2_CONFIG": "64"
+    },
+    "source_ok": true,
+    "variant_matches": true,
+    "predicted_us_abs_delta": 0.0,
+    "overhead_us": 733.529,
+    "version_bump_ok": true,
+    "overhead_invalidated_us": 654.859,
+    "invalidated_variant": "h32x64",
+    "invalidated_predicted_us": 2157.793,
+    "env_matches": true,
+    "ok": true
+   },
+   "wall_s": 0.67
+  },
+  {
+   "S": 2048,
+   "routing": "zipf:2.0",
+   "tokens_per_rank": 256,
+   "ref_rows": 64,
+   "legacy_bucket_S": null,
+   "arms": {
+    "h_split": {
+     "env": {},
+     "cos_vs_ref": 0.99964,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2860.632
+    },
+    "h32": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "32"
+     },
+     "cos_vs_ref": 0.99964,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2840.304
+    },
+    "h32x64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "64"
+     },
+     "cos_vs_ref": 0.99964,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2495.576
+    },
+    "h64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64",
+      "WEAVE_GEMM2_CONFIG": "64"
+     },
+     "cos_vs_ref": 0.99964,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2512.712
+    },
+    "h128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128",
+      "WEAVE_GEMM2_CONFIG": "128"
+     },
+     "cos_vs_ref": 0.99964,
+     "finite": true,
+     "status": "ok",
+     "median_us": 3951.376
+    },
+    "h32x64+comm": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "64",
+      "WEAVE_SCATTER_OWNER": "comm_only",
+      "WEAVE_SCATTER_STAGING": "smem"
+     },
+     "cos_vs_ref": 0.99964,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2468.84
+    },
+    "h64+comm": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64",
+      "WEAVE_GEMM2_CONFIG": "64",
+      "WEAVE_SCATTER_OWNER": "comm_only",
+      "WEAVE_SCATTER_STAGING": "smem"
+     },
+     "cos_vs_ref": 0.99964,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2446.376
+    },
+    "hw_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "h_split",
+     "cos_vs_ref": 0.99964,
+     "finite": true,
+     "median_us": 2860.632
+    },
+    "compiled_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "h_split",
+     "cos_vs_ref": 0.99964,
+     "finite": true,
+     "median_us": 2860.632
+    }
+   },
+   "routing_stats": {
+    "rank_rows": [
+     2362,
+     2564,
+     4797,
+     1815,
+     2321,
+     4159,
+     1189,
+     1273
+    ],
+    "total_slots": 20480,
+    "hot_expert_rows": [
+     1072,
+     2048,
+     2000,
+     1312,
+     1591,
+     2045,
+     408,
+     762
+    ],
+    "r_in": [
+     2067,
+     2244,
+     4199,
+     1583,
+     2039,
+     3648,
+     1033,
+     1100
+    ],
+    "u_in": [
+     1449,
+     1792,
+     1788,
+     1311,
+     1553,
+     1790,
+     859,
+     935
+    ],
+    "k_tiles_by_bm": {
+     "32": [
+      105,
+      108,
+      188,
+      90,
+      109,
+      162,
+      79,
+      80
+     ],
+     "64": [
+      70,
+      70,
+      114,
+      66,
+      76,
+      99,
+      63,
+      61
+     ],
+     "128": [
+      52,
+      52,
+      80,
+      53,
+      59,
+      69,
+      54,
+      52
+     ]
+    },
+    "pad_by_bm": {
+     "32": [
+      3360,
+      3456,
+      6016,
+      2880,
+      3488,
+      5184,
+      2528,
+      2560
+     ],
+     "64": [
+      4480,
+      4480,
+      7296,
+      4224,
+      4864,
+      6336,
+      4032,
+      3904
+     ],
+     "128": [
+      6656,
+      6656,
+      10240,
+      6784,
+      7552,
+      8832,
+      6912,
+      6656
+     ]
+    }
+   },
+   "predicted_us": {
+    "h_split": 2589.668,
+    "h32": 2806.856,
+    "h32x64": 2420.691,
+    "h64": 2586.169,
+    "h128": 4038.929,
+    "h32x64+comm": 2421.298,
+    "h64+comm": 2479.534
+   },
+   "predicted_rel_err": {
+    "h_split": -0.09472,
+    "h32": -0.01178,
+    "h32x64": -0.03001,
+    "h64": 0.02923,
+    "h128": 0.02216,
+    "h32x64+comm": -0.01926,
+    "h64+comm": 0.01355
+   },
+   "model": {
+    "pick": "h32x64",
+    "pick_any": "h32x64",
+    "pick_overrode_skipped": false,
+    "predicted_us": 2420.691,
+    "predicted_us_pick": 2420.691,
+    "us": 2495.576,
+    "accuracy_cos": 0.99964,
+    "select_argmin": "h32x64",
+    "select_env_matches_prediction": true,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "32",
+     "WEAVE_GEMM2_CONFIG": "64"
+    }
+   },
+   "oracle": {
+    "arm": "h64+comm",
+    "us": 2446.376
+   },
+   "model_over_oracle": 1.02011,
+   "regret": 0.02011,
+   "model_over_compiled_default": 0.87239,
+   "model_over_hw_default": 0.87239,
+   "model_over_legacy": null,
+   "model_picked_best_variant": false,
+   "model_picked_oracle": false,
+   "spearman": 0.8214,
+   "runtime": {
+    "expected_variant": "h32x64",
+    "expected_predicted_us": 2420.691,
+    "manual_keys": [],
+    "source": "costmodel",
+    "variant": "h32x64",
+    "predicted_us": 2420.691,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "32",
+     "WEAVE_GEMM2_CONFIG": "64"
+    },
+    "source_ok": true,
+    "variant_matches": true,
+    "predicted_us_abs_delta": 0.0,
+    "overhead_us": 682.26,
+    "version_bump_ok": true,
+    "overhead_invalidated_us": 657.939,
+    "invalidated_variant": "h32x64",
+    "invalidated_predicted_us": 2420.691,
+    "env_matches": true,
+    "ok": true
+   },
+   "wall_s": 0.73
+  },
+  {
+   "S": 6144,
+   "routing": "zipf:0.7",
+   "tokens_per_rank": 768,
+   "ref_rows": 64,
+   "legacy_bucket_S": null,
+   "arms": {
+    "h_split": {
+     "env": {},
+     "cos_vs_ref": 0.999639,
+     "finite": true,
+     "status": "ok",
+     "median_us": 4927.544
+    },
+    "h32": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "32"
+     },
+     "cos_vs_ref": 0.999639,
+     "finite": true,
+     "status": "ok",
+     "median_us": 5649.376
+    },
+    "h32x64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "64"
+     },
+     "cos_vs_ref": 0.999639,
+     "finite": true,
+     "status": "ok",
+     "median_us": 4793.48
+    },
+    "h64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64",
+      "WEAVE_GEMM2_CONFIG": "64"
+     },
+     "cos_vs_ref": 0.999639,
+     "finite": true,
+     "status": "ok",
+     "median_us": 4723.48
+    },
+    "h128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128",
+      "WEAVE_GEMM2_CONFIG": "128"
+     },
+     "cos_vs_ref": 0.999639,
+     "finite": true,
+     "status": "ok",
+     "median_us": 5903.664
+    },
+    "h32x64+comm": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "64",
+      "WEAVE_SCATTER_OWNER": "comm_only",
+      "WEAVE_SCATTER_STAGING": "smem"
+     },
+     "cos_vs_ref": 0.999639,
+     "finite": true,
+     "status": "ok",
+     "median_us": 4715.072
+    },
+    "h64+comm": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64",
+      "WEAVE_GEMM2_CONFIG": "64",
+      "WEAVE_SCATTER_OWNER": "comm_only",
+      "WEAVE_SCATTER_STAGING": "smem"
+     },
+     "cos_vs_ref": 0.999639,
+     "finite": true,
+     "status": "ok",
+     "median_us": 4577.312
+    },
+    "hw_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "h_split",
+     "cos_vs_ref": 0.999639,
+     "finite": true,
+     "median_us": 4927.544
+    },
+    "compiled_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "h_split",
+     "cos_vs_ref": 0.999639,
+     "finite": true,
+     "median_us": 4927.544
+    }
+   },
+   "routing_stats": {
+    "rank_rows": [
+     9419,
+     7018,
+     7195,
+     10945,
+     7064,
+     8844,
+     5560,
+     5395
+    ],
+    "total_slots": 61440,
+    "hot_expert_rows": [
+     1411,
+     1850,
+     1017,
+     2587,
+     618,
+     855,
+     318,
+     476
+    ],
+    "r_in": [
+     8225,
+     6132,
+     6271,
+     9624,
+     6181,
+     7726,
+     4878,
+     4655
+    ],
+    "u_in": [
+     4425,
+     3918,
+     3856,
+     4783,
+     3833,
+     4294,
+     3367,
+     3214
+    ],
+    "k_tiles_by_bm": {
+     "32": [
+      328,
+      252,
+      257,
+      373,
+      254,
+      308,
+      205,
+      199
+     ],
+     "64": [
+      176,
+      139,
+      139,
+      196,
+      141,
+      166,
+      112,
+      108
+     ],
+     "128": [
+      107,
+      86,
+      87,
+      117,
+      84,
+      103,
+      76,
+      74
+     ]
+    },
+    "pad_by_bm": {
+     "32": [
+      10496,
+      8064,
+      8224,
+      11936,
+      8128,
+      9856,
+      6560,
+      6368
+     ],
+     "64": [
+      11264,
+      8896,
+      8896,
+      12544,
+      9024,
+      10624,
+      7168,
+      6912
+     ],
+     "128": [
+      13696,
+      11008,
+      11136,
+      14976,
+      10752,
+      13184,
+      9728,
+      9472
+     ]
+    }
+   },
+   "predicted_us": {
+    "h_split": 4908.501,
+    "h32": 5747.149,
+    "h32x64": 4888.667,
+    "h64": 4918.351,
+    "h128": 6017.264,
+    "h32x64+comm": 4829.025,
+    "h64+comm": 4717.757
+   },
+   "predicted_rel_err": {
+    "h_split": -0.00386,
+    "h32": 0.01731,
+    "h32x64": 0.01986,
+    "h64": 0.04126,
+    "h128": 0.01924,
+    "h32x64+comm": 0.02417,
+    "h64+comm": 0.03068
+   },
+   "model": {
+    "pick": "h64+comm",
+    "pick_any": "h64+comm",
+    "pick_overrode_skipped": false,
+    "predicted_us": 4717.757,
+    "predicted_us_pick": 4717.757,
+    "us": 4577.312,
+    "accuracy_cos": 0.999639,
+    "select_argmin": "h64+comm",
+    "select_env_matches_prediction": true,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "64",
+     "WEAVE_GEMM2_CONFIG": "64",
+     "WEAVE_SCATTER_OWNER": "comm_only",
+     "WEAVE_SCATTER_STAGING": "smem"
+    }
+   },
+   "oracle": {
+    "arm": "h64+comm",
+    "us": 4577.312
+   },
+   "model_over_oracle": 1.0,
+   "regret": 0.0,
+   "model_over_compiled_default": 0.92892,
+   "model_over_hw_default": 0.92892,
+   "model_over_legacy": null,
+   "model_picked_best_variant": true,
+   "model_picked_oracle": true,
+   "spearman": 0.8929,
+   "runtime": {
+    "expected_variant": "h64+comm",
+    "expected_predicted_us": 4717.757,
+    "manual_keys": [],
+    "source": "costmodel",
+    "variant": "h64+comm",
+    "predicted_us": 4717.757,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "64",
+     "WEAVE_GEMM2_CONFIG": "64",
+     "WEAVE_SCATTER_OWNER": "comm_only",
+     "WEAVE_SCATTER_STAGING": "smem"
+    },
+    "source_ok": true,
+    "variant_matches": true,
+    "predicted_us_abs_delta": 0.0,
+    "overhead_us": 672.844,
+    "version_bump_ok": true,
+    "overhead_invalidated_us": 665.822,
+    "invalidated_variant": "h64+comm",
+    "invalidated_predicted_us": 4717.757,
+    "env_matches": true,
+    "ok": true
+   },
+   "wall_s": 1.1
+  },
+  {
+   "S": 6144,
+   "routing": "zipf:1.2",
+   "tokens_per_rank": 768,
+   "ref_rows": 64,
+   "legacy_bucket_S": null,
+   "arms": {
+    "h_split": {
+     "env": {},
+     "cos_vs_ref": 0.999642,
+     "finite": true,
+     "status": "ok",
+     "median_us": 6700.768
+    },
+    "h32": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "32"
+     },
+     "cos_vs_ref": 0.999642,
+     "finite": true,
+     "status": "ok",
+     "median_us": 7611.616
+    },
+    "h32x64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "64"
+     },
+     "cos_vs_ref": 0.999642,
+     "finite": true,
+     "status": "ok",
+     "median_us": 6524.144
+    },
+    "h64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64",
+      "WEAVE_GEMM2_CONFIG": "64"
+     },
+     "cos_vs_ref": 0.999642,
+     "finite": true,
+     "status": "ok",
+     "median_us": 6459.68
+    },
+    "h128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128",
+      "WEAVE_GEMM2_CONFIG": "128"
+     },
+     "cos_vs_ref": 0.999642,
+     "finite": true,
+     "status": "ok",
+     "median_us": 8092.496
+    },
+    "h32x64+comm": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "64",
+      "WEAVE_SCATTER_OWNER": "comm_only",
+      "WEAVE_SCATTER_STAGING": "smem"
+     },
+     "cos_vs_ref": 0.999642,
+     "finite": true,
+     "status": "ok",
+     "median_us": 6434.144
+    },
+    "h64+comm": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64",
+      "WEAVE_GEMM2_CONFIG": "64",
+      "WEAVE_SCATTER_OWNER": "comm_only",
+      "WEAVE_SCATTER_STAGING": "smem"
+     },
+     "cos_vs_ref": 0.999642,
+     "finite": true,
+     "status": "ok",
+     "median_us": 6176.648
+    },
+    "hw_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "h_split",
+     "cos_vs_ref": 0.999642,
+     "finite": true,
+     "median_us": 6700.768
+    },
+    "compiled_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "h_split",
+     "cos_vs_ref": 0.999642,
+     "finite": true,
+     "median_us": 6700.768
+    }
+   },
+   "routing_stats": {
+    "rank_rows": [
+     11061,
+     7337,
+     6781,
+     15052,
+     5494,
+     9246,
+     3321,
+     3148
+    ],
+    "total_slots": 61440,
+    "hot_expert_rows": [
+     3708,
+     4775,
+     2411,
+     5895,
+     1177,
+     1761,
+     386,
+     727
+    ],
+    "r_in": [
+     9694,
+     6418,
+     5904,
+     13164,
+     4820,
+     8085,
+     2914,
+     2706
+    ],
+    "u_in": [
+     4918,
+     4669,
+     3941,
+     5356,
+     3357,
+     4494,
+     2348,
+     2227
+    ],
+    "k_tiles_by_bm": {
+     "32": [
+      376,
+      256,
+      243,
+      504,
+      200,
+      325,
+      136,
+      129
+     ],
+     "64": [
+      208,
+      153,
+      145,
+      273,
+      122,
+      183,
+      91,
+      90
+     ],
+     "128": [
+      127,
+      104,
+      100,
+      162,
+      89,
+      118,
+      74,
+      72
+     ]
+    },
+    "pad_by_bm": {
+     "32": [
+      12032,
+      8192,
+      7776,
+      16128,
+      6400,
+      10400,
+      4352,
+      4128
+     ],
+     "64": [
+      13312,
+      9792,
+      9280,
+      17472,
+      7808,
+      11712,
+      5824,
+      5760
+     ],
+     "128": [
+      16256,
+      13312,
+      12800,
+      20736,
+      11392,
+      15104,
+      9472,
+      9216
+     ]
+    }
+   },
+   "predicted_us": {
+    "h_split": 6679.539,
+    "h32": 7845.674,
+    "h32x64": 6743.34,
+    "h64": 6783.426,
+    "h128": 8319.713,
+    "h32x64+comm": 6667.139,
+    "h64+comm": 6514.989
+   },
+   "predicted_rel_err": {
+    "h_split": -0.00317,
+    "h32": 0.03075,
+    "h32x64": 0.0336,
+    "h64": 0.05012,
+    "h128": 0.02808,
+    "h32x64+comm": 0.03621,
+    "h64+comm": 0.05478
+   },
+   "model": {
+    "pick": "h64+comm",
+    "pick_any": "h64+comm",
+    "pick_overrode_skipped": false,
+    "predicted_us": 6514.989,
+    "predicted_us_pick": 6514.989,
+    "us": 6176.648,
+    "accuracy_cos": 0.999642,
+    "select_argmin": "h64+comm",
+    "select_env_matches_prediction": true,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "64",
+     "WEAVE_GEMM2_CONFIG": "64",
+     "WEAVE_SCATTER_OWNER": "comm_only",
+     "WEAVE_SCATTER_STAGING": "smem"
+    }
+   },
+   "oracle": {
+    "arm": "h64+comm",
+    "us": 6176.648
+   },
+   "model_over_oracle": 1.0,
+   "regret": 0.0,
+   "model_over_compiled_default": 0.92178,
+   "model_over_hw_default": 0.92178,
+   "model_over_legacy": null,
+   "model_picked_best_variant": true,
+   "model_picked_oracle": true,
+   "spearman": 0.8571,
+   "runtime": {
+    "expected_variant": "h64+comm",
+    "expected_predicted_us": 6514.989,
+    "manual_keys": [],
+    "source": "costmodel",
+    "variant": "h64+comm",
+    "predicted_us": 6514.989,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "64",
+     "WEAVE_GEMM2_CONFIG": "64",
+     "WEAVE_SCATTER_OWNER": "comm_only",
+     "WEAVE_SCATTER_STAGING": "smem"
+    },
+    "source_ok": true,
+    "variant_matches": true,
+    "predicted_us_abs_delta": 0.0,
+    "overhead_us": 681.109,
+    "version_bump_ok": true,
+    "overhead_invalidated_us": 659.866,
+    "invalidated_variant": "h64+comm",
+    "invalidated_predicted_us": 6514.989,
+    "env_matches": true,
+    "ok": true
+   },
+   "wall_s": 1.36
+  },
+  {
+   "S": 6144,
+   "routing": "zipf:2.0",
+   "tokens_per_rank": 768,
+   "ref_rows": 64,
+   "legacy_bucket_S": null,
+   "arms": {
+    "h_split": {
+     "env": {},
+     "cos_vs_ref": 0.999641,
+     "finite": true,
+     "status": "ok",
+     "median_us": 7379.8
+    },
+    "h32": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "32"
+     },
+     "cos_vs_ref": 0.999641,
+     "finite": true,
+     "status": "ok",
+     "median_us": 8406.344
+    },
+    "h32x64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "64"
+     },
+     "cos_vs_ref": 0.999641,
+     "finite": true,
+     "status": "ok",
+     "median_us": 7262.024
+    },
+    "h64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64",
+      "WEAVE_GEMM2_CONFIG": "64"
+     },
+     "cos_vs_ref": 0.999641,
+     "finite": true,
+     "status": "ok",
+     "median_us": 7002.544
+    },
+    "h128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128",
+      "WEAVE_GEMM2_CONFIG": "128"
+     },
+     "cos_vs_ref": 0.999641,
+     "finite": true,
+     "status": "ok",
+     "median_us": 8571.824
+    },
+    "h32x64+comm": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "64",
+      "WEAVE_SCATTER_OWNER": "comm_only",
+      "WEAVE_SCATTER_STAGING": "smem"
+     },
+     "cos_vs_ref": 0.999641,
+     "finite": true,
+     "status": "ok",
+     "median_us": 7146.296
+    },
+    "h64+comm": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64",
+      "WEAVE_GEMM2_CONFIG": "64",
+      "WEAVE_SCATTER_OWNER": "comm_only",
+      "WEAVE_SCATTER_STAGING": "smem"
+     },
+     "cos_vs_ref": 0.999641,
+     "finite": true,
+     "status": "ok",
+     "median_us": 6759.304
+    },
+    "hw_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "h_split",
+     "cos_vs_ref": 0.999641,
+     "finite": true,
+     "median_us": 7379.8
+    },
+    "compiled_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "h_split",
+     "cos_vs_ref": 0.999641,
+     "finite": true,
+     "median_us": 7379.8
+    }
+   },
+   "routing_stats": {
+    "rank_rows": [
+     13549,
+     6763,
+     7651,
+     16592,
+     3815,
+     10336,
+     1292,
+     1442
+    ],
+    "total_slots": 61440,
+    "hot_expert_rows": [
+     5962,
+     6137,
+     4757,
+     6144,
+     1862,
+     3290,
+     312,
+     844
+    ],
+    "r_in": [
+     11876,
+     5919,
+     6662,
+     14538,
+     3336,
+     9029,
+     1124,
+     1246
+    ],
+    "u_in": [
+     5360,
+     5372,
+     4729,
+     5376,
+     2757,
+     4898,
+     1052,
+     1172
+    ],
+    "k_tiles_by_bm": {
+     "32": [
+      468,
+      253,
+      285,
+      556,
+      163,
+      364,
+      85,
+      88
+     ],
+     "64": [
+      261,
+      152,
+      169,
+      300,
+      105,
+      205,
+      69,
+      69
+     ],
+     "128": [
+      158,
+      103,
+      112,
+      172,
+      77,
+      126,
+      62,
+      60
+     ]
+    },
+    "pad_by_bm": {
+     "32": [
+      14976,
+      8096,
+      9120,
+      17792,
+      5216,
+      11648,
+      2720,
+      2816
+     ],
+     "64": [
+      16704,
+      9728,
+      10816,
+      19200,
+      6720,
+      13120,
+      4416,
+      4416
+     ],
+     "128": [
+      20224,
+      13184,
+      14336,
+      22016,
+      9856,
+      16128,
+      7936,
+      7680
+     ]
+    }
+   },
+   "predicted_us": {
+    "h_split": 7286.721,
+    "h32": 8589.984,
+    "h32x64": 7378.492,
+    "h64": 7359.5,
+    "h128": 8847.712,
+    "h32x64+comm": 7289.835,
+    "h64+comm": 7075.803
+   },
+   "predicted_rel_err": {
+    "h_split": -0.01261,
+    "h32": 0.02185,
+    "h32x64": 0.01604,
+    "h64": 0.05098,
+    "h128": 0.03219,
+    "h32x64+comm": 0.02009,
+    "h64+comm": 0.04682
+   },
+   "model": {
+    "pick": "h64+comm",
+    "pick_any": "h64+comm",
+    "pick_overrode_skipped": false,
+    "predicted_us": 7075.803,
+    "predicted_us_pick": 7075.803,
+    "us": 6759.304,
+    "accuracy_cos": 0.999641,
+    "select_argmin": "h64+comm",
+    "select_env_matches_prediction": true,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "64",
+     "WEAVE_GEMM2_CONFIG": "64",
+     "WEAVE_SCATTER_OWNER": "comm_only",
+     "WEAVE_SCATTER_STAGING": "smem"
+    }
+   },
+   "oracle": {
+    "arm": "h64+comm",
+    "us": 6759.304
+   },
+   "model_over_oracle": 1.0,
+   "regret": 0.0,
+   "model_over_compiled_default": 0.91592,
+   "model_over_hw_default": 0.91592,
+   "model_over_legacy": null,
+   "model_picked_best_variant": true,
+   "model_picked_oracle": true,
+   "spearman": 0.75,
+   "runtime": {
+    "expected_variant": "h64+comm",
+    "expected_predicted_us": 7075.803,
+    "manual_keys": [],
+    "source": "costmodel",
+    "variant": "h64+comm",
+    "predicted_us": 7075.803,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "64",
+     "WEAVE_GEMM2_CONFIG": "64",
+     "WEAVE_SCATTER_OWNER": "comm_only",
+     "WEAVE_SCATTER_STAGING": "smem"
+    },
+    "source_ok": true,
+    "variant_matches": true,
+    "predicted_us_abs_delta": 0.0,
+    "overhead_us": 681.74,
+    "version_bump_ok": true,
+    "overhead_invalidated_us": 665.966,
+    "invalidated_variant": "h64+comm",
+    "invalidated_predicted_us": 7075.803,
+    "env_matches": true,
+    "ok": true
+   },
+   "wall_s": 1.44
+  },
+  {
+   "S": 12288,
+   "routing": "zipf:0.7",
+   "tokens_per_rank": 1536,
+   "ref_rows": 64,
+   "legacy_bucket_S": null,
+   "arms": {
+    "h_split": {
+     "env": {},
+     "cos_vs_ref": 0.999634,
+     "finite": true,
+     "status": "ok",
+     "median_us": 8670.368
+    },
+    "h32": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "32"
+     },
+     "cos_vs_ref": 0.999634,
+     "finite": true,
+     "status": "ok",
+     "median_us": 10280.616
+    },
+    "h32x64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "64"
+     },
+     "cos_vs_ref": 0.999634,
+     "finite": true,
+     "status": "ok",
+     "median_us": 8756.304
+    },
+    "h64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64",
+      "WEAVE_GEMM2_CONFIG": "64"
+     },
+     "cos_vs_ref": 0.999634,
+     "finite": true,
+     "status": "ok",
+     "median_us": 8583.848
+    },
+    "h128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128",
+      "WEAVE_GEMM2_CONFIG": "128"
+     },
+     "cos_vs_ref": 0.999634,
+     "finite": true,
+     "status": "ok",
+     "median_us": 9332.8
+    },
+    "h32x64+comm": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "64",
+      "WEAVE_SCATTER_OWNER": "comm_only",
+      "WEAVE_SCATTER_STAGING": "smem"
+     },
+     "cos_vs_ref": 0.999634,
+     "finite": true,
+     "status": "ok",
+     "median_us": 8610.664
+    },
+    "h64+comm": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64",
+      "WEAVE_GEMM2_CONFIG": "64",
+      "WEAVE_SCATTER_OWNER": "comm_only",
+      "WEAVE_SCATTER_STAGING": "smem"
+     },
+     "cos_vs_ref": 0.999634,
+     "finite": true,
+     "status": "ok",
+     "median_us": 8249.512
+    },
+    "hw_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "h_split",
+     "cos_vs_ref": 0.999634,
+     "finite": true,
+     "median_us": 8670.368
+    },
+    "compiled_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "h_split",
+     "cos_vs_ref": 0.999634,
+     "finite": true,
+     "median_us": 8670.368
+    }
+   },
+   "routing_stats": {
+    "rank_rows": [
+     14233,
+     20015,
+     13984,
+     13224,
+     14904,
+     20625,
+     11418,
+     14477
+    ],
+    "total_slots": 122880,
+    "hot_expert_rows": [
+     2370,
+     2782,
+     1872,
+     1381,
+     1662,
+     5231,
+     880,
+     1963
+    ],
+    "r_in": [
+     12475,
+     17494,
+     12221,
+     11526,
+     13066,
+     18113,
+     9940,
+     12710
+    ],
+    "u_in": [
+     7726,
+     9051,
+     7602,
+     7422,
+     7911,
+     9344,
+     6736,
+     7731
+    ],
+    "k_tiles_by_bm": {
+     "32": [
+      477,
+      657,
+      464,
+      442,
+      499,
+      673,
+      391,
+      484
+     ],
+     "64": [
+      252,
+      347,
+      247,
+      235,
+      263,
+      350,
+      213,
+      258
+     ],
+     "128": [
+      138,
+      182,
+      133,
+      130,
+      147,
+      184,
+      116,
+      142
+     ]
+    },
+    "pad_by_bm": {
+     "32": [
+      15264,
+      21024,
+      14848,
+      14144,
+      15968,
+      21536,
+      12512,
+      15488
+     ],
+     "64": [
+      16128,
+      22208,
+      15808,
+      15040,
+      16832,
+      22400,
+      13632,
+      16512
+     ],
+     "128": [
+      17664,
+      23296,
+      17024,
+      16640,
+      18816,
+      23552,
+      14848,
+      18176
+     ]
+    }
+   },
+   "predicted_us": {
+    "h_split": 8753.448,
+    "h32": 10456.448,
+    "h32x64": 8928.492,
+    "h64": 8755.873,
+    "h128": 9548.177,
+    "h32x64+comm": 8789.436,
+    "h64+comm": 8419.352
+   },
+   "predicted_rel_err": {
+    "h_split": 0.00958,
+    "h32": 0.0171,
+    "h32x64": 0.01966,
+    "h64": 0.02004,
+    "h128": 0.02308,
+    "h32x64+comm": 0.02076,
+    "h64+comm": 0.02059
+   },
+   "model": {
+    "pick": "h64+comm",
+    "pick_any": "h64+comm",
+    "pick_overrode_skipped": false,
+    "predicted_us": 8419.352,
+    "predicted_us_pick": 8419.352,
+    "us": 8249.512,
+    "accuracy_cos": 0.999634,
+    "select_argmin": "h64+comm",
+    "select_env_matches_prediction": true,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "64",
+     "WEAVE_GEMM2_CONFIG": "64",
+     "WEAVE_SCATTER_OWNER": "comm_only",
+     "WEAVE_SCATTER_STAGING": "smem"
+    }
+   },
+   "oracle": {
+    "arm": "h64+comm",
+    "us": 8249.512
+   },
+   "model_over_oracle": 1.0,
+   "regret": 0.0,
+   "model_over_compiled_default": 0.95146,
+   "model_over_hw_default": 0.95146,
+   "model_over_legacy": null,
+   "model_picked_best_variant": true,
+   "model_picked_oracle": true,
+   "spearman": 0.8929,
+   "runtime": {
+    "expected_variant": "h64+comm",
+    "expected_predicted_us": 8419.352,
+    "manual_keys": [],
+    "source": "costmodel",
+    "variant": "h64+comm",
+    "predicted_us": 8419.352,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "64",
+     "WEAVE_GEMM2_CONFIG": "64",
+     "WEAVE_SCATTER_OWNER": "comm_only",
+     "WEAVE_SCATTER_STAGING": "smem"
+    },
+    "source_ok": true,
+    "variant_matches": true,
+    "predicted_us_abs_delta": 0.0,
+    "overhead_us": 685.667,
+    "version_bump_ok": true,
+    "overhead_invalidated_us": 681.205,
+    "invalidated_variant": "h64+comm",
+    "invalidated_predicted_us": 8419.352,
+    "env_matches": true,
+    "ok": true
+   },
+   "wall_s": 1.79
+  },
+  {
+   "S": 12288,
+   "routing": "zipf:1.2",
+   "tokens_per_rank": 1536,
+   "ref_rows": 64,
+   "legacy_bucket_S": null,
+   "arms": {
+    "h_split": {
+     "env": {},
+     "cos_vs_ref": 0.999634,
+     "finite": true,
+     "status": "ok",
+     "median_us": 12201.464
+    },
+    "h32": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "32"
+     },
+     "cos_vs_ref": 0.999634,
+     "finite": true,
+     "status": "ok",
+     "median_us": 14665.528
+    },
+    "h32x64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "64"
+     },
+     "cos_vs_ref": 0.999634,
+     "finite": true,
+     "status": "ok",
+     "median_us": 12559.256
+    },
+    "h64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64",
+      "WEAVE_GEMM2_CONFIG": "64"
+     },
+     "cos_vs_ref": 0.999634,
+     "finite": true,
+     "status": "ok",
+     "median_us": 12221.344
+    },
+    "h128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128",
+      "WEAVE_GEMM2_CONFIG": "128"
+     },
+     "cos_vs_ref": 0.999634,
+     "finite": true,
+     "status": "ok",
+     "median_us": 13626.88
+    },
+    "h32x64+comm": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "64",
+      "WEAVE_SCATTER_OWNER": "comm_only",
+      "WEAVE_SCATTER_STAGING": "smem"
+     },
+     "cos_vs_ref": 0.999634,
+     "finite": true,
+     "status": "ok",
+     "median_us": 12359.664
+    },
+    "h64+comm": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64",
+      "WEAVE_GEMM2_CONFIG": "64",
+      "WEAVE_SCATTER_OWNER": "comm_only",
+      "WEAVE_SCATTER_STAGING": "smem"
+     },
+     "cos_vs_ref": 0.999634,
+     "finite": true,
+     "status": "ok",
+     "median_us": 11780.768
+    },
+    "hw_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "h_split",
+     "cos_vs_ref": 0.999634,
+     "finite": true,
+     "median_us": 12201.464
+    },
+    "compiled_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "h_split",
+     "cos_vs_ref": 0.999634,
+     "finite": true,
+     "median_us": 12201.464
+    }
+   },
+   "routing_stats": {
+    "rank_rows": [
+     13686,
+     23713,
+     12567,
+     9822,
+     13672,
+     29673,
+     7021,
+     12726
+    ],
+    "total_slots": 122880,
+    "hot_expert_rows": [
+     5946,
+     7391,
+     4125,
+     2680,
+     3518,
+     11754,
+     1368,
+     4754
+    ],
+    "r_in": [
+     11964,
+     20729,
+     10953,
+     8564,
+     11970,
+     26013,
+     6146,
+     11153
+    ],
+    "u_in": [
+     8008,
+     9961,
+     7455,
+     6294,
+     7817,
+     10711,
+     4897,
+     7556
+    ],
+    "k_tiles_by_bm": {
+     "32": [
+      454,
+      772,
+      422,
+      336,
+      456,
+      955,
+      250,
+      423
+     ],
+     "64": [
+      241,
+      403,
+      230,
+      183,
+      242,
+      493,
+      142,
+      230
+     ],
+     "128": [
+      147,
+      224,
+      139,
+      112,
+      145,
+      269,
+      94,
+      138
+     ]
+    },
+    "pad_by_bm": {
+     "32": [
+      14528,
+      24704,
+      13504,
+      10752,
+      14592,
+      30560,
+      8000,
+      13536
+     ],
+     "64": [
+      15424,
+      25792,
+      14720,
+      11712,
+      15488,
+      31552,
+      9088,
+      14720
+     ],
+     "128": [
+      18816,
+      28672,
+      17792,
+      14336,
+      18560,
+      34432,
+      12032,
+      17664
+     ]
+    }
+   },
+   "predicted_us": {
+    "h_split": 12358.128,
+    "h32": 15024.537,
+    "h32x64": 12920.788,
+    "h64": 12589.585,
+    "h128": 13956.214,
+    "h32x64+comm": 12720.419,
+    "h64+comm": 12110.634
+   },
+   "predicted_rel_err": {
+    "h_split": 0.01284,
+    "h32": 0.02448,
+    "h32x64": 0.02879,
+    "h64": 0.03013,
+    "h128": 0.02417,
+    "h32x64+comm": 0.02919,
+    "h64+comm": 0.028
+   },
+   "model": {
+    "pick": "h64+comm",
+    "pick_any": "h64+comm",
+    "pick_overrode_skipped": false,
+    "predicted_us": 12110.634,
+    "predicted_us_pick": 12110.634,
+    "us": 11780.768,
+    "accuracy_cos": 0.999634,
+    "select_argmin": "h64+comm",
+    "select_env_matches_prediction": true,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "64",
+     "WEAVE_GEMM2_CONFIG": "64",
+     "WEAVE_SCATTER_OWNER": "comm_only",
+     "WEAVE_SCATTER_STAGING": "smem"
+    }
+   },
+   "oracle": {
+    "arm": "h64+comm",
+    "us": 11780.768
+   },
+   "model_over_oracle": 1.0,
+   "regret": 0.0,
+   "model_over_compiled_default": 0.96552,
+   "model_over_hw_default": 0.96552,
+   "model_over_legacy": null,
+   "model_picked_best_variant": true,
+   "model_picked_oracle": true,
+   "spearman": 1.0,
+   "runtime": {
+    "expected_variant": "h64+comm",
+    "expected_predicted_us": 12110.634,
+    "manual_keys": [],
+    "source": "costmodel",
+    "variant": "h64+comm",
+    "predicted_us": 12110.634,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "64",
+     "WEAVE_GEMM2_CONFIG": "64",
+     "WEAVE_SCATTER_OWNER": "comm_only",
+     "WEAVE_SCATTER_STAGING": "smem"
+    },
+    "source_ok": true,
+    "variant_matches": true,
+    "predicted_us_abs_delta": 0.0,
+    "overhead_us": 684.503,
+    "version_bump_ok": true,
+    "overhead_invalidated_us": 663.415,
+    "invalidated_variant": "h64+comm",
+    "invalidated_predicted_us": 12110.634,
+    "env_matches": true,
+    "ok": true
+   },
+   "wall_s": 2.31
+  },
+  {
+   "S": 12288,
+   "routing": "zipf:2.0",
+   "tokens_per_rank": 1536,
+   "ref_rows": 64,
+   "legacy_bucket_S": null,
+   "arms": {
+    "h_split": {
+     "env": {},
+     "cos_vs_ref": 0.999642,
+     "finite": true,
+     "status": "ok",
+     "median_us": 12796.352
+    },
+    "h32": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "32"
+     },
+     "cos_vs_ref": 0.999642,
+     "finite": true,
+     "status": "ok",
+     "median_us": 15096.816
+    },
+    "h32x64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "64"
+     },
+     "cos_vs_ref": 0.999642,
+     "finite": true,
+     "status": "ok",
+     "median_us": 13101.128
+    },
+    "h64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64",
+      "WEAVE_GEMM2_CONFIG": "64"
+     },
+     "cos_vs_ref": 0.999642,
+     "finite": true,
+     "status": "ok",
+     "median_us": 12514.048
+    },
+    "h128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128",
+      "WEAVE_GEMM2_CONFIG": "128"
+     },
+     "cos_vs_ref": 0.999642,
+     "finite": true,
+     "status": "ok",
+     "median_us": 14478.144
+    },
+    "h32x64+comm": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32",
+      "WEAVE_GEMM2_CONFIG": "64",
+      "WEAVE_SCATTER_OWNER": "comm_only",
+      "WEAVE_SCATTER_STAGING": "smem"
+     },
+     "cos_vs_ref": 0.999642,
+     "finite": true,
+     "status": "ok",
+     "median_us": 12919.792
+    },
+    "h64+comm": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64",
+      "WEAVE_GEMM2_CONFIG": "64",
+      "WEAVE_SCATTER_OWNER": "comm_only",
+      "WEAVE_SCATTER_STAGING": "smem"
+     },
+     "cos_vs_ref": 0.999642,
+     "finite": true,
+     "status": "ok",
+     "median_us": 12428.184
+    },
+    "hw_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "h_split",
+     "cos_vs_ref": 0.999642,
+     "finite": true,
+     "median_us": 12796.352
+    },
+    "compiled_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "h_split",
+     "cos_vs_ref": 0.999642,
+     "finite": true,
+     "median_us": 12796.352
+    }
+   },
+   "routing_stats": {
+    "rank_rows": [
+     14982,
+     26172,
+     13403,
+     7497,
+     14472,
+     30175,
+     3320,
+     12859
+    ],
+    "total_slots": 122880,
+    "hot_expert_rows": [
+     10980,
+     11918,
+     7938,
+     4445,
+     6523,
+     12288,
+     1550,
+     9451
+    ],
+    "r_in": [
+     13114,
+     22901,
+     11711,
+     6568,
+     12678,
+     26431,
+     2900,
+     11232
+    ],
+    "u_in": [
+     9967,
+     10702,
+     8619,
+     5594,
+     8786,
+     10752,
+     2681,
+     8994
+    ],
+    "k_tiles_by_bm": {
+     "32": [
+      514,
+      859,
+      464,
+      272,
+      492,
+      987,
+      148,
+      444
+     ],
+     "64": [
+      284,
+      456,
+      260,
+      162,
+      270,
+      521,
+      103,
+      249
+     ],
+     "128": [
+      171,
+      253,
+      158,
+      108,
+      163,
+      287,
+      81,
+      152
+     ]
+    },
+    "pad_by_bm": {
+     "32": [
+      16448,
+      27488,
+      14848,
+      8704,
+      15744,
+      31584,
+      4736,
+      14208
+     ],
+     "64": [
+      18176,
+      29184,
+      16640,
+      10368,
+      17280,
+      33344,
+      6592,
+      15936
+     ],
+     "128": [
+      21888,
+      32384,
+      20224,
+      13824,
+      20864,
+      36736,
+      10368,
+      19456
+     ]
+    }
+   },
+   "predicted_us": {
+    "h_split": 12775.676,
+    "h32": 15372.828,
+    "h32x64": 13225.291,
+    "h64": 12979.721,
+    "h128": 14816.959,
+    "h32x64+comm": 13039.618,
+    "h64+comm": 12489.641
+   },
+   "predicted_rel_err": {
+    "h_split": -0.00162,
+    "h32": 0.01828,
+    "h32x64": 0.00948,
+    "h64": 0.03721,
+    "h128": 0.0234,
+    "h32x64+comm": 0.00927,
+    "h64+comm": 0.00494
+   },
+   "model": {
+    "pick": "h64+comm",
+    "pick_any": "h64+comm",
+    "pick_overrode_skipped": false,
+    "predicted_us": 12489.641,
+    "predicted_us_pick": 12489.641,
+    "us": 12428.184,
+    "accuracy_cos": 0.999642,
+    "select_argmin": "h64+comm",
+    "select_env_matches_prediction": true,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "64",
+     "WEAVE_GEMM2_CONFIG": "64",
+     "WEAVE_SCATTER_OWNER": "comm_only",
+     "WEAVE_SCATTER_STAGING": "smem"
+    }
+   },
+   "oracle": {
+    "arm": "h64+comm",
+    "us": 12428.184
+   },
+   "model_over_oracle": 1.0,
+   "regret": 0.0,
+   "model_over_compiled_default": 0.97123,
+   "model_over_hw_default": 0.97123,
+   "model_over_legacy": null,
+   "model_picked_best_variant": true,
+   "model_picked_oracle": true,
+   "spearman": 0.9643,
+   "runtime": {
+    "expected_variant": "h64+comm",
+    "expected_predicted_us": 12489.641,
+    "manual_keys": [],
+    "source": "costmodel",
+    "variant": "h64+comm",
+    "predicted_us": 12489.641,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "64",
+     "WEAVE_GEMM2_CONFIG": "64",
+     "WEAVE_SCATTER_OWNER": "comm_only",
+     "WEAVE_SCATTER_STAGING": "smem"
+    },
+    "source_ok": true,
+    "variant_matches": true,
+    "predicted_us_abs_delta": 0.0,
+    "overhead_us": 682.231,
+    "version_bump_ok": true,
+    "overhead_invalidated_us": 665.971,
+    "invalidated_variant": "h64+comm",
+    "invalidated_predicted_us": 12489.641,
+    "env_matches": true,
+    "ok": true
+   },
+   "wall_s": 2.38
+  }
+ ],
+ "summary": {
+  "n_cells": 9,
+  "n_cells_with_model": 9,
+  "geomean_model_over_oracle": 1.00525,
+  "max_regret": 0.02222,
+  "model_best_variant_frac": 0.66667,
+  "model_oracle_frac": 0.66667,
+  "geomean_model_over_compiled_default": 0.8948,
+  "geomean_model_over_hw_default": 0.8948,
+  "geomean_model_over_legacy": null,
+  "n_cells_with_legacy": 0,
+  "n_variant_predictions": 63,
+  "pred_abs_rel_err_median": 0.02059,
+  "pred_abs_rel_err_p90": 0.05081,
+  "pred_signed_rel_err_median": 0.01966,
+  "spearman_median": 0.8929,
+  "spearman_min": 0.75,
+  "runtime_check_failures": 0,
+  "selector_overhead_us_median": 682.26,
+  "selector_overhead_invalidated_us_median": 665.822
+ }
+}

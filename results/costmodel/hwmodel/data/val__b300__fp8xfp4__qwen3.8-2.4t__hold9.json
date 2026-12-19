@@ -1,0 +1,5548 @@
+{
+ "schema": "weave_costmodel_bench/v1",
+ "hw": {
+  "cc_major": 10,
+  "cc_minor": 3,
+  "device_name": "NVIDIA B300",
+  "num_sms": 148,
+  "smem_per_sm": 233472,
+  "l2_bytes": 132644864,
+  "ep": 4,
+  "hw_id": "sm103_nvidia_b300_148sm_ep4",
+  "family": "blackwell"
+ },
+ "model": "qwen3.8-2.4t",
+ "dims": {
+  "E": 512,
+  "K": 10,
+  "H": 8192,
+  "I": 2048
+ },
+ "mma_type": "fp8xfp4",
+ "world": 4,
+ "op_profile": "op2_qwen3.8-2.4t_ep4.json",
+ "op_profile_hw_id": "sm103_nvidia_b300_148sm_ep4",
+ "op_profile_model": {
+  "E": 512,
+  "K": 10,
+  "H": 8192,
+  "I": 2048,
+  "shared": 0,
+  "mma_type": "fp8xfp4",
+  "ep": 4
+ },
+ "op_profile_ep_matches": true,
+ "op_profile_matches_runtime": true,
+ "base_env": {},
+ "variants": [
+  {
+   "name": "bm16",
+   "block_m": 16,
+   "block_m2": 16,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "16:8:256",
+    "WEAVE_GEMM2_CONFIG": "16:8:256"
+   },
+   "t0_us": 38.689,
+   "tau_us": 3.94653,
+   "tau_extra_us": 2.97011,
+   "tau_extra2_us": null,
+   "gamma_us": 0.0,
+   "psi_us": 0.1180936,
+   "dup_us": 0.0,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.5645,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.09164293924879681,
+    "max_abs_rel": 0.2203504881046142,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   }
+  },
+  {
+   "name": "bm32",
+   "block_m": 32,
+   "block_m2": 32,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "32:16:128",
+    "WEAVE_GEMM2_CONFIG": "32:16:128"
+   },
+   "t0_us": 34.987,
+   "tau_us": 4.21175,
+   "tau_extra_us": 3.758,
+   "tau_extra2_us": null,
+   "gamma_us": 0.00014,
+   "psi_us": 0.0232149,
+   "dup_us": 0.0,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.96,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.0630832748586983,
+    "max_abs_rel": 0.14093390391954932,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   }
+  },
+  {
+   "name": "bm64",
+   "block_m": 64,
+   "block_m2": 64,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64:16:128",
+    "WEAVE_GEMM2_CONFIG": "64:16:128"
+   },
+   "t0_us": 47.505,
+   "tau_us": 4.3557,
+   "tau_extra_us": 3.20984,
+   "tau_extra2_us": null,
+   "gamma_us": 0.031795,
+   "psi_us": 0.0229413,
+   "dup_us": 0.0006293,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.5397,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.035277345178242644,
+    "max_abs_rel": 0.07693541949635437,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm80",
+   "block_m": 80,
+   "block_m2": 80,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+    "WEAVE_GEMM2_CONFIG": "80:8:128:0:2"
+   },
+   "t0_us": 51.158,
+   "tau_us": 4.27651,
+   "tau_extra_us": 2.83812,
+   "tau_extra2_us": null,
+   "gamma_us": 0.031795,
+   "psi_us": 0.0229413,
+   "dup_us": 0.0006293,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.5546,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.03125713756702148,
+    "max_abs_rel": 0.09537217857041055,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm96",
+   "block_m": 96,
+   "block_m2": 96,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "96:16",
+    "WEAVE_GEMM2_CONFIG": "96:8"
+   },
+   "t0_us": 50.823,
+   "tau_us": 4.36927,
+   "tau_extra_us": 2.85441,
+   "tau_extra2_us": null,
+   "gamma_us": 0.031795,
+   "psi_us": 0.0229413,
+   "dup_us": 0.0006293,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.5074,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.03017290006808649,
+    "max_abs_rel": 0.0727268597570847,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm128",
+   "block_m": 128,
+   "block_m2": 128,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+    "WEAVE_GEMM2_CONFIG": "128:32:128:0:1"
+   },
+   "t0_us": 49.664,
+   "tau_us": 4.50209,
+   "tau_extra_us": 2.52619,
+   "tau_extra2_us": null,
+   "gamma_us": 0.031795,
+   "psi_us": 0.0229413,
+   "dup_us": 0.0006293,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.543,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.03398151991056458,
+    "max_abs_rel": 0.0783655494771293,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm192",
+   "block_m": 192,
+   "block_m2": 192,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "192:32",
+    "WEAVE_GEMM2_CONFIG": "192:32"
+   },
+   "t0_us": 56.242,
+   "tau_us": 5.93711,
+   "tau_extra_us": 4.49605,
+   "tau_extra2_us": null,
+   "gamma_us": 0.031795,
+   "psi_us": 0.0229413,
+   "dup_us": 0.0006293,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.4025,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.05654090121972801,
+    "max_abs_rel": 0.13450215265949778,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm240",
+   "block_m": 240,
+   "block_m2": 240,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "240:24",
+    "WEAVE_GEMM2_CONFIG": "240:8"
+   },
+   "t0_us": 55.202,
+   "tau_us": 6.08284,
+   "tau_extra_us": 5.43907,
+   "tau_extra2_us": null,
+   "gamma_us": 0.031795,
+   "psi_us": 0.0229413,
+   "dup_us": 0.0006293,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.4041,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.05937404696454178,
+    "max_abs_rel": 0.1424810712213242,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm64+rp2048",
+   "block_m": 64,
+   "block_m2": 64,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64:16:128",
+    "WEAVE_GEMM2_CONFIG": "64:16:128",
+    "WEAVE_REG_PULL_BYTES": "2048"
+   },
+   "t0_us": 52.477,
+   "tau_us": 4.06016,
+   "tau_extra_us": 3.4904,
+   "tau_extra2_us": null,
+   "gamma_us": 0.020806,
+   "psi_us": 0.0132171,
+   "dup_us": 0.0,
+   "imbal_us": 0.0063346,
+   "overlap_inv_p": 0.6583,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.04283761571039158,
+    "max_abs_rel": 0.10282846705515819,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm80+rp2048",
+   "block_m": 80,
+   "block_m2": 80,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+    "WEAVE_GEMM2_CONFIG": "80:8:128:0:2",
+    "WEAVE_REG_PULL_BYTES": "2048"
+   },
+   "t0_us": 52.832,
+   "tau_us": 4.05083,
+   "tau_extra_us": 3.23475,
+   "tau_extra2_us": null,
+   "gamma_us": 0.020806,
+   "psi_us": 0.0132171,
+   "dup_us": 0.0,
+   "imbal_us": 0.0021069,
+   "overlap_inv_p": 0.7089,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.03820963788751456,
+    "max_abs_rel": 0.09359518642957697,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm96+rp2048",
+   "block_m": 96,
+   "block_m2": 96,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "96:16",
+    "WEAVE_GEMM2_CONFIG": "96:8",
+    "WEAVE_REG_PULL_BYTES": "2048"
+   },
+   "t0_us": 52.93,
+   "tau_us": 4.25481,
+   "tau_extra_us": 3.30528,
+   "tau_extra2_us": null,
+   "gamma_us": 0.020806,
+   "psi_us": 0.0132171,
+   "dup_us": 0.0,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.6719,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.033049338050312946,
+    "max_abs_rel": 0.10197405535223307,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm128+rp2048",
+   "block_m": 128,
+   "block_m2": 128,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+    "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+    "WEAVE_REG_PULL_BYTES": "2048"
+   },
+   "t0_us": 52.827,
+   "tau_us": 4.26142,
+   "tau_extra_us": 3.15736,
+   "tau_extra2_us": null,
+   "gamma_us": 0.020806,
+   "psi_us": 0.0132171,
+   "dup_us": 0.0,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.7574,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.03178196191378171,
+    "max_abs_rel": 0.09036543911734636,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm192+rp2048",
+   "block_m": 192,
+   "block_m2": 192,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "192:32",
+    "WEAVE_GEMM2_CONFIG": "192:32",
+    "WEAVE_REG_PULL_BYTES": "2048"
+   },
+   "t0_us": 53.514,
+   "tau_us": 4.74318,
+   "tau_extra_us": 4.21393,
+   "tau_extra2_us": null,
+   "gamma_us": 0.020806,
+   "psi_us": 0.0132171,
+   "dup_us": 0.0,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.7374,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.04047698287706841,
+    "max_abs_rel": 0.07184280294383218,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm240+rp2048",
+   "block_m": 240,
+   "block_m2": 240,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "240:24",
+    "WEAVE_GEMM2_CONFIG": "240:8",
+    "WEAVE_REG_PULL_BYTES": "2048"
+   },
+   "t0_us": 48.106,
+   "tau_us": 5.01339,
+   "tau_extra_us": 4.75391,
+   "tau_extra2_us": null,
+   "gamma_us": 0.020806,
+   "psi_us": 0.0132171,
+   "dup_us": 0.0,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.8145,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.039667578168826545,
+    "max_abs_rel": 0.0870159744951729,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm256",
+   "block_m": 256,
+   "block_m2": 256,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "256:32",
+    "WEAVE_GEMM2_CONFIG": "256:32"
+   },
+   "t0_us": 42.552,
+   "tau_us": 6.18774,
+   "tau_extra_us": 6.18774,
+   "tau_extra2_us": null,
+   "gamma_us": 0.031795,
+   "psi_us": 0.0229413,
+   "dup_us": 0.0006293,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.6825,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.07742068629179466,
+    "max_abs_rel": 0.15704481183862257,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm64+bk256",
+   "block_m": 64,
+   "block_m2": 64,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64:16:256:0:1",
+    "WEAVE_GEMM2_CONFIG": "64:16:256:0:1"
+   },
+   "t0_us": 43.165,
+   "tau_us": 4.3472,
+   "tau_extra_us": 3.04184,
+   "tau_extra2_us": null,
+   "gamma_us": 0.031795,
+   "psi_us": 0.0229413,
+   "dup_us": 0.0006293,
+   "imbal_us": 0.0003036,
+   "overlap_inv_p": 0.6151,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.04408376720783355,
+    "max_abs_rel": 0.13237793228059086,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm128+rp1024",
+   "block_m": 128,
+   "block_m2": 128,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+    "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+    "WEAVE_REG_PULL_BYTES": "1024"
+   },
+   "t0_us": 62.19,
+   "tau_us": 4.39273,
+   "tau_extra_us": 3.19174,
+   "tau_extra2_us": null,
+   "gamma_us": 0.04642,
+   "psi_us": 0.0122487,
+   "dup_us": 0.0001306,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.3307,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.03351076613157575,
+    "max_abs_rel": 0.07641745950375804,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm32+rp4096",
+   "block_m": 32,
+   "block_m2": 32,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "32:16:128",
+    "WEAVE_GEMM2_CONFIG": "32:16:128",
+    "WEAVE_REG_PULL_BYTES": "4096"
+   },
+   "t0_us": 34.065,
+   "tau_us": 4.13336,
+   "tau_extra_us": 4.05795,
+   "tau_extra2_us": null,
+   "gamma_us": 3.4e-05,
+   "psi_us": 0.0,
+   "dup_us": 0.0,
+   "imbal_us": 0.0066279,
+   "overlap_inv_p": 0.91,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.08496605167140316,
+    "max_abs_rel": 0.1966774889584191,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   }
+  },
+  {
+   "name": "bm96+epi3+rp4096",
+   "block_m": 96,
+   "block_m2": 96,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "96:16:128:0:3",
+    "WEAVE_GEMM2_CONFIG": "96:8:128:0:3",
+    "WEAVE_REG_PULL_BYTES": "4096"
+   },
+   "t0_us": 48.843,
+   "tau_us": 4.09869,
+   "tau_extra_us": 3.57902,
+   "tau_extra2_us": null,
+   "gamma_us": 0.011964,
+   "psi_us": 0.0023434,
+   "dup_us": 0.0,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 1.0,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.03970021802467556,
+    "max_abs_rel": 0.09375556630137184,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2"
+    ]
+   }
+  },
+  {
+   "name": "bm192+rp2048+d128",
+   "block_m": 192,
+   "block_m2": 192,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "192:32",
+    "WEAVE_GEMM2_CONFIG": "192:32",
+    "WEAVE_REG_PULL_BYTES": "2048",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+   },
+   "t0_us": 54.215,
+   "tau_us": 4.8692,
+   "tau_extra_us": 4.01963,
+   "tau_extra2_us": null,
+   "gamma_us": 0.035152,
+   "psi_us": 0.0087954,
+   "dup_us": 0.0,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.4619,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.03965322434599755,
+    "max_abs_rel": 0.09607707327098816,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm192+s24+epi2+rp2048+d128",
+   "block_m": 192,
+   "block_m2": 192,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+    "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+    "WEAVE_REG_PULL_BYTES": "2048",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+   },
+   "t0_us": 53.583,
+   "tau_us": 4.57748,
+   "tau_extra_us": 3.33813,
+   "tau_extra2_us": null,
+   "gamma_us": 0.035152,
+   "psi_us": 0.0087954,
+   "dup_us": 0.0,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.5229,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.03703477420870977,
+    "max_abs_rel": 0.10894223051119274,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm192+s16+epi4+rp2048+d96",
+   "block_m": 192,
+   "block_m2": 192,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "192:16:128:6:4",
+    "WEAVE_GEMM2_CONFIG": "192:16:128:6:4",
+    "WEAVE_REG_PULL_BYTES": "2048",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "96"
+   },
+   "t0_us": 54.284,
+   "tau_us": 4.88268,
+   "tau_extra_us": 3.23272,
+   "tau_extra2_us": null,
+   "gamma_us": 0.039693,
+   "psi_us": 0.0311142,
+   "dup_us": 0.0065923,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.3794,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.03085833146960277,
+    "max_abs_rel": 0.08325521546987875,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm240+epi4+rp2048+d128",
+   "block_m": 240,
+   "block_m2": 240,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "240:24:128:0:4",
+    "WEAVE_GEMM2_CONFIG": "240:8:128:0:4",
+    "WEAVE_REG_PULL_BYTES": "2048",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+   },
+   "t0_us": 49.953,
+   "tau_us": 4.97932,
+   "tau_extra_us": 3.87091,
+   "tau_extra2_us": null,
+   "gamma_us": 0.035152,
+   "psi_us": 0.0087954,
+   "dup_us": 0.0,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.592,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.03521374063026652,
+    "max_abs_rel": 0.10171799505352375,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  },
+  {
+   "name": "bm192+d128",
+   "block_m": 192,
+   "block_m2": 192,
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "192:32",
+    "WEAVE_GEMM2_CONFIG": "192:32",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+   },
+   "t0_us": 53.434,
+   "tau_us": 5.9709,
+   "tau_extra_us": 4.79279,
+   "tau_extra2_us": null,
+   "gamma_us": 0.036979,
+   "psi_us": 0.0151285,
+   "dup_us": 0.0,
+   "imbal_us": 0.0,
+   "overlap_inv_p": 0.3507,
+   "fit": {
+    "n": 36,
+    "rms_rel": 0.058991599008245466,
+    "max_abs_rel": 0.1372278749331387,
+    "form": "roofline_pnorm",
+    "dropped": [
+     "tau_x2",
+     "gamma",
+     "psi",
+     "dup"
+    ]
+   }
+  }
+ ],
+ "op_profile_method": {
+  "design": "roofline",
+  "base_env_policy": "empty (comm knobs are per-step variants)",
+  "timing": "graph",
+  "rounds": 3,
+  "wall_s": 68.6,
+  "created_utc": "2026-12-02T19:32:56Z",
+  "weight_pass_lower_bound_us": 3.9948,
+  "pi_lb_in_us": 0.015126,
+  "pi_lb_out_us": 0.023571
+ },
+ "timing": "cuda_graph_replay_l2_flush, palindromic multi-arm windows x3, slowest rank per window",
+ "rounds": 3,
+ "seed": 20261126,
+ "check_runtime": true,
+ "legacy_envs_file": "",
+ "selector_wiring": {
+  "selection_has_variant": true,
+  "selection_has_predicted_us": true,
+  "select_accepts_hist_fn": true,
+  "select_accepts_feat_fn": true,
+  "select_launch_env_builds_hist_fn": true,
+  "select_launch_env_builds_feat_fn": true,
+  "non_tuning_env_has_costmodel_file": true
+ },
+ "cells": [
+  {
+   "S": 2048,
+   "routing": "zipf:0.7",
+   "tokens_per_rank": 512,
+   "ref_rows": 64,
+   "legacy_bucket_S": null,
+   "arms": {
+    "bm16": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "16:8:256",
+      "WEAVE_GEMM2_CONFIG": "16:8:256"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1319.656
+    },
+    "bm32": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32:16:128",
+      "WEAVE_GEMM2_CONFIG": "32:16:128"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 926.456
+    },
+    "bm64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:128",
+      "WEAVE_GEMM2_CONFIG": "64:16:128"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 759.792
+    },
+    "bm80": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "80:8:128:0:2"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 738.568
+    },
+    "bm96": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16",
+      "WEAVE_GEMM2_CONFIG": "96:8"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 719.344
+    },
+    "bm128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 727.52
+    },
+    "bm192": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 815.872
+    },
+    "bm240": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24",
+      "WEAVE_GEMM2_CONFIG": "240:8"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 829.184
+    },
+    "bm64+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:128",
+      "WEAVE_GEMM2_CONFIG": "64:16:128",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 717.048
+    },
+    "bm80+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "80:8:128:0:2",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 694.248
+    },
+    "bm96+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16",
+      "WEAVE_GEMM2_CONFIG": "96:8",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 687.144
+    },
+    "bm128+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 702.976
+    },
+    "bm192+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 729.904
+    },
+    "bm240+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24",
+      "WEAVE_GEMM2_CONFIG": "240:8",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 781.288
+    },
+    "bm256": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "256:32",
+      "WEAVE_GEMM2_CONFIG": "256:32"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 865.296
+    },
+    "bm64+bk256": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:256:0:1",
+      "WEAVE_GEMM2_CONFIG": "64:16:256:0:1"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 762.576
+    },
+    "bm128+rp1024": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+      "WEAVE_REG_PULL_BYTES": "1024"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 711.464
+    },
+    "bm32+rp4096": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32:16:128",
+      "WEAVE_GEMM2_CONFIG": "32:16:128",
+      "WEAVE_REG_PULL_BYTES": "4096"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 886.744
+    },
+    "bm96+epi3+rp4096": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16:128:0:3",
+      "WEAVE_GEMM2_CONFIG": "96:8:128:0:3",
+      "WEAVE_REG_PULL_BYTES": "4096"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 694.84
+    },
+    "bm192+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 727.128
+    },
+    "bm192+s24+epi2+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 726.112
+    },
+    "bm192+s16+epi4+rp2048+d96": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:16:128:6:4",
+      "WEAVE_GEMM2_CONFIG": "192:16:128:6:4",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "96"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 770.368
+    },
+    "bm240+epi4+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24:128:0:4",
+      "WEAVE_GEMM2_CONFIG": "240:8:128:0:4",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 785.432
+    },
+    "bm192+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 822.6
+    },
+    "hw_default": {
+     "env": {},
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "status": "ok",
+     "median_us": 741.96
+    },
+    "compiled_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "hw_default",
+     "cos_vs_ref": 0.994439,
+     "finite": true,
+     "median_us": 741.96
+    }
+   },
+   "routing_stats": {
+    "rank_rows": [
+     5123,
+     5321,
+     5705,
+     4331
+    ],
+    "total_slots": 20480,
+    "hot_expert_rows": [
+     900,
+     484,
+     602,
+     243
+    ],
+    "r_in": [
+     3848,
+     3963,
+     4276,
+     3227
+    ],
+    "u_in": [
+     1464,
+     1472,
+     1484,
+     1390
+    ],
+    "k_tiles_by_bm": {
+     "16": [
+      380,
+      389,
+      420,
+      326
+     ],
+     "32": [
+      217,
+      224,
+      235,
+      190
+     ],
+     "64": [
+      159,
+      161,
+      163,
+      148
+     ],
+     "80": [
+      151,
+      150,
+      155,
+      141
+     ],
+     "96": [
+      146,
+      143,
+      147,
+      135
+     ],
+     "128": [
+      140,
+      136,
+      139,
+      133
+     ],
+     "192": [
+      134,
+      133,
+      133,
+      129
+     ],
+     "240": [
+      132,
+      132,
+      132,
+      129
+     ],
+     "256": [
+      132,
+      131,
+      132,
+      128
+     ]
+    },
+    "pad_by_bm": {
+     "16": [
+      6080,
+      6224,
+      6720,
+      5216
+     ],
+     "32": [
+      6944,
+      7168,
+      7520,
+      6080
+     ],
+     "64": [
+      10176,
+      10304,
+      10432,
+      9472
+     ],
+     "80": [
+      12080,
+      12000,
+      12400,
+      11280
+     ],
+     "96": [
+      14016,
+      13728,
+      14112,
+      12960
+     ],
+     "128": [
+      17920,
+      17408,
+      17792,
+      17024
+     ],
+     "192": [
+      25728,
+      25536,
+      25536,
+      24768
+     ],
+     "240": [
+      31680,
+      31680,
+      31680,
+      30960
+     ],
+     "256": [
+      33792,
+      33536,
+      33792,
+      32768
+     ]
+    }
+   },
+   "predicted_us": {
+    "bm16": 1431.222,
+    "bm32": 1005.689,
+    "bm64": 761.025,
+    "bm80": 725.188,
+    "bm96": 703.334,
+    "bm128": 701.967,
+    "bm192": 853.343,
+    "bm240": 868.238,
+    "bm64+rp2048": 736.364,
+    "bm80+rp2048": 711.866,
+    "bm96+rp2048": 704.685,
+    "bm128+rp2048": 698.061,
+    "bm192+rp2048": 740.257,
+    "bm240+rp2048": 786.72,
+    "bm256": 937.66,
+    "bm64+bk256": 770.671,
+    "bm128+rp1024": 679.595,
+    "bm32+rp4096": 999.493,
+    "bm96+epi3+rp4096": 713.209,
+    "bm192+rp2048+d128": 724.233,
+    "bm192+s24+epi2+rp2048+d128": 698.21,
+    "bm192+s16+epi4+rp2048+d96": 724.664,
+    "bm240+epi4+rp2048+d128": 759.646,
+    "bm192+d128": 852.847
+   },
+   "predicted_rel_err": {
+    "bm16": 0.08454,
+    "bm32": 0.08552,
+    "bm64": 0.00162,
+    "bm80": -0.01812,
+    "bm96": -0.02226,
+    "bm128": -0.03512,
+    "bm192": 0.04593,
+    "bm240": 0.0471,
+    "bm64+rp2048": 0.02694,
+    "bm80+rp2048": 0.02538,
+    "bm96+rp2048": 0.02553,
+    "bm128+rp2048": -0.00699,
+    "bm192+rp2048": 0.01418,
+    "bm240+rp2048": 0.00695,
+    "bm256": 0.08363,
+    "bm64+bk256": 0.01062,
+    "bm128+rp1024": -0.04479,
+    "bm32+rp4096": 0.12715,
+    "bm96+epi3+rp4096": 0.02644,
+    "bm192+rp2048+d128": -0.00398,
+    "bm192+s24+epi2+rp2048+d128": -0.03843,
+    "bm192+s16+epi4+rp2048+d96": -0.05933,
+    "bm240+epi4+rp2048+d128": -0.03283,
+    "bm192+d128": 0.03677
+   },
+   "model": {
+    "pick": "bm128+rp1024",
+    "pick_any": "bm128+rp1024",
+    "pick_overrode_skipped": false,
+    "predicted_us": 679.595,
+    "predicted_us_pick": 679.595,
+    "us": 711.464,
+    "accuracy_cos": 0.994439,
+    "select_argmin": "bm128+rp1024",
+    "select_env_matches_prediction": true,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+     "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+     "WEAVE_REG_PULL_BYTES": "1024"
+    }
+   },
+   "oracle": {
+    "arm": "bm96+rp2048",
+    "us": 687.144
+   },
+   "model_over_oracle": 1.03539,
+   "regret": 0.03539,
+   "model_over_compiled_default": 0.9589,
+   "model_over_hw_default": 0.9589,
+   "model_over_legacy": null,
+   "model_picked_best_variant": false,
+   "model_picked_oracle": false,
+   "spearman": 0.893,
+   "runtime": {
+    "expected_variant": "bm128+rp1024",
+    "expected_predicted_us": 679.595,
+    "manual_keys": [],
+    "source": "costmodel",
+    "variant": "bm128+rp1024",
+    "predicted_us": 679.595,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+     "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+     "WEAVE_REG_PULL_BYTES": "1024"
+    },
+    "source_ok": true,
+    "variant_matches": true,
+    "predicted_us_abs_delta": 0.0,
+    "overhead_us": 62.253,
+    "version_bump_ok": true,
+    "overhead_invalidated_us": 66.723,
+    "invalidated_variant": "bm128+rp1024",
+    "invalidated_predicted_us": 679.595,
+    "env_matches": true,
+    "ok": true
+   },
+   "wall_s": 2.58
+  },
+  {
+   "S": 2048,
+   "routing": "zipf:1.2",
+   "tokens_per_rank": 512,
+   "ref_rows": 64,
+   "legacy_bucket_S": null,
+   "arms": {
+    "bm16": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "16:8:256",
+      "WEAVE_GEMM2_CONFIG": "16:8:256"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1423.584
+    },
+    "bm32": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32:16:128",
+      "WEAVE_GEMM2_CONFIG": "32:16:128"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1055.576
+    },
+    "bm64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:128",
+      "WEAVE_GEMM2_CONFIG": "64:16:128"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 837.208
+    },
+    "bm80": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "80:8:128:0:2"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 797.288
+    },
+    "bm96": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16",
+      "WEAVE_GEMM2_CONFIG": "96:8"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 778.544
+    },
+    "bm128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 783.152
+    },
+    "bm192": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 869.552
+    },
+    "bm240": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24",
+      "WEAVE_GEMM2_CONFIG": "240:8"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 864.376
+    },
+    "bm64+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:128",
+      "WEAVE_GEMM2_CONFIG": "64:16:128",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 795.64
+    },
+    "bm80+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "80:8:128:0:2",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 764.008
+    },
+    "bm96+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16",
+      "WEAVE_GEMM2_CONFIG": "96:8",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 763.184
+    },
+    "bm128+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 776.168
+    },
+    "bm192+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 800.808
+    },
+    "bm240+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24",
+      "WEAVE_GEMM2_CONFIG": "240:8",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 846.296
+    },
+    "bm256": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "256:32",
+      "WEAVE_GEMM2_CONFIG": "256:32"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 950.048
+    },
+    "bm64+bk256": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:256:0:1",
+      "WEAVE_GEMM2_CONFIG": "64:16:256:0:1"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 868.84
+    },
+    "bm128+rp1024": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+      "WEAVE_REG_PULL_BYTES": "1024"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 790.976
+    },
+    "bm32+rp4096": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32:16:128",
+      "WEAVE_GEMM2_CONFIG": "32:16:128",
+      "WEAVE_REG_PULL_BYTES": "4096"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1052.128
+    },
+    "bm96+epi3+rp4096": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16:128:0:3",
+      "WEAVE_GEMM2_CONFIG": "96:8:128:0:3",
+      "WEAVE_REG_PULL_BYTES": "4096"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 767.816
+    },
+    "bm192+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 801.776
+    },
+    "bm192+s24+epi2+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 800.376
+    },
+    "bm192+s16+epi4+rp2048+d96": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:16:128:6:4",
+      "WEAVE_GEMM2_CONFIG": "192:16:128:6:4",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "96"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 840.192
+    },
+    "bm240+epi4+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24:128:0:4",
+      "WEAVE_GEMM2_CONFIG": "240:8:128:0:4",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 851.752
+    },
+    "bm192+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 891.64
+    },
+    "hw_default": {
+     "env": {},
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "status": "ok",
+     "median_us": 823.584
+    },
+    "compiled_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "hw_default",
+     "cos_vs_ref": 0.994474,
+     "finite": true,
+     "median_us": 823.584
+    }
+   },
+   "routing_stats": {
+    "rank_rows": [
+     5235,
+     5765,
+     6195,
+     3285
+    ],
+    "total_slots": 20480,
+    "hot_expert_rows": [
+     1955,
+     1235,
+     1573,
+     483
+    ],
+    "r_in": [
+     3900,
+     4287,
+     4649,
+     2457
+    ],
+    "u_in": [
+     1528,
+     1508,
+     1519,
+     1283
+    ],
+    "k_tiles_by_bm": {
+     "16": [
+      397,
+      429,
+      455,
+      277
+     ],
+     "32": [
+      249,
+      264,
+      278,
+      191
+     ],
+     "64": [
+      184,
+      187,
+      192,
+      152
+     ],
+     "80": [
+      173,
+      170,
+      180,
+      146
+     ],
+     "96": [
+      164,
+      160,
+      169,
+      143
+     ],
+     "128": [
+      154,
+      151,
+      156,
+      135
+     ],
+     "192": [
+      144,
+      141,
+      145,
+      132
+     ],
+     "240": [
+      140,
+      138,
+      141,
+      130
+     ],
+     "256": [
+      139,
+      136,
+      140,
+      129
+     ]
+    },
+    "pad_by_bm": {
+     "16": [
+      6352,
+      6864,
+      7280,
+      4432
+     ],
+     "32": [
+      7968,
+      8448,
+      8896,
+      6112
+     ],
+     "64": [
+      11776,
+      11968,
+      12288,
+      9728
+     ],
+     "80": [
+      13840,
+      13600,
+      14400,
+      11680
+     ],
+     "96": [
+      15744,
+      15360,
+      16224,
+      13728
+     ],
+     "128": [
+      19712,
+      19328,
+      19968,
+      17280
+     ],
+     "192": [
+      27648,
+      27072,
+      27840,
+      25344
+     ],
+     "240": [
+      33600,
+      33120,
+      33840,
+      31200
+     ],
+     "256": [
+      35584,
+      34816,
+      35840,
+      33024
+     ]
+    }
+   },
+   "predicted_us": {
+    "bm16": 1534.885,
+    "bm32": 1167.855,
+    "bm64": 855.353,
+    "bm80": 798.603,
+    "bm96": 768.207,
+    "bm128": 748.8,
+    "bm192": 906.635,
+    "bm240": 918.442,
+    "bm64+rp2048": 840.442,
+    "bm80+rp2048": 796.197,
+    "bm96+rp2048": 779.964,
+    "bm128+rp2048": 756.45,
+    "bm192+rp2048": 795.268,
+    "bm240+rp2048": 835.711,
+    "bm256": 993.691,
+    "bm64+bk256": 861.837,
+    "bm128+rp1024": 735.156,
+    "bm32+rp4096": 1175.88,
+    "bm96+epi3+rp4096": 797.892,
+    "bm192+rp2048+d128": 774.87,
+    "bm192+s24+epi2+rp2048+d128": 742.285,
+    "bm192+s16+epi4+rp2048+d96": 766.559,
+    "bm240+epi4+rp2048+d128": 800.221,
+    "bm192+d128": 908.491
+   },
+   "predicted_rel_err": {
+    "bm16": 0.07818,
+    "bm32": 0.10637,
+    "bm64": 0.02167,
+    "bm80": 0.00165,
+    "bm96": -0.01328,
+    "bm128": -0.04386,
+    "bm192": 0.04265,
+    "bm240": 0.06255,
+    "bm64+rp2048": 0.05631,
+    "bm80+rp2048": 0.04213,
+    "bm96+rp2048": 0.02199,
+    "bm128+rp2048": -0.0254,
+    "bm192+rp2048": -0.00692,
+    "bm240+rp2048": -0.01251,
+    "bm256": 0.04594,
+    "bm64+bk256": -0.00806,
+    "bm128+rp1024": -0.07057,
+    "bm32+rp4096": 0.11762,
+    "bm96+epi3+rp4096": 0.03917,
+    "bm192+rp2048+d128": -0.03356,
+    "bm192+s24+epi2+rp2048+d128": -0.07258,
+    "bm192+s16+epi4+rp2048+d96": -0.08764,
+    "bm240+epi4+rp2048+d128": -0.0605,
+    "bm192+d128": 0.0189
+   },
+   "model": {
+    "pick": "bm128+rp1024",
+    "pick_any": "bm128+rp1024",
+    "pick_overrode_skipped": false,
+    "predicted_us": 735.156,
+    "predicted_us_pick": 735.156,
+    "us": 790.976,
+    "accuracy_cos": 0.994474,
+    "select_argmin": "bm128+rp1024",
+    "select_env_matches_prediction": true,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+     "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+     "WEAVE_REG_PULL_BYTES": "1024"
+    }
+   },
+   "oracle": {
+    "arm": "bm96+rp2048",
+    "us": 763.184
+   },
+   "model_over_oracle": 1.03642,
+   "regret": 0.03642,
+   "model_over_compiled_default": 0.96041,
+   "model_over_hw_default": 0.96041,
+   "model_over_legacy": null,
+   "model_picked_best_variant": false,
+   "model_picked_oracle": false,
+   "spearman": 0.7878,
+   "runtime": {
+    "expected_variant": "bm128+rp1024",
+    "expected_predicted_us": 735.156,
+    "manual_keys": [],
+    "source": "costmodel",
+    "variant": "bm128+rp1024",
+    "predicted_us": 735.156,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+     "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+     "WEAVE_REG_PULL_BYTES": "1024"
+    },
+    "source_ok": true,
+    "variant_matches": true,
+    "predicted_us_abs_delta": 0.0,
+    "overhead_us": 38.434,
+    "version_bump_ok": true,
+    "overhead_invalidated_us": 36.874,
+    "invalidated_variant": "bm128+rp1024",
+    "invalidated_predicted_us": 735.156,
+    "env_matches": true,
+    "ok": true
+   },
+   "wall_s": 1.61
+  },
+  {
+   "S": 2048,
+   "routing": "zipf:2.0",
+   "tokens_per_rank": 512,
+   "ref_rows": 64,
+   "legacy_bucket_S": null,
+   "arms": {
+    "bm16": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "16:8:256",
+      "WEAVE_GEMM2_CONFIG": "16:8:256"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1416.68
+    },
+    "bm32": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32:16:128",
+      "WEAVE_GEMM2_CONFIG": "32:16:128"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1014.792
+    },
+    "bm64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:128",
+      "WEAVE_GEMM2_CONFIG": "64:16:128"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 753.904
+    },
+    "bm80": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "80:8:128:0:2"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 687.144
+    },
+    "bm96": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16",
+      "WEAVE_GEMM2_CONFIG": "96:8"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 666.416
+    },
+    "bm128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 665.056
+    },
+    "bm192": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 717.328
+    },
+    "bm240": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24",
+      "WEAVE_GEMM2_CONFIG": "240:8"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 714.288
+    },
+    "bm64+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:128",
+      "WEAVE_GEMM2_CONFIG": "64:16:128",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 718.368
+    },
+    "bm80+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "80:8:128:0:2",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 660.792
+    },
+    "bm96+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16",
+      "WEAVE_GEMM2_CONFIG": "96:8",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 646.168
+    },
+    "bm128+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 639.464
+    },
+    "bm192+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 649.208
+    },
+    "bm240+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24",
+      "WEAVE_GEMM2_CONFIG": "240:8",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 676.36
+    },
+    "bm256": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "256:32",
+      "WEAVE_GEMM2_CONFIG": "256:32"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 769.784
+    },
+    "bm64+bk256": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:256:0:1",
+      "WEAVE_GEMM2_CONFIG": "64:16:256:0:1"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 739.624
+    },
+    "bm128+rp1024": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+      "WEAVE_REG_PULL_BYTES": "1024"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 653.304
+    },
+    "bm32+rp4096": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32:16:128",
+      "WEAVE_GEMM2_CONFIG": "32:16:128",
+      "WEAVE_REG_PULL_BYTES": "4096"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 983.576
+    },
+    "bm96+epi3+rp4096": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16:128:0:3",
+      "WEAVE_GEMM2_CONFIG": "96:8:128:0:3",
+      "WEAVE_REG_PULL_BYTES": "4096"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 642.576
+    },
+    "bm192+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 646.672
+    },
+    "bm192+s24+epi2+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 644.656
+    },
+    "bm192+s16+epi4+rp2048+d96": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:16:128:6:4",
+      "WEAVE_GEMM2_CONFIG": "192:16:128:6:4",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "96"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 682.512
+    },
+    "bm240+epi4+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24:128:0:4",
+      "WEAVE_GEMM2_CONFIG": "240:8:128:0:4",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 684.792
+    },
+    "bm192+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 719.864
+    },
+    "hw_default": {
+     "env": {},
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "status": "ok",
+     "median_us": 691.2
+    },
+    "compiled_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "hw_default",
+     "cos_vs_ref": 0.994536,
+     "finite": true,
+     "median_us": 691.2
+    }
+   },
+   "routing_stats": {
+    "rank_rows": [
+     4926,
+     6612,
+     6480,
+     2462
+    ],
+    "total_slots": 20480,
+    "hot_expert_rows": [
+     2048,
+     2000,
+     2045,
+     762
+    ],
+    "r_in": [
+     3678,
+     4965,
+     4851,
+     1827
+    ],
+    "u_in": [
+     1536,
+     1536,
+     1536,
+     1191
+    ],
+    "k_tiles_by_bm": {
+     "16": [
+      360,
+      477,
+      472,
+      229
+     ],
+     "32": [
+      213,
+      278,
+      271,
+      159
+     ],
+     "64": [
+      140,
+      180,
+      175,
+      124
+     ],
+     "80": [
+      125,
+      160,
+      156,
+      116
+     ],
+     "96": [
+      116,
+      147,
+      145,
+      113
+     ],
+     "128": [
+      104,
+      133,
+      128,
+      106
+     ],
+     "192": [
+      92,
+      117,
+      113,
+      103
+     ],
+     "240": [
+      87,
+      112,
+      108,
+      99
+     ],
+     "256": [
+      86,
+      111,
+      106,
+      98
+     ]
+    },
+    "pad_by_bm": {
+     "16": [
+      5760,
+      7632,
+      7552,
+      3664
+     ],
+     "32": [
+      6816,
+      8896,
+      8672,
+      5088
+     ],
+     "64": [
+      8960,
+      11520,
+      11200,
+      7936
+     ],
+     "80": [
+      10000,
+      12800,
+      12480,
+      9280
+     ],
+     "96": [
+      11136,
+      14112,
+      13920,
+      10848
+     ],
+     "128": [
+      13312,
+      17024,
+      16384,
+      13568
+     ],
+     "192": [
+      17664,
+      22464,
+      21696,
+      19776
+     ],
+     "240": [
+      20880,
+      26880,
+      25920,
+      23760
+     ],
+     "256": [
+      22016,
+      28416,
+      27136,
+      25088
+     ]
+    }
+   },
+   "predicted_us": {
+    "bm16": 1563.227,
+    "bm32": 1151.025,
+    "bm64": 782.948,
+    "bm80": 700.726,
+    "bm96": 661.45,
+    "bm128": 632.361,
+    "bm192": 734.861,
+    "bm240": 744.953,
+    "bm64+rp2048": 784.215,
+    "bm80+rp2048": 709.301,
+    "bm96+rp2048": 679.58,
+    "bm128+rp2048": 651.88,
+    "bm192+rp2048": 667.548,
+    "bm240+rp2048": 698.671,
+    "bm256": 831.118,
+    "bm64+bk256": 787.585,
+    "bm128+rp1024": 632.068,
+    "bm32+rp4096": 1174.731,
+    "bm96+epi3+rp4096": 704.435,
+    "bm192+rp2048+d128": 643.798,
+    "bm192+s24+epi2+rp2048+d128": 619.098,
+    "bm192+s16+epi4+rp2048+d96": 635.842,
+    "bm240+epi4+rp2048+d128": 664.457,
+    "bm192+d128": 737.157
+   },
+   "predicted_rel_err": {
+    "bm16": 0.10344,
+    "bm32": 0.13425,
+    "bm64": 0.03852,
+    "bm80": 0.01977,
+    "bm96": -0.00745,
+    "bm128": -0.04916,
+    "bm192": 0.02444,
+    "bm240": 0.04293,
+    "bm64+rp2048": 0.09166,
+    "bm80+rp2048": 0.07341,
+    "bm96+rp2048": 0.05171,
+    "bm128+rp2048": 0.01942,
+    "bm192+rp2048": 0.02825,
+    "bm240+rp2048": 0.03299,
+    "bm256": 0.07968,
+    "bm64+bk256": 0.06484,
+    "bm128+rp1024": -0.03251,
+    "bm32+rp4096": 0.19435,
+    "bm96+epi3+rp4096": 0.09627,
+    "bm192+rp2048+d128": -0.00444,
+    "bm192+s24+epi2+rp2048+d128": -0.03965,
+    "bm192+s16+epi4+rp2048+d96": -0.06838,
+    "bm240+epi4+rp2048+d128": -0.02969,
+    "bm192+d128": 0.02402
+   },
+   "model": {
+    "pick": "bm192+s24+epi2+rp2048+d128",
+    "pick_any": "bm192+s24+epi2+rp2048+d128",
+    "pick_overrode_skipped": false,
+    "predicted_us": 619.098,
+    "predicted_us_pick": 619.098,
+    "us": 644.656,
+    "accuracy_cos": 0.994536,
+    "select_argmin": "bm192+s24+epi2+rp2048+d128",
+    "select_env_matches_prediction": true,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+     "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+     "WEAVE_REG_PULL_BYTES": "2048",
+     "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+    }
+   },
+   "oracle": {
+    "arm": "bm128+rp2048",
+    "us": 639.464
+   },
+   "model_over_oracle": 1.00812,
+   "regret": 0.00812,
+   "model_over_compiled_default": 0.93266,
+   "model_over_hw_default": 0.93266,
+   "model_over_legacy": null,
+   "model_picked_best_variant": false,
+   "model_picked_oracle": false,
+   "spearman": 0.82,
+   "runtime": {
+    "expected_variant": "bm192+s24+epi2+rp2048+d128",
+    "expected_predicted_us": 619.098,
+    "manual_keys": [],
+    "source": "costmodel",
+    "variant": "bm192+s24+epi2+rp2048+d128",
+    "predicted_us": 619.098,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+     "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+     "WEAVE_REG_PULL_BYTES": "2048",
+     "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+    },
+    "source_ok": true,
+    "variant_matches": true,
+    "predicted_us_abs_delta": 0.0,
+    "overhead_us": 37.31,
+    "version_bump_ok": true,
+    "overhead_invalidated_us": 38.044,
+    "invalidated_variant": "bm192+s24+epi2+rp2048+d128",
+    "invalidated_predicted_us": 619.098,
+    "env_matches": true,
+    "ok": true
+   },
+   "wall_s": 0.93
+  },
+  {
+   "S": 6144,
+   "routing": "zipf:0.7",
+   "tokens_per_rank": 1536,
+   "ref_rows": 64,
+   "legacy_bucket_S": null,
+   "arms": {
+    "bm16": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "16:8:256",
+      "WEAVE_GEMM2_CONFIG": "16:8:256"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 3981.064
+    },
+    "bm32": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32:16:128",
+      "WEAVE_GEMM2_CONFIG": "32:16:128"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2500.656
+    },
+    "bm64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:128",
+      "WEAVE_GEMM2_CONFIG": "64:16:128"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1489.176
+    },
+    "bm80": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "80:8:128:0:2"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1296.384
+    },
+    "bm96": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16",
+      "WEAVE_GEMM2_CONFIG": "96:8"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1188.424
+    },
+    "bm128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1112.216
+    },
+    "bm192": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1202.712
+    },
+    "bm240": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24",
+      "WEAVE_GEMM2_CONFIG": "240:8"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1189.176
+    },
+    "bm64+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:128",
+      "WEAVE_GEMM2_CONFIG": "64:16:128",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1417.016
+    },
+    "bm80+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "80:8:128:0:2",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1251.08
+    },
+    "bm96+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16",
+      "WEAVE_GEMM2_CONFIG": "96:8",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1180.696
+    },
+    "bm128+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1099.328
+    },
+    "bm192+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1121.048
+    },
+    "bm240+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24",
+      "WEAVE_GEMM2_CONFIG": "240:8",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1171.032
+    },
+    "bm256": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "256:32",
+      "WEAVE_GEMM2_CONFIG": "256:32"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1380.392
+    },
+    "bm64+bk256": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:256:0:1",
+      "WEAVE_GEMM2_CONFIG": "64:16:256:0:1"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1512.416
+    },
+    "bm128+rp1024": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+      "WEAVE_REG_PULL_BYTES": "1024"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1136.488
+    },
+    "bm32+rp4096": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32:16:128",
+      "WEAVE_GEMM2_CONFIG": "32:16:128",
+      "WEAVE_REG_PULL_BYTES": "4096"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2720.56
+    },
+    "bm96+epi3+rp4096": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16:128:0:3",
+      "WEAVE_GEMM2_CONFIG": "96:8:128:0:3",
+      "WEAVE_REG_PULL_BYTES": "4096"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1214.712
+    },
+    "bm192+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1126.944
+    },
+    "bm192+s24+epi2+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1114.104
+    },
+    "bm192+s16+epi4+rp2048+d96": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:16:128:6:4",
+      "WEAVE_GEMM2_CONFIG": "192:16:128:6:4",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "96"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1155.224
+    },
+    "bm240+epi4+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24:128:0:4",
+      "WEAVE_GEMM2_CONFIG": "240:8:128:0:4",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1179.656
+    },
+    "bm192+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1230.24
+    },
+    "hw_default": {
+     "env": {},
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1226.84
+    },
+    "compiled_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "hw_default",
+     "cos_vs_ref": 0.994659,
+     "finite": true,
+     "median_us": 1226.84
+    }
+   },
+   "routing_stats": {
+    "rank_rows": [
+     16437,
+     18140,
+     15908,
+     10955
+    ],
+    "total_slots": 61440,
+    "hot_expert_rows": [
+     1850,
+     2587,
+     855,
+     476
+    ],
+    "r_in": [
+     12361,
+     13606,
+     11933,
+     8173
+    ],
+    "u_in": [
+     4439,
+     4491,
+     4385,
+     3975
+    ],
+    "k_tiles_by_bm": {
+     "16": [
+      1090,
+      1196,
+      1054,
+      740
+     ],
+     "32": [
+      580,
+      630,
+      562,
+      404
+     ],
+     "64": [
+      315,
+      335,
+      307,
+      220
+     ],
+     "80": [
+      260,
+      282,
+      249,
+      192
+     ],
+     "96": [
+      230,
+      248,
+      221,
+      171
+     ],
+     "128": [
+      193,
+      204,
+      187,
+      150
+     ],
+     "192": [
+      159,
+      173,
+      161,
+      136
+     ],
+     "240": [
+      150,
+      160,
+      149,
+      134
+     ],
+     "256": [
+      149,
+      154,
+      148,
+      132
+     ]
+    },
+    "pad_by_bm": {
+     "16": [
+      17440,
+      19136,
+      16864,
+      11840
+     ],
+     "32": [
+      18560,
+      20160,
+      17984,
+      12928
+     ],
+     "64": [
+      20160,
+      21440,
+      19648,
+      14080
+     ],
+     "80": [
+      20800,
+      22560,
+      19920,
+      15360
+     ],
+     "96": [
+      22080,
+      23808,
+      21216,
+      16416
+     ],
+     "128": [
+      24704,
+      26112,
+      23936,
+      19200
+     ],
+     "192": [
+      30528,
+      33216,
+      30912,
+      26112
+     ],
+     "240": [
+      36000,
+      38400,
+      35760,
+      32160
+     ],
+     "256": [
+      38144,
+      39424,
+      37888,
+      33792
+     ]
+    }
+   },
+   "predicted_us": {
+    "bm16": 3782.669,
+    "bm32": 2550.555,
+    "bm64": 1480.097,
+    "bm80": 1293.276,
+    "bm96": 1189.124,
+    "bm128": 1110.188,
+    "bm192": 1167.712,
+    "bm240": 1160.012,
+    "bm64+rp2048": 1466.154,
+    "bm80+rp2048": 1283.603,
+    "bm96+rp2048": 1186.602,
+    "bm128+rp2048": 1099.397,
+    "bm192+rp2048": 1097.438,
+    "bm240+rp2048": 1140.708,
+    "bm256": 1365.48,
+    "bm64+bk256": 1509.001,
+    "bm128+rp1024": 1136.37,
+    "bm32+rp4096": 2610.893,
+    "bm96+epi3+rp4096": 1230.509,
+    "bm192+rp2048+d128": 1078.707,
+    "bm192+s24+epi2+rp2048+d128": 1069.726,
+    "bm192+s16+epi4+rp2048+d96": 1160.648,
+    "bm240+epi4+rp2048+d128": 1135.288,
+    "bm192+d128": 1168.903
+   },
+   "predicted_rel_err": {
+    "bm16": -0.04983,
+    "bm32": 0.01995,
+    "bm64": -0.0061,
+    "bm80": -0.0024,
+    "bm96": 0.00059,
+    "bm128": -0.00182,
+    "bm192": -0.0291,
+    "bm240": -0.02452,
+    "bm64+rp2048": 0.03468,
+    "bm80+rp2048": 0.026,
+    "bm96+rp2048": 0.005,
+    "bm128+rp2048": 6e-05,
+    "bm192+rp2048": -0.02106,
+    "bm240+rp2048": -0.0259,
+    "bm256": -0.0108,
+    "bm64+bk256": -0.00226,
+    "bm128+rp1024": -0.0001,
+    "bm32+rp4096": -0.04031,
+    "bm96+epi3+rp4096": 0.013,
+    "bm192+rp2048+d128": -0.0428,
+    "bm192+s24+epi2+rp2048+d128": -0.03983,
+    "bm192+s16+epi4+rp2048+d96": 0.0047,
+    "bm240+epi4+rp2048+d128": -0.03761,
+    "bm192+d128": -0.04986
+   },
+   "model": {
+    "pick": "bm192+s24+epi2+rp2048+d128",
+    "pick_any": "bm192+s24+epi2+rp2048+d128",
+    "pick_overrode_skipped": false,
+    "predicted_us": 1069.726,
+    "predicted_us_pick": 1069.726,
+    "us": 1114.104,
+    "accuracy_cos": 0.994659,
+    "select_argmin": "bm192+s24+epi2+rp2048+d128",
+    "select_env_matches_prediction": true,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+     "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+     "WEAVE_REG_PULL_BYTES": "2048",
+     "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+    }
+   },
+   "oracle": {
+    "arm": "bm128+rp2048",
+    "us": 1099.328
+   },
+   "model_over_oracle": 1.01344,
+   "regret": 0.01344,
+   "model_over_compiled_default": 0.90811,
+   "model_over_hw_default": 0.90811,
+   "model_over_legacy": null,
+   "model_picked_best_variant": false,
+   "model_picked_oracle": false,
+   "spearman": 0.96,
+   "runtime": {
+    "expected_variant": "bm192+s24+epi2+rp2048+d128",
+    "expected_predicted_us": 1069.726,
+    "manual_keys": [],
+    "source": "costmodel",
+    "variant": "bm192+s24+epi2+rp2048+d128",
+    "predicted_us": 1069.726,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+     "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+     "WEAVE_REG_PULL_BYTES": "2048",
+     "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+    },
+    "source_ok": true,
+    "variant_matches": true,
+    "predicted_us_abs_delta": 0.0,
+    "overhead_us": 36.606,
+    "version_bump_ok": true,
+    "overhead_invalidated_us": 40.638,
+    "invalidated_variant": "bm192+s24+epi2+rp2048+d128",
+    "invalidated_predicted_us": 1069.726,
+    "env_matches": true,
+    "ok": true
+   },
+   "wall_s": 1.53
+  },
+  {
+   "S": 6144,
+   "routing": "zipf:1.2",
+   "tokens_per_rank": 1536,
+   "ref_rows": 64,
+   "legacy_bucket_S": null,
+   "arms": {
+    "bm16": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "16:8:256",
+      "WEAVE_GEMM2_CONFIG": "16:8:256"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 4611.088
+    },
+    "bm32": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32:16:128",
+      "WEAVE_GEMM2_CONFIG": "32:16:128"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2983.936
+    },
+    "bm64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:128",
+      "WEAVE_GEMM2_CONFIG": "64:16:128"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1834.512
+    },
+    "bm80": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "80:8:128:0:2"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1603.568
+    },
+    "bm96": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16",
+      "WEAVE_GEMM2_CONFIG": "96:8"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1466.4
+    },
+    "bm128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1346.928
+    },
+    "bm192": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1404.944
+    },
+    "bm240": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24",
+      "WEAVE_GEMM2_CONFIG": "240:8"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1412.608
+    },
+    "bm64+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:128",
+      "WEAVE_GEMM2_CONFIG": "64:16:128",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1710.528
+    },
+    "bm80+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "80:8:128:0:2",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1490.976
+    },
+    "bm96+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16",
+      "WEAVE_GEMM2_CONFIG": "96:8",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1388.544
+    },
+    "bm128+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1312.768
+    },
+    "bm192+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1301.6
+    },
+    "bm240+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24",
+      "WEAVE_GEMM2_CONFIG": "240:8",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1373.184
+    },
+    "bm256": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "256:32",
+      "WEAVE_GEMM2_CONFIG": "256:32"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1647.616
+    },
+    "bm64+bk256": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:256:0:1",
+      "WEAVE_GEMM2_CONFIG": "64:16:256:0:1"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1765.424
+    },
+    "bm128+rp1024": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+      "WEAVE_REG_PULL_BYTES": "1024"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1340.464
+    },
+    "bm32+rp4096": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32:16:128",
+      "WEAVE_GEMM2_CONFIG": "32:16:128",
+      "WEAVE_REG_PULL_BYTES": "4096"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2861.088
+    },
+    "bm96+epi3+rp4096": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16:128:0:3",
+      "WEAVE_GEMM2_CONFIG": "96:8:128:0:3",
+      "WEAVE_REG_PULL_BYTES": "4096"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1431.6
+    },
+    "bm192+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1350.72
+    },
+    "bm192+s24+epi2+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1341.008
+    },
+    "bm192+s16+epi4+rp2048+d96": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:16:128:6:4",
+      "WEAVE_GEMM2_CONFIG": "192:16:128:6:4",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "96"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1369.664
+    },
+    "bm240+epi4+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24:128:0:4",
+      "WEAVE_GEMM2_CONFIG": "240:8:128:0:4",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1396.24
+    },
+    "bm192+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1444.8
+    },
+    "hw_default": {
+     "env": {},
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1418.288
+    },
+    "compiled_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "hw_default",
+     "cos_vs_ref": 0.994676,
+     "finite": true,
+     "median_us": 1418.288
+    }
+   },
+   "routing_stats": {
+    "rank_rows": [
+     18398,
+     21833,
+     14740,
+     6469
+    ],
+    "total_slots": 61440,
+    "hot_expert_rows": [
+     4775,
+     5895,
+     1761,
+     727
+    ],
+    "r_in": [
+     13868,
+     16338,
+     11049,
+     4822
+    ],
+    "u_in": [
+     4578,
+     4604,
+     4386,
+     3161
+    ],
+    "k_tiles_by_bm": {
+     "16": [
+      1208,
+      1424,
+      981,
+      462
+     ],
+     "32": [
+      632,
+      747,
+      525,
+      265
+     ],
+     "64": [
+      361,
+      418,
+      305,
+      181
+     ],
+     "80": [
+      310,
+      354,
+      264,
+      164
+     ],
+     "96": [
+      273,
+      314,
+      242,
+      155
+     ],
+     "128": [
+      231,
+      262,
+      207,
+      146
+     ],
+     "192": [
+      192,
+      212,
+      177,
+      137
+     ],
+     "240": [
+      179,
+      195,
+      161,
+      135
+     ],
+     "256": [
+      175,
+      189,
+      159,
+      133
+     ]
+    },
+    "pad_by_bm": {
+     "16": [
+      19328,
+      22784,
+      15696,
+      7392
+     ],
+     "32": [
+      20224,
+      23904,
+      16800,
+      8480
+     ],
+     "64": [
+      23104,
+      26752,
+      19520,
+      11584
+     ],
+     "80": [
+      24800,
+      28320,
+      21120,
+      13120
+     ],
+     "96": [
+      26208,
+      30144,
+      23232,
+      14880
+     ],
+     "128": [
+      29568,
+      33536,
+      26496,
+      18688
+     ],
+     "192": [
+      36864,
+      40704,
+      33984,
+      26304
+     ],
+     "240": [
+      42960,
+      46800,
+      38640,
+      32400
+     ],
+     "256": [
+      44800,
+      48384,
+      40704,
+      34048
+     ]
+    }
+   },
+   "predicted_us": {
+    "bm16": 4454.426,
+    "bm32": 2992.366,
+    "bm64": 1777.766,
+    "bm80": 1538.384,
+    "bm96": 1413.856,
+    "bm128": 1306.173,
+    "bm192": 1368.658,
+    "bm240": 1373.274,
+    "bm64+rp2048": 1793.493,
+    "bm80+rp2048": 1555.553,
+    "bm96+rp2048": 1435.089,
+    "bm128+rp2048": 1325.73,
+    "bm192+rp2048": 1304.163,
+    "bm240+rp2048": 1359.009,
+    "bm256": 1641.149,
+    "bm64+bk256": 1806.603,
+    "bm128+rp1024": 1360.452,
+    "bm32+rp4096": 3101.098,
+    "bm96+epi3+rp4096": 1511.172,
+    "bm192+rp2048+d128": 1277.689,
+    "bm192+s24+epi2+rp2048+d128": 1257.092,
+    "bm192+s16+epi4+rp2048+d96": 1354.207,
+    "bm240+epi4+rp2048+d128": 1335.908,
+    "bm192+d128": 1380.444
+   },
+   "predicted_rel_err": {
+    "bm16": -0.03398,
+    "bm32": 0.00282,
+    "bm64": -0.03093,
+    "bm80": -0.04065,
+    "bm96": -0.03583,
+    "bm128": -0.03026,
+    "bm192": -0.02583,
+    "bm240": -0.02784,
+    "bm64+rp2048": 0.0485,
+    "bm80+rp2048": 0.04331,
+    "bm96+rp2048": 0.03352,
+    "bm128+rp2048": 0.00987,
+    "bm192+rp2048": 0.00197,
+    "bm240+rp2048": -0.01032,
+    "bm256": -0.00393,
+    "bm64+bk256": 0.02333,
+    "bm128+rp1024": 0.01491,
+    "bm32+rp4096": 0.08389,
+    "bm96+epi3+rp4096": 0.05558,
+    "bm192+rp2048+d128": -0.05407,
+    "bm192+s24+epi2+rp2048+d128": -0.06258,
+    "bm192+s16+epi4+rp2048+d96": -0.01129,
+    "bm240+epi4+rp2048+d128": -0.04321,
+    "bm192+d128": -0.04454
+   },
+   "model": {
+    "pick": "bm192+s24+epi2+rp2048+d128",
+    "pick_any": "bm192+s24+epi2+rp2048+d128",
+    "pick_overrode_skipped": false,
+    "predicted_us": 1257.092,
+    "predicted_us_pick": 1257.092,
+    "us": 1341.008,
+    "accuracy_cos": 0.994676,
+    "select_argmin": "bm192+s24+epi2+rp2048+d128",
+    "select_env_matches_prediction": true,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+     "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+     "WEAVE_REG_PULL_BYTES": "2048",
+     "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+    }
+   },
+   "oracle": {
+    "arm": "bm192+rp2048",
+    "us": 1301.6
+   },
+   "model_over_oracle": 1.03028,
+   "regret": 0.03028,
+   "model_over_compiled_default": 0.94551,
+   "model_over_hw_default": 0.94551,
+   "model_over_legacy": null,
+   "model_picked_best_variant": false,
+   "model_picked_oracle": false,
+   "spearman": 0.9391,
+   "runtime": {
+    "expected_variant": "bm192+s24+epi2+rp2048+d128",
+    "expected_predicted_us": 1257.092,
+    "manual_keys": [],
+    "source": "costmodel",
+    "variant": "bm192+s24+epi2+rp2048+d128",
+    "predicted_us": 1257.092,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+     "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+     "WEAVE_REG_PULL_BYTES": "2048",
+     "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+    },
+    "source_ok": true,
+    "variant_matches": true,
+    "predicted_us_abs_delta": 0.0,
+    "overhead_us": 35.915,
+    "version_bump_ok": true,
+    "overhead_invalidated_us": 38.58,
+    "invalidated_variant": "bm192+s24+epi2+rp2048+d128",
+    "invalidated_predicted_us": 1257.092,
+    "env_matches": true,
+    "ok": true
+   },
+   "wall_s": 1.39
+  },
+  {
+   "S": 6144,
+   "routing": "zipf:2.0",
+   "tokens_per_rank": 1536,
+   "ref_rows": 64,
+   "legacy_bucket_S": null,
+   "arms": {
+    "bm16": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "16:8:256",
+      "WEAVE_GEMM2_CONFIG": "16:8:256"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 5022.096
+    },
+    "bm32": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32:16:128",
+      "WEAVE_GEMM2_CONFIG": "32:16:128"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 3350.016
+    },
+    "bm64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:128",
+      "WEAVE_GEMM2_CONFIG": "64:16:128"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2055.68
+    },
+    "bm80": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "80:8:128:0:2"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1768.96
+    },
+    "bm96": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16",
+      "WEAVE_GEMM2_CONFIG": "96:8"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1603.088
+    },
+    "bm128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1491.024
+    },
+    "bm192": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1540.144
+    },
+    "bm240": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24",
+      "WEAVE_GEMM2_CONFIG": "240:8"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1538.688
+    },
+    "bm64+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:128",
+      "WEAVE_GEMM2_CONFIG": "64:16:128",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1896.88
+    },
+    "bm80+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "80:8:128:0:2",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1657.888
+    },
+    "bm96+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16",
+      "WEAVE_GEMM2_CONFIG": "96:8",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1519.2
+    },
+    "bm128+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1427.968
+    },
+    "bm192+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1424.464
+    },
+    "bm240+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24",
+      "WEAVE_GEMM2_CONFIG": "240:8",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1477.056
+    },
+    "bm256": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "256:32",
+      "WEAVE_GEMM2_CONFIG": "256:32"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1736.192
+    },
+    "bm64+bk256": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:256:0:1",
+      "WEAVE_GEMM2_CONFIG": "64:16:256:0:1"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1909.744
+    },
+    "bm128+rp1024": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+      "WEAVE_REG_PULL_BYTES": "1024"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1426.48
+    },
+    "bm32+rp4096": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32:16:128",
+      "WEAVE_GEMM2_CONFIG": "32:16:128",
+      "WEAVE_REG_PULL_BYTES": "4096"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 3146.224
+    },
+    "bm96+epi3+rp4096": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16:128:0:3",
+      "WEAVE_GEMM2_CONFIG": "96:8:128:0:3",
+      "WEAVE_REG_PULL_BYTES": "4096"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1495.616
+    },
+    "bm192+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1396.256
+    },
+    "bm192+s24+epi2+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1383.904
+    },
+    "bm192+s16+epi4+rp2048+d96": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:16:128:6:4",
+      "WEAVE_GEMM2_CONFIG": "192:16:128:6:4",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "96"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1421.312
+    },
+    "bm240+epi4+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24:128:0:4",
+      "WEAVE_GEMM2_CONFIG": "240:8:128:0:4",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1440.352
+    },
+    "bm192+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1499.664
+    },
+    "hw_default": {
+     "env": {},
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1509.792
+    },
+    "compiled_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "hw_default",
+     "cos_vs_ref": 0.994612,
+     "finite": true,
+     "median_us": 1509.792
+    }
+   },
+   "routing_stats": {
+    "rank_rows": [
+     20312,
+     24243,
+     14151,
+     2734
+    ],
+    "total_slots": 61440,
+    "hot_expert_rows": [
+     6137,
+     6144,
+     3290,
+     844
+    ],
+    "r_in": [
+     15259,
+     18204,
+     10550,
+     2019
+    ],
+    "u_in": [
+     4608,
+     4608,
+     4480,
+     1733
+    ],
+    "k_tiles_by_bm": {
+     "16": [
+      1345,
+      1593,
+      958,
+      247
+     ],
+     "32": [
+      721,
+      841,
+      527,
+      173
+     ],
+     "64": [
+      413,
+      469,
+      310,
+      138
+     ],
+     "80": [
+      350,
+      396,
+      269,
+      132
+     ],
+     "96": [
+      310,
+      345,
+      242,
+      127
+     ],
+     "128": [
+      261,
+      284,
+      203,
+      122
+     ],
+     "192": [
+      210,
+      224,
+      170,
+      117
+     ],
+     "240": [
+      190,
+      200,
+      157,
+      116
+     ],
+     "256": [
+      186,
+      194,
+      153,
+      115
+     ]
+    },
+    "pad_by_bm": {
+     "16": [
+      21520,
+      25488,
+      15328,
+      3952
+     ],
+     "32": [
+      23072,
+      26912,
+      16864,
+      5536
+     ],
+     "64": [
+      26432,
+      30016,
+      19840,
+      8832
+     ],
+     "80": [
+      28000,
+      31680,
+      21520,
+      10560
+     ],
+     "96": [
+      29760,
+      33120,
+      23232,
+      12192
+     ],
+     "128": [
+      33408,
+      36352,
+      25984,
+      15616
+     ],
+     "192": [
+      40320,
+      43008,
+      32640,
+      22464
+     ],
+     "240": [
+      45600,
+      48000,
+      37680,
+      27840
+     ],
+     "256": [
+      47616,
+      49664,
+      39168,
+      29440
+     ]
+    }
+   },
+   "predicted_us": {
+    "bm16": 4935.113,
+    "bm32": 3337.848,
+    "bm64": 1945.255,
+    "bm80": 1665.25,
+    "bm96": 1511.411,
+    "bm128": 1377.322,
+    "bm192": 1431.311,
+    "bm240": 1425.569,
+    "bm64+rp2048": 1987.206,
+    "bm80+rp2048": 1704.636,
+    "bm96+rp2048": 1545.339,
+    "bm128+rp2048": 1409.824,
+    "bm192+rp2048": 1378.74,
+    "bm240+rp2048": 1417.802,
+    "bm256": 1724.982,
+    "bm64+bk256": 1971.931,
+    "bm128+rp1024": 1466.148,
+    "bm32+rp4096": 3491.555,
+    "bm96+epi3+rp4096": 1642.13,
+    "bm192+rp2048+d128": 1356.245,
+    "bm192+s24+epi2+rp2048+d128": 1330.965,
+    "bm192+s16+epi4+rp2048+d96": 1442.507,
+    "bm240+epi4+rp2048+d128": 1398.971,
+    "bm192+d128": 1452.619
+   },
+   "predicted_rel_err": {
+    "bm16": -0.01732,
+    "bm32": -0.00363,
+    "bm64": -0.05372,
+    "bm80": -0.05863,
+    "bm96": -0.05719,
+    "bm128": -0.07626,
+    "bm192": -0.07066,
+    "bm240": -0.07352,
+    "bm64+rp2048": 0.04762,
+    "bm80+rp2048": 0.0282,
+    "bm96+rp2048": 0.01721,
+    "bm128+rp2048": -0.01271,
+    "bm192+rp2048": -0.0321,
+    "bm240+rp2048": -0.04012,
+    "bm256": -0.00646,
+    "bm64+bk256": 0.03256,
+    "bm128+rp1024": 0.02781,
+    "bm32+rp4096": 0.10976,
+    "bm96+epi3+rp4096": 0.09796,
+    "bm192+rp2048+d128": -0.02866,
+    "bm192+s24+epi2+rp2048+d128": -0.03825,
+    "bm192+s16+epi4+rp2048+d96": 0.01491,
+    "bm240+epi4+rp2048+d128": -0.02873,
+    "bm192+d128": -0.03137
+   },
+   "model": {
+    "pick": "bm192+s24+epi2+rp2048+d128",
+    "pick_any": "bm192+s24+epi2+rp2048+d128",
+    "pick_overrode_skipped": false,
+    "predicted_us": 1330.965,
+    "predicted_us_pick": 1330.965,
+    "us": 1383.904,
+    "accuracy_cos": 0.994612,
+    "select_argmin": "bm192+s24+epi2+rp2048+d128",
+    "select_env_matches_prediction": true,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+     "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+     "WEAVE_REG_PULL_BYTES": "2048",
+     "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+    }
+   },
+   "oracle": {
+    "arm": "bm192+s24+epi2+rp2048+d128",
+    "us": 1383.904
+   },
+   "model_over_oracle": 1.0,
+   "regret": 0.0,
+   "model_over_compiled_default": 0.91662,
+   "model_over_hw_default": 0.91662,
+   "model_over_legacy": null,
+   "model_picked_best_variant": true,
+   "model_picked_oracle": true,
+   "spearman": 0.8965,
+   "runtime": {
+    "expected_variant": "bm192+s24+epi2+rp2048+d128",
+    "expected_predicted_us": 1330.965,
+    "manual_keys": [],
+    "source": "costmodel",
+    "variant": "bm192+s24+epi2+rp2048+d128",
+    "predicted_us": 1330.965,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+     "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+     "WEAVE_REG_PULL_BYTES": "2048",
+     "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+    },
+    "source_ok": true,
+    "variant_matches": true,
+    "predicted_us_abs_delta": 0.0,
+    "overhead_us": 37.386,
+    "version_bump_ok": true,
+    "overhead_invalidated_us": 38.832,
+    "invalidated_variant": "bm192+s24+epi2+rp2048+d128",
+    "invalidated_predicted_us": 1330.965,
+    "env_matches": true,
+    "ok": true
+   },
+   "wall_s": 1.41
+  },
+  {
+   "S": 12288,
+   "routing": "zipf:0.7",
+   "tokens_per_rank": 3072,
+   "ref_rows": 64,
+   "legacy_bucket_S": null,
+   "arms": {
+    "bm16": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "16:8:256",
+      "WEAVE_GEMM2_CONFIG": "16:8:256"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 7669.648
+    },
+    "bm32": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32:16:128",
+      "WEAVE_GEMM2_CONFIG": "32:16:128"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 4847.152
+    },
+    "bm64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:128",
+      "WEAVE_GEMM2_CONFIG": "64:16:128"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2684.928
+    },
+    "bm80": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "80:8:128:0:2"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2171.392
+    },
+    "bm96": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16",
+      "WEAVE_GEMM2_CONFIG": "96:8"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1935.904
+    },
+    "bm128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1773.552
+    },
+    "bm192": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1735.872
+    },
+    "bm240": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24",
+      "WEAVE_GEMM2_CONFIG": "240:8"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1734.656
+    },
+    "bm64+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:128",
+      "WEAVE_GEMM2_CONFIG": "64:16:128",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2621.904
+    },
+    "bm80+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "80:8:128:0:2",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2282.368
+    },
+    "bm96+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16",
+      "WEAVE_GEMM2_CONFIG": "96:8",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2030.576
+    },
+    "bm128+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1781.792
+    },
+    "bm192+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1678.352
+    },
+    "bm240+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24",
+      "WEAVE_GEMM2_CONFIG": "240:8",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1728.608
+    },
+    "bm256": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "256:32",
+      "WEAVE_GEMM2_CONFIG": "256:32"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2161.584
+    },
+    "bm64+bk256": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:256:0:1",
+      "WEAVE_GEMM2_CONFIG": "64:16:256:0:1"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2785.312
+    },
+    "bm128+rp1024": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+      "WEAVE_REG_PULL_BYTES": "1024"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1942.56
+    },
+    "bm32+rp4096": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32:16:128",
+      "WEAVE_GEMM2_CONFIG": "32:16:128",
+      "WEAVE_REG_PULL_BYTES": "4096"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 5272.064
+    },
+    "bm96+epi3+rp4096": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16:128:0:3",
+      "WEAVE_GEMM2_CONFIG": "96:8:128:0:3",
+      "WEAVE_REG_PULL_BYTES": "4096"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2177.12
+    },
+    "bm192+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1727.504
+    },
+    "bm192+s24+epi2+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1675.776
+    },
+    "bm192+s16+epi4+rp2048+d96": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:16:128:6:4",
+      "WEAVE_GEMM2_CONFIG": "192:16:128:6:4",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "96"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1949.664
+    },
+    "bm240+epi4+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24:128:0:4",
+      "WEAVE_GEMM2_CONFIG": "240:8:128:0:4",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1710.112
+    },
+    "bm192+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1778.848
+    },
+    "hw_default": {
+     "env": {},
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "status": "ok",
+     "median_us": 1793.056
+    },
+    "compiled_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "hw_default",
+     "cos_vs_ref": 0.994499,
+     "finite": true,
+     "median_us": 1793.056
+    }
+   },
+   "routing_stats": {
+    "rank_rows": [
+     34248,
+     27208,
+     35529,
+     25895
+    ],
+    "total_slots": 122880,
+    "hot_expert_rows": [
+     2782,
+     1872,
+     5231,
+     1963
+    ],
+    "r_in": [
+     25685,
+     20304,
+     26700,
+     19366
+    ],
+    "u_in": [
+     8905,
+     8500,
+     8987,
+     8351
+    ],
+    "k_tiles_by_bm": {
+     "16": [
+      2203,
+      1762,
+      2280,
+      1677
+     ],
+     "32": [
+      1134,
+      906,
+      1172,
+      875
+     ],
+     "64": [
+      599,
+      482,
+      613,
+      471
+     ],
+     "80": [
+      497,
+      411,
+      510,
+      396
+     ],
+     "96": [
+      426,
+      347,
+      435,
+      337
+     ],
+     "128": [
+      320,
+      263,
+      331,
+      258
+     ],
+     "192": [
+      238,
+      196,
+      240,
+      196
+     ],
+     "240": [
+      210,
+      174,
+      208,
+      172
+     ],
+     "256": [
+      198,
+      171,
+      200,
+      167
+     ]
+    },
+    "pad_by_bm": {
+     "16": [
+      35248,
+      28192,
+      36480,
+      26832
+     ],
+     "32": [
+      36288,
+      28992,
+      37504,
+      28000
+     ],
+     "64": [
+      38336,
+      30848,
+      39232,
+      30144
+     ],
+     "80": [
+      39760,
+      32880,
+      40800,
+      31680
+     ],
+     "96": [
+      40896,
+      33312,
+      41760,
+      32352
+     ],
+     "128": [
+      40960,
+      33664,
+      42368,
+      33024
+     ],
+     "192": [
+      45696,
+      37632,
+      46080,
+      37632
+     ],
+     "240": [
+      50400,
+      41760,
+      49920,
+      41280
+     ],
+     "256": [
+      50688,
+      43776,
+      51200,
+      42752
+     ]
+    }
+   },
+   "predicted_us": {
+    "bm16": 7075.819,
+    "bm32": 4677.963,
+    "bm64": 2615.576,
+    "bm80": 2246.534,
+    "bm96": 2029.464,
+    "bm128": 1832.678,
+    "bm192": 1782.807,
+    "bm240": 1752.815,
+    "bm64+rp2048": 2615.216,
+    "bm80+rp2048": 2246.45,
+    "bm96+rp2048": 2018.14,
+    "bm128+rp2048": 1787.954,
+    "bm192+rp2048": 1671.986,
+    "bm240+rp2048": 1702.729,
+    "bm256": 2117.383,
+    "bm64+bk256": 2664.824,
+    "bm128+rp1024": 1993.867,
+    "bm32+rp4096": 4818.045,
+    "bm96+epi3+rp4096": 2118.364,
+    "bm192+rp2048+d128": 1718.793,
+    "bm192+s24+epi2+rp2048+d128": 1716.467,
+    "bm192+s16+epi4+rp2048+d96": 1992.31,
+    "bm240+epi4+rp2048+d128": 1781.062,
+    "bm192+d128": 1812.084
+   },
+   "predicted_rel_err": {
+    "bm16": -0.07743,
+    "bm32": -0.0349,
+    "bm64": -0.02583,
+    "bm80": 0.03461,
+    "bm96": 0.04833,
+    "bm128": 0.03334,
+    "bm192": 0.02704,
+    "bm240": 0.01047,
+    "bm64+rp2048": -0.00255,
+    "bm80+rp2048": -0.01574,
+    "bm96+rp2048": -0.00612,
+    "bm128+rp2048": 0.00346,
+    "bm192+rp2048": -0.00379,
+    "bm240+rp2048": -0.01497,
+    "bm256": -0.02045,
+    "bm64+bk256": -0.04326,
+    "bm128+rp1024": 0.02641,
+    "bm32+rp4096": -0.08612,
+    "bm96+epi3+rp4096": -0.02699,
+    "bm192+rp2048+d128": -0.00504,
+    "bm192+s24+epi2+rp2048+d128": 0.02428,
+    "bm192+s16+epi4+rp2048+d96": 0.02187,
+    "bm240+epi4+rp2048+d128": 0.04149,
+    "bm192+d128": 0.01868
+   },
+   "model": {
+    "pick": "bm192+rp2048",
+    "pick_any": "bm192+rp2048",
+    "pick_overrode_skipped": false,
+    "predicted_us": 1671.986,
+    "predicted_us_pick": 1671.986,
+    "us": 1678.352,
+    "accuracy_cos": 0.994499,
+    "select_argmin": "bm192+rp2048",
+    "select_env_matches_prediction": true,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "192:32",
+     "WEAVE_GEMM2_CONFIG": "192:32",
+     "WEAVE_REG_PULL_BYTES": "2048"
+    }
+   },
+   "oracle": {
+    "arm": "bm192+s24+epi2+rp2048+d128",
+    "us": 1675.776
+   },
+   "model_over_oracle": 1.00154,
+   "regret": 0.00154,
+   "model_over_compiled_default": 0.93603,
+   "model_over_hw_default": 0.93603,
+   "model_over_legacy": null,
+   "model_picked_best_variant": false,
+   "model_picked_oracle": false,
+   "spearman": 0.9774,
+   "runtime": {
+    "expected_variant": "bm192+rp2048",
+    "expected_predicted_us": 1671.986,
+    "manual_keys": [],
+    "source": "costmodel",
+    "variant": "bm192+rp2048",
+    "predicted_us": 1671.986,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "192:32",
+     "WEAVE_GEMM2_CONFIG": "192:32",
+     "WEAVE_REG_PULL_BYTES": "2048"
+    },
+    "source_ok": true,
+    "variant_matches": true,
+    "predicted_us_abs_delta": 0.0,
+    "overhead_us": 37.521,
+    "version_bump_ok": true,
+    "overhead_invalidated_us": 37.715,
+    "invalidated_variant": "bm192+rp2048",
+    "invalidated_predicted_us": 1671.986,
+    "env_matches": true,
+    "ok": true
+   },
+   "wall_s": 1.83
+  },
+  {
+   "S": 12288,
+   "routing": "zipf:1.2",
+   "tokens_per_rank": 3072,
+   "ref_rows": 64,
+   "legacy_bucket_S": null,
+   "arms": {
+    "bm16": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "16:8:256",
+      "WEAVE_GEMM2_CONFIG": "16:8:256"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 8239.664
+    },
+    "bm32": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32:16:128",
+      "WEAVE_GEMM2_CONFIG": "32:16:128"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 5371.504
+    },
+    "bm64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:128",
+      "WEAVE_GEMM2_CONFIG": "64:16:128"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2956.752
+    },
+    "bm80": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "80:8:128:0:2"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2535.936
+    },
+    "bm96": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16",
+      "WEAVE_GEMM2_CONFIG": "96:8"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2327.04
+    },
+    "bm128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2183.232
+    },
+    "bm192": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2285.792
+    },
+    "bm240": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24",
+      "WEAVE_GEMM2_CONFIG": "240:8"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2193.872
+    },
+    "bm64+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:128",
+      "WEAVE_GEMM2_CONFIG": "64:16:128",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 3126.304
+    },
+    "bm80+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "80:8:128:0:2",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2696.672
+    },
+    "bm96+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16",
+      "WEAVE_GEMM2_CONFIG": "96:8",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2384.88
+    },
+    "bm128+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2201.552
+    },
+    "bm192+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2199.648
+    },
+    "bm240+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24",
+      "WEAVE_GEMM2_CONFIG": "240:8",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2274.784
+    },
+    "bm256": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "256:32",
+      "WEAVE_GEMM2_CONFIG": "256:32"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2779.648
+    },
+    "bm64+bk256": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:256:0:1",
+      "WEAVE_GEMM2_CONFIG": "64:16:256:0:1"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 3250.24
+    },
+    "bm128+rp1024": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+      "WEAVE_REG_PULL_BYTES": "1024"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2423.392
+    },
+    "bm32+rp4096": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32:16:128",
+      "WEAVE_GEMM2_CONFIG": "32:16:128",
+      "WEAVE_REG_PULL_BYTES": "4096"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 5988.48
+    },
+    "bm96+epi3+rp4096": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16:128:0:3",
+      "WEAVE_GEMM2_CONFIG": "96:8:128:0:3",
+      "WEAVE_REG_PULL_BYTES": "4096"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2504.208
+    },
+    "bm192+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2189.904
+    },
+    "bm192+s24+epi2+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2168.24
+    },
+    "bm192+s16+epi4+rp2048+d96": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:16:128:6:4",
+      "WEAVE_GEMM2_CONFIG": "192:16:128:6:4",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "96"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2470.288
+    },
+    "bm240+epi4+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24:128:0:4",
+      "WEAVE_GEMM2_CONFIG": "240:8:128:0:4",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2184.16
+    },
+    "bm192+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2314.8
+    },
+    "hw_default": {
+     "env": {},
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2291.216
+    },
+    "compiled_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "hw_default",
+     "cos_vs_ref": 0.994482,
+     "finite": true,
+     "median_us": 2291.216
+    }
+   },
+   "routing_stats": {
+    "rank_rows": [
+     37399,
+     22389,
+     43345,
+     19747
+    ],
+    "total_slots": 122880,
+    "hot_expert_rows": [
+     7391,
+     4125,
+     11754,
+     4754
+    ],
+    "r_in": [
+     28007,
+     16728,
+     32531,
+     14804
+    ],
+    "u_in": [
+     9112,
+     8212,
+     9212,
+     7899
+    ],
+    "k_tiles_by_bm": {
+     "16": [
+      2397,
+      1459,
+      2771,
+      1292
+     ],
+     "32": [
+      1226,
+      758,
+      1411,
+      673
+     ],
+     "64": [
+      644,
+      413,
+      735,
+      372
+     ],
+     "80": [
+      534,
+      347,
+      606,
+      317
+     ],
+     "96": [
+      459,
+      300,
+      523,
+      275
+     ],
+     "128": [
+      371,
+      251,
+      414,
+      232
+     ],
+     "192": [
+      278,
+      202,
+      313,
+      188
+     ],
+     "240": [
+      243,
+      188,
+      270,
+      173
+     ],
+     "256": [
+      237,
+      181,
+      260,
+      170
+     ]
+    },
+    "pad_by_bm": {
+     "16": [
+      38352,
+      23344,
+      44336,
+      20672
+     ],
+     "32": [
+      39232,
+      24256,
+      45152,
+      21536
+     ],
+     "64": [
+      41216,
+      26432,
+      47040,
+      23808
+     ],
+     "80": [
+      42720,
+      27760,
+      48480,
+      25360
+     ],
+     "96": [
+      44064,
+      28800,
+      50208,
+      26400
+     ],
+     "128": [
+      47488,
+      32128,
+      52992,
+      29696
+     ],
+     "192": [
+      53376,
+      38784,
+      60096,
+      36096
+     ],
+     "240": [
+      58320,
+      45120,
+      64800,
+      41520
+     ],
+     "256": [
+      60672,
+      46336,
+      66560,
+      43520
+     ]
+    }
+   },
+   "predicted_us": {
+    "bm16": 8520.514,
+    "bm32": 5580.296,
+    "bm64": 3095.681,
+    "bm80": 2635.047,
+    "bm96": 2390.539,
+    "bm128": 2174.274,
+    "bm192": 2168.419,
+    "bm240": 2143.164,
+    "bm64+rp2048": 3134.114,
+    "bm80+rp2048": 2654.253,
+    "bm96+rp2048": 2388.419,
+    "bm128+rp2048": 2152.168,
+    "bm192+rp2048": 2070.829,
+    "bm240+rp2048": 2109.773,
+    "bm256": 2620.836,
+    "bm64+bk256": 3152.454,
+    "bm128+rp1024": 2400.716,
+    "bm32+rp4096": 5820.56,
+    "bm96+epi3+rp4096": 2527.355,
+    "bm192+rp2048+d128": 2108.288,
+    "bm192+s24+epi2+rp2048+d128": 2089.732,
+    "bm192+s16+epi4+rp2048+d96": 2386.697,
+    "bm240+epi4+rp2048+d128": 2170.171,
+    "bm192+d128": 2218.326
+   },
+   "predicted_rel_err": {
+    "bm16": 0.03409,
+    "bm32": 0.03887,
+    "bm64": 0.04699,
+    "bm80": 0.03908,
+    "bm96": 0.02729,
+    "bm128": -0.0041,
+    "bm192": -0.05135,
+    "bm240": -0.02311,
+    "bm64+rp2048": 0.0025,
+    "bm80+rp2048": -0.01573,
+    "bm96+rp2048": 0.00148,
+    "bm128+rp2048": -0.02243,
+    "bm192+rp2048": -0.05856,
+    "bm240+rp2048": -0.07254,
+    "bm256": -0.05713,
+    "bm64+bk256": -0.03009,
+    "bm128+rp1024": -0.00936,
+    "bm32+rp4096": -0.02804,
+    "bm96+epi3+rp4096": 0.00924,
+    "bm192+rp2048+d128": -0.03727,
+    "bm192+s24+epi2+rp2048+d128": -0.03621,
+    "bm192+s16+epi4+rp2048+d96": -0.03384,
+    "bm240+epi4+rp2048+d128": -0.0064,
+    "bm192+d128": -0.04168
+   },
+   "model": {
+    "pick": "bm192+rp2048",
+    "pick_any": "bm192+rp2048",
+    "pick_overrode_skipped": false,
+    "predicted_us": 2070.829,
+    "predicted_us_pick": 2070.829,
+    "us": 2199.648,
+    "accuracy_cos": 0.994482,
+    "select_argmin": "bm192+rp2048",
+    "select_env_matches_prediction": true,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "192:32",
+     "WEAVE_GEMM2_CONFIG": "192:32",
+     "WEAVE_REG_PULL_BYTES": "2048"
+    }
+   },
+   "oracle": {
+    "arm": "bm192+s24+epi2+rp2048+d128",
+    "us": 2168.24
+   },
+   "model_over_oracle": 1.01449,
+   "regret": 0.01449,
+   "model_over_compiled_default": 0.96004,
+   "model_over_hw_default": 0.96004,
+   "model_over_legacy": null,
+   "model_picked_best_variant": false,
+   "model_picked_oracle": false,
+   "spearman": 0.9383,
+   "runtime": {
+    "expected_variant": "bm192+rp2048",
+    "expected_predicted_us": 2070.829,
+    "manual_keys": [],
+    "source": "costmodel",
+    "variant": "bm192+rp2048",
+    "predicted_us": 2070.829,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "192:32",
+     "WEAVE_GEMM2_CONFIG": "192:32",
+     "WEAVE_REG_PULL_BYTES": "2048"
+    },
+    "source_ok": true,
+    "variant_matches": true,
+    "predicted_us_abs_delta": 0.0,
+    "overhead_us": 37.642,
+    "version_bump_ok": true,
+    "overhead_invalidated_us": 37.388,
+    "invalidated_variant": "bm192+rp2048",
+    "invalidated_predicted_us": 2070.829,
+    "env_matches": true,
+    "ok": true
+   },
+   "wall_s": 2.07
+  },
+  {
+   "S": 12288,
+   "routing": "zipf:2.0",
+   "tokens_per_rank": 3072,
+   "ref_rows": 64,
+   "legacy_bucket_S": null,
+   "arms": {
+    "bm16": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "16:8:256",
+      "WEAVE_GEMM2_CONFIG": "16:8:256"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 8815.968
+    },
+    "bm32": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32:16:128",
+      "WEAVE_GEMM2_CONFIG": "32:16:128"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 5502.24
+    },
+    "bm64": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:128",
+      "WEAVE_GEMM2_CONFIG": "64:16:128"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 3211.12
+    },
+    "bm80": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "80:8:128:0:2"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2715.68
+    },
+    "bm96": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16",
+      "WEAVE_GEMM2_CONFIG": "96:8"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2443.84
+    },
+    "bm128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2315.744
+    },
+    "bm192": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2317.824
+    },
+    "bm240": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24",
+      "WEAVE_GEMM2_CONFIG": "240:8"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2307.488
+    },
+    "bm64+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:128",
+      "WEAVE_GEMM2_CONFIG": "64:16:128",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 3263.36
+    },
+    "bm80+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "80:8:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "80:8:128:0:2",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2744.832
+    },
+    "bm96+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16",
+      "WEAVE_GEMM2_CONFIG": "96:8",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2481.664
+    },
+    "bm128+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2290.704
+    },
+    "bm192+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2243.168
+    },
+    "bm240+rp2048": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24",
+      "WEAVE_GEMM2_CONFIG": "240:8",
+      "WEAVE_REG_PULL_BYTES": "2048"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2386.432
+    },
+    "bm256": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "256:32",
+      "WEAVE_GEMM2_CONFIG": "256:32"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2867.12
+    },
+    "bm64+bk256": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "64:16:256:0:1",
+      "WEAVE_GEMM2_CONFIG": "64:16:256:0:1"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 3420.192
+    },
+    "bm128+rp1024": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "128:32:128:0:1",
+      "WEAVE_GEMM2_CONFIG": "128:32:128:0:1",
+      "WEAVE_REG_PULL_BYTES": "1024"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2446.832
+    },
+    "bm32+rp4096": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "32:16:128",
+      "WEAVE_GEMM2_CONFIG": "32:16:128",
+      "WEAVE_REG_PULL_BYTES": "4096"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 6181.472
+    },
+    "bm96+epi3+rp4096": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "96:16:128:0:3",
+      "WEAVE_GEMM2_CONFIG": "96:8:128:0:3",
+      "WEAVE_REG_PULL_BYTES": "4096"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2597.872
+    },
+    "bm192+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2307.024
+    },
+    "bm192+s24+epi2+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+      "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2296.304
+    },
+    "bm192+s16+epi4+rp2048+d96": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:16:128:6:4",
+      "WEAVE_GEMM2_CONFIG": "192:16:128:6:4",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "96"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2417.2
+    },
+    "bm240+epi4+rp2048+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "240:24:128:0:4",
+      "WEAVE_GEMM2_CONFIG": "240:8:128:0:4",
+      "WEAVE_REG_PULL_BYTES": "2048",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2287.408
+    },
+    "bm192+d128": {
+     "env": {
+      "WEAVE_GEMM1_CONFIG": "192:32",
+      "WEAVE_GEMM2_CONFIG": "192:32",
+      "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+     },
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2357.744
+    },
+    "hw_default": {
+     "env": {},
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "status": "ok",
+     "median_us": 2361.856
+    },
+    "compiled_default": {
+     "env": {},
+     "status": "ok",
+     "alias_of": "hw_default",
+     "cos_vs_ref": 0.994568,
+     "finite": true,
+     "median_us": 2361.856
+    }
+   },
+   "routing_stats": {
+    "rank_rows": [
+     41154,
+     20900,
+     44647,
+     16179
+    ],
+    "total_slots": 122880,
+    "hot_expert_rows": [
+     11918,
+     7938,
+     12288,
+     9451
+    ],
+    "r_in": [
+     30838,
+     15689,
+     33523,
+     12098
+    ],
+    "u_in": [
+     9214,
+     8488,
+     9216,
+     8152
+    ],
+    "k_tiles_by_bm": {
+     "16": [
+      2649,
+      1378,
+      2864,
+      1083
+     ],
+     "32": [
+      1373,
+      736,
+      1479,
+      592
+     ],
+     "64": [
+      740,
+      422,
+      791,
+      352
+     ],
+     "80": [
+      611,
+      362,
+      656,
+      302
+     ],
+     "96": [
+      526,
+      317,
+      563,
+      273
+     ],
+     "128": [
+      424,
+      266,
+      450,
+      233
+     ],
+     "192": [
+      322,
+      214,
+      336,
+      196
+     ],
+     "240": [
+      277,
+      195,
+      296,
+      181
+     ],
+     "256": [
+      268,
+      191,
+      282,
+      177
+     ]
+    },
+    "pad_by_bm": {
+     "16": [
+      42384,
+      22048,
+      45824,
+      17328
+     ],
+     "32": [
+      43936,
+      23552,
+      47328,
+      18944
+     ],
+     "64": [
+      47360,
+      27008,
+      50624,
+      22528
+     ],
+     "80": [
+      48880,
+      28960,
+      52480,
+      24160
+     ],
+     "96": [
+      50496,
+      30432,
+      54048,
+      26208
+     ],
+     "128": [
+      54272,
+      34048,
+      57600,
+      29824
+     ],
+     "192": [
+      61824,
+      41088,
+      64512,
+      37632
+     ],
+     "240": [
+      66480,
+      46800,
+      71040,
+      43440
+     ],
+     "256": [
+      68608,
+      48896,
+      72192,
+      45312
+     ]
+    }
+   },
+   "predicted_us": {
+    "bm16": 8788.901,
+    "bm32": 5833.463,
+    "bm64": 3267.77,
+    "bm80": 2769.659,
+    "bm96": 2497.689,
+    "bm128": 2261.357,
+    "bm192": 2260.063,
+    "bm240": 2262.292,
+    "bm64+rp2048": 3332.788,
+    "bm80+rp2048": 2818.463,
+    "bm96+rp2048": 2520.523,
+    "bm128+rp2048": 2269.931,
+    "bm192+rp2048": 2174.78,
+    "bm240+rp2048": 2243.584,
+    "bm256": 2764.402,
+    "bm64+bk256": 3320.368,
+    "bm128+rp1024": 2494.529,
+    "bm32+rp4096": 6101.605,
+    "bm96+epi3+rp4096": 2683.504,
+    "bm192+rp2048+d128": 2197.884,
+    "bm192+s24+epi2+rp2048+d128": 2170.461,
+    "bm192+s16+epi4+rp2048+d96": 2461.36,
+    "bm240+epi4+rp2048+d128": 2272.169,
+    "bm192+d128": 2314.348
+   },
+   "predicted_rel_err": {
+    "bm16": -0.00307,
+    "bm32": 0.0602,
+    "bm64": 0.01764,
+    "bm80": 0.01988,
+    "bm96": 0.02203,
+    "bm128": -0.02349,
+    "bm192": -0.02492,
+    "bm240": -0.01959,
+    "bm64+rp2048": 0.02127,
+    "bm80+rp2048": 0.02683,
+    "bm96+rp2048": 0.01566,
+    "bm128+rp2048": -0.00907,
+    "bm192+rp2048": -0.03049,
+    "bm240+rp2048": -0.05986,
+    "bm256": -0.03583,
+    "bm64+bk256": -0.02919,
+    "bm128+rp1024": 0.01949,
+    "bm32+rp4096": -0.01292,
+    "bm96+epi3+rp4096": 0.03296,
+    "bm192+rp2048+d128": -0.04731,
+    "bm192+s24+epi2+rp2048+d128": -0.0548,
+    "bm192+s16+epi4+rp2048+d96": 0.01827,
+    "bm240+epi4+rp2048+d128": -0.00666,
+    "bm192+d128": -0.01841
+   },
+   "model": {
+    "pick": "bm192+s24+epi2+rp2048+d128",
+    "pick_any": "bm192+s24+epi2+rp2048+d128",
+    "pick_overrode_skipped": false,
+    "predicted_us": 2170.461,
+    "predicted_us_pick": 2170.461,
+    "us": 2296.304,
+    "accuracy_cos": 0.994568,
+    "select_argmin": "bm192+s24+epi2+rp2048+d128",
+    "select_env_matches_prediction": true,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+     "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+     "WEAVE_REG_PULL_BYTES": "2048",
+     "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+    }
+   },
+   "oracle": {
+    "arm": "bm192+rp2048",
+    "us": 2243.168
+   },
+   "model_over_oracle": 1.02369,
+   "regret": 0.02369,
+   "model_over_compiled_default": 0.97225,
+   "model_over_hw_default": 0.97225,
+   "model_over_legacy": null,
+   "model_picked_best_variant": false,
+   "model_picked_oracle": false,
+   "spearman": 0.9365,
+   "runtime": {
+    "expected_variant": "bm192+s24+epi2+rp2048+d128",
+    "expected_predicted_us": 2170.461,
+    "manual_keys": [],
+    "source": "costmodel",
+    "variant": "bm192+s24+epi2+rp2048+d128",
+    "predicted_us": 2170.461,
+    "env": {
+     "WEAVE_GEMM1_CONFIG": "192:24:128:0:2",
+     "WEAVE_GEMM2_CONFIG": "192:24:128:0:2",
+     "WEAVE_REG_PULL_BYTES": "2048",
+     "WEAVE_DISPATCH_ACTIVE_SMS": "128"
+    },
+    "source_ok": true,
+    "variant_matches": true,
+    "predicted_us_abs_delta": 0.0,
+    "overhead_us": 37.011,
+    "version_bump_ok": true,
+    "overhead_invalidated_us": 37.523,
+    "invalidated_variant": "bm192+s24+epi2+rp2048+d128",
+    "invalidated_predicted_us": 2170.461,
+    "env_matches": true,
+    "ok": true
+   },
+   "wall_s": 2.08
+  }
+ ],
+ "summary": {
+  "n_cells": 9,
+  "n_cells_with_model": 9,
+  "geomean_model_over_oracle": 1.01807,
+  "max_regret": 0.03642,
+  "model_best_variant_frac": 0.11111,
+  "model_oracle_frac": 0.11111,
+  "geomean_model_over_compiled_default": 0.94317,
+  "geomean_model_over_hw_default": 0.94317,
+  "geomean_model_over_legacy": null,
+  "n_cells_with_legacy": 0,
+  "n_variant_predictions": 216,
+  "pred_abs_rel_err_median": 0.02915,
+  "pred_abs_rel_err_p90": 0.073,
+  "pred_signed_rel_err_median": -0.00386,
+  "spearman_median": 0.9365,
+  "spearman_min": 0.7878,
+  "runtime_check_failures": 0,
+  "selector_overhead_us_median": 37.386,
+  "selector_overhead_invalidated_us_median": 38.044
+ }
+}

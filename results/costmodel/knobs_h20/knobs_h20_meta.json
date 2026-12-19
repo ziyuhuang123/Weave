@@ -1,0 +1,37 @@
+{
+ "platform": "h20",
+ "ep": 8,
+ "device_public": "h20",
+ "base_commit": "24f2bf6 (merge unified-h20)",
+ "variant_set_commit": "a43c6d8",
+ "bench_warmup_fix_commit": "affba4a",
+ "improvement_r1_commit": "4d3bf96 (reverted by a9c0fea)",
+ "final_design_commit": "a9c0fea",
+ "n_variants": 22,
+ "calibration_design": "roofline (synthetic grid/comm/concentrated; kinds grid/comm/concentrated)",
+ "holdout_set": "S in {2048,6144,12288} x routing in {zipf:0.7,zipf:1.2,zipf:2.0} (9 cells, pass/fail gate)",
+ "reference_set": "S in {1024,4096,8192,16384} x {uniform,skew,zipf:1.0,zipf:1.5,concentrated,spread} (24 cells)",
+ "rounds": 3,
+ "buffer_s": 16384,
+ "min_cos_all": 0.999622,
+ "runtime_check_failures_all": 0,
+ "remote_raw_files": [
+  "sweep_<model>.json",
+  "coord_<model>.json",
+  "op_<model>_ep8.json",
+  "val_<model>_ep8_holdout.json",
+  "val_<model>_ep8_ref.json",
+  "compact_summary.json",
+  "compact_val_summary.json",
+  "variants_h20_ep8.json"
+ ],
+ "holdout_sha256": {
+  "val_dskv4-flash_ep8_holdout.json": "ae46e309d5be8aac58d2cc50ac236697d4b51c3129a0fa056467a854d8ff5ce3",
+  "val_minimax-m3_ep8_holdout.json": "6f5c53f42faa4acece5c3b130ab1fa51a69cfef4db12593378702f08ddd3f5ca",
+  "val_qwen3.5-122b_ep8_holdout.json": "e226afe427f12128703e681ae602d19b7d3daf746cfa335b9c28dbe05698b57d",
+  "val_qwen3.5-35b_ep8_holdout.json": "5566300e3bda5d9234e86304096e295123d1f0548bd587c59a2ceadd5a3c138c",
+  "val_qwen3.5-397b_ep8_holdout.json": "1c4efce1f737c4bb40ee747754a91298a5ba937140f35ec8bf2a74aab34a43d5",
+  "val_qwen3.8-2.4t_ep8_holdout.json": "09a80397ee6ebe6d2a82733a50bf1e57389fbf5e13b90c26298c90254b4bd1b6"
+ },
+ "note": "Measured on 8x NVIDIA H20 (SM90, EP8, fp8xfp8); compact holdout and reference metrics archived here. max_regret is single-worst-cell and run-to-run noise-sensitive among close variants."
+}

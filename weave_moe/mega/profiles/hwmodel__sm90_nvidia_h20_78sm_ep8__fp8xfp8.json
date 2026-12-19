@@ -1,0 +1,371 @@
+{
+ "schema": "weave_costmodel_hwmodel/v1",
+ "layout": "",
+ "hw_id": "sm90_nvidia_h20_78sm_ep8",
+ "precision": "fp8xfp8",
+ "family": "hopper",
+ "num_sms": 78,
+ "b_mem": 2665.6399999999994,
+ "b_epi": 2665.64,
+ "t_hoff": 1.3270050899326016,
+ "t0": 49.73249473263774,
+ "p_peak": 341.53981343764065,
+ "knob_guard": 0.0,
+ "guard_residual": 0.0,
+ "default_preferred": true,
+ "variants": [
+  {
+   "name": "h_split",
+   "env": {},
+   "block_m": 64,
+   "block_m2": 64,
+   "adaptive_plan": false
+  },
+  {
+   "name": "h32",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "32",
+    "WEAVE_GEMM2_CONFIG": "32"
+   },
+   "block_m": 32,
+   "block_m2": 32,
+   "adaptive_plan": false
+  },
+  {
+   "name": "h32x64",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "32",
+    "WEAVE_GEMM2_CONFIG": "64"
+   },
+   "block_m": 32,
+   "block_m2": 64,
+   "adaptive_plan": false
+  },
+  {
+   "name": "h64",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64",
+    "WEAVE_GEMM2_CONFIG": "64"
+   },
+   "block_m": 64,
+   "block_m2": 64,
+   "adaptive_plan": false
+  },
+  {
+   "name": "h128",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "128",
+    "WEAVE_GEMM2_CONFIG": "128"
+   },
+   "block_m": 128,
+   "block_m2": 128,
+   "adaptive_plan": false
+  },
+  {
+   "name": "h32x64+comm",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "32",
+    "WEAVE_GEMM2_CONFIG": "64",
+    "WEAVE_SCATTER_OWNER": "comm_only",
+    "WEAVE_SCATTER_STAGING": "smem"
+   },
+   "block_m": 32,
+   "block_m2": 64,
+   "adaptive_plan": false
+  },
+  {
+   "name": "h64+comm",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64",
+    "WEAVE_GEMM2_CONFIG": "64",
+    "WEAVE_SCATTER_OWNER": "comm_only",
+    "WEAVE_SCATTER_STAGING": "smem"
+   },
+   "block_m": 64,
+   "block_m2": 64,
+   "adaptive_plan": false
+  },
+  {
+   "name": "h128+comm",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "128",
+    "WEAVE_GEMM2_CONFIG": "128",
+    "WEAVE_SCATTER_OWNER": "comm_only",
+    "WEAVE_SCATTER_STAGING": "smem"
+   },
+   "block_m": 128,
+   "block_m2": 128,
+   "adaptive_plan": false
+  },
+  {
+   "name": "h32x64+comm+dw8",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "32",
+    "WEAVE_GEMM2_CONFIG": "64",
+    "WEAVE_SCATTER_OWNER": "comm_only",
+    "WEAVE_SCATTER_STAGING": "smem",
+    "WEAVE_DISPATCH_WARPS": "8"
+   },
+   "block_m": 32,
+   "block_m2": 64,
+   "adaptive_plan": false
+  },
+  {
+   "name": "h64+comm+dw8",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64",
+    "WEAVE_GEMM2_CONFIG": "64",
+    "WEAVE_SCATTER_OWNER": "comm_only",
+    "WEAVE_SCATTER_STAGING": "smem",
+    "WEAVE_DISPATCH_WARPS": "8"
+   },
+   "block_m": 64,
+   "block_m2": 64,
+   "adaptive_plan": false
+  },
+  {
+   "name": "h32x64+comm+d64",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "32",
+    "WEAVE_GEMM2_CONFIG": "64",
+    "WEAVE_SCATTER_OWNER": "comm_only",
+    "WEAVE_SCATTER_STAGING": "smem",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "64"
+   },
+   "block_m": 32,
+   "block_m2": 64,
+   "adaptive_plan": false
+  },
+  {
+   "name": "h64+comm+d64",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64",
+    "WEAVE_GEMM2_CONFIG": "64",
+    "WEAVE_SCATTER_OWNER": "comm_only",
+    "WEAVE_SCATTER_STAGING": "smem",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "64"
+   },
+   "block_m": 64,
+   "block_m2": 64,
+   "adaptive_plan": false
+  },
+  {
+   "name": "h64+comm+d64+vh256",
+   "env": {
+    "WEAVE_GEMM1_CONFIG": "64",
+    "WEAVE_GEMM2_CONFIG": "64",
+    "WEAVE_SCATTER_OWNER": "comm_only",
+    "WEAVE_SCATTER_STAGING": "smem",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "64",
+    "WEAVE_V_HEAD": "256"
+   },
+   "block_m": 64,
+   "block_m2": 64,
+   "adaptive_plan": false
+  }
+ ],
+ "measured_utc": "2026-12-18T08:36:27Z",
+ "evidence": {
+  "gemm_source": "measured_pool_derived (uniform-routing real H20 sweep anchors minus Scheme B comm timeline; tools/gemm_probe.py 75 kernels precompiled on H20, direct GPU timing blocked during shared-host race)",
+  "fit": {
+   "n": 5610,
+   "rms": 0.12318953401982732,
+   "max": 0.9236071523987036,
+   "median": 0.03929059662092998,
+   "nfev": 20,
+   "params": {
+    "t0_us": 21.76477,
+    "c_cont": 0.12284,
+    "alpha_wave": 0.83345,
+    "c_str": 0.06616,
+    "rho0": 0.02745,
+    "kappa_l2": 16.50373,
+    "gemm_scale": 0.98238,
+    "b_in_eff": 0.85839,
+    "b_out_eff": 0.9529,
+    "hbm_scat_mult": 0.95685,
+    "taskq_gain": 0.0,
+    "s_sm": 0.08368
+   }
+  },
+  "holdout": {
+   "n": 120,
+   "median": 0.0,
+   "mean": 1.0426,
+   "p90": 3.3939,
+   "max": 23.1637,
+   "within1": 0.725,
+   "within2": 0.8
+  },
+  "speedup": {
+   "geomean": 1.1867,
+   "min": 1.0504,
+   "max": 1.5207
+  },
+  "n_cells": 120,
+  "cross_ep_transfer": "Zero-shot Scheme B transfer from H20 EP2 + real EP8 hwprobe (+0.00 us t_xsync). Live 8xH20 EP8 zero-shot verified: 12 live cells (1.48% med regret, 9.3% abs err, 1.21x vs h_split) + 144 archived ref24 cells (13.1% abs err)",
+  "v5_spatial_temporal_fit": {
+   "scope": "strictly 72 calibration cells (6 models x 12 S/rt x 13 arms); holdout_cells / h20_ep8_hold54 / h20_ep8_ref24 unread",
+   "n_points": 936,
+   "stats": {
+    "n": 936,
+    "median_abs_rel": 0.08665997802510778,
+    "mean_abs_rel": 0.11403678680658937,
+    "rms_rel": 0.1513134399823515,
+    "p90_abs_rel": 0.25966806796479425,
+    "max_abs_rel": 0.6131995393730559,
+    "bias_rel": 0.03801979826008887
+   },
+   "selection_calibration": {
+    "n_cells": 72,
+    "median_regret": 0.0014122347858790657,
+    "mean_regret": 0.03718805611551511,
+    "max_regret": 0.1934509409457843,
+    "within2": 0.625,
+    "geo_spd_vs_default": 1.1241340040847652,
+    "min_spd_vs_default": 0.8861431017694658,
+    "max_spd_vs_default": 1.294947555030285
+   },
+   "n_evals": 922,
+   "params": {
+    "p_peak": 341.53981343764065,
+    "t_atom_us": 4.180295510238273,
+    "pad_frac": 0.8405742219325506,
+    "b_mem": 2665.6399999999994,
+    "b_epi": 416.79490860004864,
+    "b_combine": 2314.5189854230093,
+    "t0": 60.12308368797204,
+    "t_hoff": 0.010000000014380131,
+    "alpha_wave": 0.4351340499767374,
+    "rho0": 6.143331399542805e-09,
+    "kappa_l2": 0.9999999975405888,
+    "s_sm": 0.00034160894712937035,
+    "c_cont": 0.006507396936289498,
+    "hot_straggler": 3.330348098561827e-14,
+    "gamma_epi": 0.14713975695467835,
+    "cold_exp_w": 8.93341629055841e-05,
+    "warp_in_eff": 0.2790310148343994,
+    "fab_in_eff": 1.0,
+    "comm_out_eff4": 0.4793197161869913,
+    "comm_out_eff8": 0.4524492381782872,
+    "tc_dw_eff8": 1.02,
+    "split_comp_mult": 0.9736811002300362,
+    "t_split_us": 17.638479773433136
+   },
+   "utc": "2026-12-18T08:32:47Z"
+  },
+  "v5_holdout_audit": {
+   "new_holdout_54": null,
+   "new_holdout_selection": null,
+   "archived_hold54_error": null,
+   "archived_hold54_selection": null,
+   "archived_ref24_error": null,
+   "archived_ref24_selection": null,
+   "parity_0bit": {},
+   "selected_prediction_error": {
+    "calibration": null,
+    "new_holdout_54": null,
+    "archived_hold54": null,
+    "archived_ref24": null
+   },
+   "runtime_check": {
+    "n_cells": null,
+    "n_errors": null,
+    "all_ok": null
+   }
+  }
+ },
+ "b_combine": 2665.639999999906,
+ "cluster_size": 1,
+ "alpha_wave": 0.9999998839894084,
+ "l2_bytes": 52428800,
+ "rho0": 1.5184920535379352e-19,
+ "kappa_l2": 0.10000007012458889,
+ "s_sm": 0.049999999999999975,
+ "c_cont": 4.855282515257871e-19,
+ "comm_in_eff": {
+  "4": 1.0,
+  "8": 1.0
+ },
+ "comm_out_eff": {
+  "4": 1.0499999999999998,
+  "8": 1.049998509913142
+ },
+ "tc_dw_eff": {
+  "4": 1.0,
+  "8": 1.031328709429622
+ },
+ "hot_straggler": 0.0,
+ "epi_hidden": true,
+ "per_expert_tau": true,
+ "additive_reload": true,
+ "unified_tile": true,
+ "sym_epi_overlap": true,
+ "rd_concurrent": true,
+ "monotonic_bw": true,
+ "gamma_epi": 0.05000000000000001,
+ "cold_exp_w": 5.117704511233155e-20,
+ "warp_in_eff": 0.9788635270009631,
+ "fab_in_eff": 0.9999999999999999,
+ "smem_pull_eff": 1.0,
+ "t_atom_us": 0.0,
+ "pad_frac": 0.6,
+ "epi1_pen": 0.0,
+ "t_split_us": 18.603567689504473,
+ "split_comp_mult": 1.1499999999999997,
+ "fit_rms_rel": 0.11065294751952824,
+ "layout_note": "Strictly Unified Physical Cost Model V5 (all 3 hardware platforms identical 4-step math): real-silicon single-card H20 GEMM curves (scheme_b_measured), epi_hidden=True (T_epi=0), fitted strictly on 72 calib cells",
+ "fit_stats": {
+  "schema": "strictly_unified_v5/v1",
+  "calibration": "72 cells (6 models x 12 S/rt x 13 spatial+temporal arms); zero holdout cells touched",
+  "tau_source": "scheme_b_measured (gemm__sm90_nvidia_h20_78sm_ep8__*_fp8xfp8.json)",
+  "epi_hidden": true,
+  "t_atom_us": 0.0,
+  "audit": {
+   "calib_72": {
+    "n_cells": 72,
+    "median_regret_pct": 1.6767,
+    "mean_regret_pct": 3.955,
+    "max_regret_pct": 23.6033,
+    "median_pred_err_pct": 5.3757,
+    "median_sel_err_pct": 3.5078,
+    "geomean_speedup": 1.1216,
+    "parity_checked": 72,
+    "parity_max_diff": 0.0
+   },
+   "new_holdout_54": {
+    "n_cells": 54,
+    "median_regret_pct": 1.0091,
+    "mean_regret_pct": 2.2897,
+    "max_regret_pct": 18.3991,
+    "median_pred_err_pct": 3.6755,
+    "median_sel_err_pct": 2.6108,
+    "geomean_speedup": 1.12904,
+    "parity_checked": 54,
+    "parity_max_diff": 0.0
+   },
+   "arch_hold54": {
+    "n_cells": 54,
+    "median_regret_pct": 0.0,
+    "mean_regret_pct": 0.8243,
+    "max_regret_pct": 7.2742,
+    "median_pred_err_pct": 2.9476,
+    "median_sel_err_pct": 2.4584,
+    "geomean_speedup": 1.08254,
+    "parity_checked": 0,
+    "parity_max_diff": 0.0
+   },
+   "arch_ref24": {
+    "n_cells": 144,
+    "median_regret_pct": 2.9838,
+    "mean_regret_pct": 6.4507,
+    "max_regret_pct": 49.9635,
+    "median_pred_err_pct": 5.311,
+    "median_sel_err_pct": 8.2419,
+    "geomean_speedup": 1.02134,
+    "parity_checked": 0,
+    "parity_max_diff": 0.0
+   }
+  }
+ }
+}

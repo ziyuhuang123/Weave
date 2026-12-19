@@ -1,0 +1,1209 @@
+{
+ "raw": {
+  "b200/fp8xfp4/minimax-m3": {
+   "file": "raw__b200__fp8xfp4__minimax-m3.json",
+   "sha256": "ec52d5a1a480af59a7765c947a1720f4149172d8fcab3b235ef9943b004487ad",
+   "source": "weave_moe/mega/profiles/op__sm100_nvidia_b200_152sm_ep4__E128_K4_H6144_I3072_S0_fp8xfp4.json",
+   "n_points": 45,
+   "hw_id": "sm100_nvidia_b200_152sm_ep4",
+   "model": {
+    "E": 128,
+    "K": 4,
+    "H": 6144,
+    "I": 3072,
+    "shared": 0,
+    "mma_type": "fp8xfp4",
+    "ep": 4
+   },
+   "created_utc": "2026-12-03T11:31:25Z"
+  },
+  "b200/fp8xfp4/dskv4-flash": {
+   "file": "raw__b200__fp8xfp4__dskv4-flash.json",
+   "sha256": "15b72584a37b5191ea99fde0491a0e672b051455a013e67303a183b225d55304",
+   "source": "weave_moe/mega/profiles/op__sm100_nvidia_b200_152sm_ep4__E256_K6_H4096_I2048_S0_fp8xfp4.json",
+   "n_points": 44,
+   "hw_id": "sm100_nvidia_b200_152sm_ep4",
+   "model": {
+    "E": 256,
+    "K": 6,
+    "H": 4096,
+    "I": 2048,
+    "shared": 0,
+    "mma_type": "fp8xfp4",
+    "ep": 4
+   },
+   "created_utc": "2026-12-03T11:37:07Z"
+  },
+  "b200/fp8xfp4/qwen3.5-35b": {
+   "file": "raw__b200__fp8xfp4__qwen3.5-35b.json",
+   "sha256": "178237eb8011c598b202146fa29694aebbb04323c57538dcefcc400d20f8c6d6",
+   "source": "weave_moe/mega/profiles/op__sm100_nvidia_b200_152sm_ep4__E256_K8_H2048_I512_S0_fp8xfp4.json",
+   "n_points": 45,
+   "hw_id": "sm100_nvidia_b200_152sm_ep4",
+   "model": {
+    "E": 256,
+    "K": 8,
+    "H": 2048,
+    "I": 512,
+    "shared": 0,
+    "mma_type": "fp8xfp4",
+    "ep": 4
+   },
+   "created_utc": "2026-12-03T11:29:22Z"
+  },
+  "b200/fp8xfp4/qwen3.5-122b": {
+   "file": "raw__b200__fp8xfp4__qwen3.5-122b.json",
+   "sha256": "f31df764629b648f87c17db41ba414921c9dff8c9691fcd0fa7f165cb2fa96a4",
+   "source": "weave_moe/mega/profiles/op__sm100_nvidia_b200_152sm_ep4__E256_K8_H3072_I1024_S0_fp8xfp4.json",
+   "n_points": 45,
+   "hw_id": "sm100_nvidia_b200_152sm_ep4",
+   "model": {
+    "E": 256,
+    "K": 8,
+    "H": 3072,
+    "I": 1024,
+    "shared": 0,
+    "mma_type": "fp8xfp4",
+    "ep": 4
+   },
+   "created_utc": "2026-12-03T11:30:11Z"
+  },
+  "b200/fp8xfp4/qwen3.5-397b": {
+   "file": "raw__b200__fp8xfp4__qwen3.5-397b.json",
+   "sha256": "a717636a74fda2307f80c5b976a4c72f4d0fe708ae7f400ed1ec7a5f5674a4ed",
+   "source": "weave_moe/mega/profiles/op__sm100_nvidia_b200_152sm_ep4__E512_K10_H4096_I1024_S0_fp8xfp4.json",
+   "n_points": 43,
+   "hw_id": "sm100_nvidia_b200_152sm_ep4",
+   "model": {
+    "E": 512,
+    "K": 10,
+    "H": 4096,
+    "I": 1024,
+    "shared": 0,
+    "mma_type": "fp8xfp4",
+    "ep": 4
+   },
+   "created_utc": "2026-12-03T11:38:21Z"
+  },
+  "b200/fp8xfp4/qwen3.8-2.4t": {
+   "file": "raw__b200__fp8xfp4__qwen3.8-2.4t.json",
+   "sha256": "4882f2f29dabf720f65fc5c0a25dafc4dfb792a2fbc81d82d45f78db882ea5f5",
+   "source": "weave_moe/mega/profiles/op__sm100_nvidia_b200_152sm_ep4__E512_K10_H8192_I2048_S0_fp8xfp4.json",
+   "n_points": 43,
+   "hw_id": "sm100_nvidia_b200_152sm_ep4",
+   "model": {
+    "E": 512,
+    "K": 10,
+    "H": 8192,
+    "I": 2048,
+    "shared": 0,
+    "mma_type": "fp8xfp4",
+    "ep": 4
+   },
+   "created_utc": "2026-12-03T11:39:57Z"
+  },
+  "h20/fp8xfp8/minimax-m3": {
+   "file": "raw__h20__fp8xfp8__minimax-m3.json",
+   "sha256": "39c311e89a0f4987200da78937c3978191478cc4a031f56bace145d014f469bf",
+   "source": "results/costmodel/h20_ep8/op_minimax-m3_ep8.json",
+   "n_points": 39,
+   "hw_id": "sm90_nvidia_h20_78sm_ep8",
+   "model": {
+    "E": 128,
+    "K": 4,
+    "H": 6144,
+    "I": 3072,
+    "shared": 0,
+    "mma_type": "fp8xfp8",
+    "ep": 8
+   },
+   "created_utc": "2026-12-02T06:18:20Z"
+  },
+  "h20/fp8xfp8/dskv4-flash": {
+   "file": "raw__h20__fp8xfp8__dskv4-flash.json",
+   "sha256": "d6f0fe2e5df5fa209dcda9d156bade547b17934fe19db57652a58f85b40da2ff",
+   "source": "results/costmodel/h20_ep8/op_dskv4-flash_ep8.json",
+   "n_points": 38,
+   "hw_id": "sm90_nvidia_h20_78sm_ep8",
+   "model": {
+    "E": 256,
+    "K": 6,
+    "H": 4096,
+    "I": 2048,
+    "shared": 0,
+    "mma_type": "fp8xfp8",
+    "ep": 8
+   },
+   "created_utc": "2026-12-02T06:16:53Z"
+  },
+  "h20/fp8xfp8/qwen3.5-35b": {
+   "file": "raw__h20__fp8xfp8__qwen3.5-35b.json",
+   "sha256": "950c11c0c552b7a5483f66f8f016cc1b55500287260044ce22b124755f93b687",
+   "source": "results/costmodel/h20_ep8/op_qwen3.5-35b_ep8.json",
+   "n_points": 39,
+   "hw_id": "sm90_nvidia_h20_78sm_ep8",
+   "model": {
+    "E": 256,
+    "K": 8,
+    "H": 2048,
+    "I": 512,
+    "shared": 0,
+    "mma_type": "fp8xfp8",
+    "ep": 8
+   },
+   "created_utc": "2026-12-02T06:15:26Z"
+  },
+  "h20/fp8xfp8/qwen3.5-122b": {
+   "file": "raw__h20__fp8xfp8__qwen3.5-122b.json",
+   "sha256": "7c06c3dbb9e5cc380bf4bb5a2ebf538e28086a7f69299ce123824d03aae09bd2",
+   "source": "results/costmodel/h20_ep8/op_qwen3.5-122b_ep8.json",
+   "n_points": 39,
+   "hw_id": "sm90_nvidia_h20_78sm_ep8",
+   "model": {
+    "E": 256,
+    "K": 8,
+    "H": 3072,
+    "I": 1024,
+    "shared": 0,
+    "mma_type": "fp8xfp8",
+    "ep": 8
+   },
+   "created_utc": "2026-12-02T06:20:16Z"
+  },
+  "h20/fp8xfp8/qwen3.5-397b": {
+   "file": "raw__h20__fp8xfp8__qwen3.5-397b.json",
+   "sha256": "2b275c9af2590ae283458872e6bbb13dd881f4303b99c1ad4fae0a3fa9a49411",
+   "source": "results/costmodel/h20_ep8/op_qwen3.5-397b_ep8.json",
+   "n_points": 37,
+   "hw_id": "sm90_nvidia_h20_78sm_ep8",
+   "model": {
+    "E": 512,
+    "K": 10,
+    "H": 4096,
+    "I": 1024,
+    "shared": 0,
+    "mma_type": "fp8xfp8",
+    "ep": 8
+   },
+   "created_utc": "2026-12-02T06:21:35Z"
+  },
+  "h20/fp8xfp8/qwen3.8-2.4t": {
+   "file": "raw__h20__fp8xfp8__qwen3.8-2.4t.json",
+   "sha256": "ba7f734ecb898257b0ad84f28fb7e6a430ff6e975a9c4e688c4ee8cb383eeda1",
+   "source": "results/costmodel/h20_ep8/op_qwen3.8-2.4t_ep8.json",
+   "n_points": 37,
+   "hw_id": "sm90_nvidia_h20_78sm_ep8",
+   "model": {
+    "E": 512,
+    "K": 10,
+    "H": 8192,
+    "I": 2048,
+    "shared": 0,
+    "mma_type": "fp8xfp8",
+    "ep": 8
+   },
+   "created_utc": "2026-12-02T06:23:03Z"
+  },
+  "mi308x/fp8xfp8/minimax-m3": {
+   "file": "raw__mi308x__fp8xfp8__minimax-m3.json",
+   "sha256": "83d66c315d4641e5e29b7216abe1004410218be0a986c04c9d959dab083e301c",
+   "source": "results/costmodel/knobs_amd/step9_compact_opg_minimax-m3.json",
+   "n_points": 60,
+   "hw_id": "gfx942_amd_instinct_mi308x_80cu_ep8",
+   "model": {
+    "E": 128,
+    "K": 4,
+    "H": 6144,
+    "I": 3072,
+    "shared": 0,
+    "mma_type": "fp8xfp8",
+    "ep": 8
+   },
+   "created_utc": "2026-12-02T10:18:15Z"
+  },
+  "mi308x/fp8xfp8/dskv4-flash": {
+   "file": "raw__mi308x__fp8xfp8__dskv4-flash.json",
+   "sha256": "b1e00d3d9b46050befb9ed6c5953a419624ac030349210b03ab9b089d89a1337",
+   "source": "results/costmodel/knobs_amd/step9_compact_opg_dskv4-flash.json",
+   "n_points": 59,
+   "hw_id": "gfx942_amd_instinct_mi308x_80cu_ep8",
+   "model": {
+    "E": 256,
+    "K": 6,
+    "H": 4096,
+    "I": 2048,
+    "shared": 0,
+    "mma_type": "fp8xfp8",
+    "ep": 8
+   },
+   "created_utc": "2026-12-02T10:37:51Z"
+  },
+  "mi308x/fp8xfp8/qwen3.5-35b": {
+   "file": "raw__mi308x__fp8xfp8__qwen3.5-35b.json",
+   "sha256": "91d0f5d7eb8eab105ec2437aef12f9d5f3a3bfa5dffd712dc247199c10ca5cd4",
+   "source": "results/costmodel/knobs_amd/step9_compact_opg_qwen3.5-35b.json",
+   "n_points": 60,
+   "hw_id": "gfx942_amd_instinct_mi308x_80cu_ep8",
+   "model": {
+    "E": 256,
+    "K": 8,
+    "H": 2048,
+    "I": 512,
+    "shared": 0,
+    "mma_type": "fp8xfp8",
+    "ep": 8
+   },
+   "created_utc": "2026-12-02T10:12:13Z"
+  },
+  "mi308x/fp8xfp8/qwen3.5-122b": {
+   "file": "raw__mi308x__fp8xfp8__qwen3.5-122b.json",
+   "sha256": "368a44816d25a2098dc14f1ab537e28490fbfb2a075e9ea0ed6bb8e4230ee764",
+   "source": "results/costmodel/knobs_amd/step9_compact_opg_qwen3.5-122b.json",
+   "n_points": 60,
+   "hw_id": "gfx942_amd_instinct_mi308x_80cu_ep8",
+   "model": {
+    "E": 256,
+    "K": 8,
+    "H": 3072,
+    "I": 1024,
+    "shared": 0,
+    "mma_type": "fp8xfp8",
+    "ep": 8
+   },
+   "created_utc": "2026-12-02T10:31:54Z"
+  },
+  "mi308x/fp8xfp8/qwen3.5-397b": {
+   "file": "raw__mi308x__fp8xfp8__qwen3.5-397b.json",
+   "sha256": "635df944a230a299c3db4f82e2b54df22e24edc475242e23b219b2c0a581bb7a",
+   "source": "results/costmodel/knobs_amd/step9_compact_opg_qwen3.5-397b.json",
+   "n_points": 58,
+   "hw_id": "gfx942_amd_instinct_mi308x_80cu_ep8",
+   "model": {
+    "E": 512,
+    "K": 10,
+    "H": 4096,
+    "I": 1024,
+    "shared": 0,
+    "mma_type": "fp8xfp8",
+    "ep": 8
+   },
+   "created_utc": "2026-12-02T10:25:13Z"
+  },
+  "mi308x/fp8xfp8/qwen3.8-2.4t": {
+   "file": "raw__mi308x__fp8xfp8__qwen3.8-2.4t.json",
+   "sha256": "0e51c9ee28d230ba7dc53dc54c8bdedf1847958b7dea154aa8e685b71660e0f3",
+   "source": "results/costmodel/knobs_amd/step9_compact_opg_qwen3.8-2.4t.json",
+   "n_points": 58,
+   "hw_id": "gfx942_amd_instinct_mi308x_80cu_ep8",
+   "model": {
+    "E": 512,
+    "K": 10,
+    "H": 8192,
+    "I": 2048,
+    "shared": 0,
+    "mma_type": "fp8xfp8",
+    "ep": 8
+   },
+   "created_utc": "2026-12-02T10:04:36Z"
+  },
+  "b300/fp8xfp4/minimax-m3": {
+   "file": "raw__b300__fp8xfp4__minimax-m3.json",
+   "sha256": "b46023b8455896506f1c414890ac00842a18c5f66ca499d02bc9f0ba20c0b16d",
+   "source": "results/costmodel/knobs_b300/op2_minimax-m3_ep4.json",
+   "n_points": 38,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 128,
+    "K": 4,
+    "H": 6144,
+    "I": 3072,
+    "shared": 0,
+    "mma_type": "fp8xfp4",
+    "ep": 4
+   },
+   "created_utc": "2026-12-02T17:12:37Z"
+  },
+  "b300/fp8xfp4/dskv4-flash": {
+   "file": "raw__b300__fp8xfp4__dskv4-flash.json",
+   "sha256": "326c7f541642f4d437bf648b449968d0780e4a91a3cf6222eeb6ce6b60e22ea6",
+   "source": "results/costmodel/knobs_b300/op2_dskv4-flash_ep4.json",
+   "n_points": 37,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 256,
+    "K": 6,
+    "H": 4096,
+    "I": 2048,
+    "shared": 0,
+    "mma_type": "fp8xfp4",
+    "ep": 4
+   },
+   "created_utc": "2026-12-02T19:42:13Z"
+  },
+  "b300/fp8xfp4/qwen3.5-35b": {
+   "file": "raw__b300__fp8xfp4__qwen3.5-35b.json",
+   "sha256": "18ddac4571f0d62cb7155d0942a4305952ff2470a45cb7b511ffc7ca0ee2e3f2",
+   "source": "results/costmodel/knobs_b300/op2_qwen3.5-35b_ep4.json",
+   "n_points": 38,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 256,
+    "K": 8,
+    "H": 2048,
+    "I": 512,
+    "shared": 0,
+    "mma_type": "fp8xfp4",
+    "ep": 4
+   },
+   "created_utc": "2026-12-02T18:02:11Z"
+  },
+  "b300/fp8xfp4/qwen3.5-122b": {
+   "file": "raw__b300__fp8xfp4__qwen3.5-122b.json",
+   "sha256": "bd75c2a4a77e53f19c8395d6e41ae2bc8a13dcbd642100db0529b989b265c0ae",
+   "source": "results/costmodel/knobs_b300/op2_qwen3.5-122b_ep4.json",
+   "n_points": 38,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 256,
+    "K": 8,
+    "H": 3072,
+    "I": 1024,
+    "shared": 0,
+    "mma_type": "fp8xfp4",
+    "ep": 4
+   },
+   "created_utc": "2026-12-02T18:07:43Z"
+  },
+  "b300/fp8xfp4/qwen3.5-397b": {
+   "file": "raw__b300__fp8xfp4__qwen3.5-397b.json",
+   "sha256": "e3186c41448d6b8ece3204d137e5725ec5e282e48b5f2b5564d28ae54910f3dd",
+   "source": "results/costmodel/knobs_b300/op2_qwen3.5-397b_ep4.json",
+   "n_points": 36,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 512,
+    "K": 10,
+    "H": 4096,
+    "I": 1024,
+    "shared": 0,
+    "mma_type": "fp8xfp4",
+    "ep": 4
+   },
+   "created_utc": "2026-12-02T17:55:13Z"
+  },
+  "b300/fp8xfp4/qwen3.8-2.4t": {
+   "file": "raw__b300__fp8xfp4__qwen3.8-2.4t.json",
+   "sha256": "cdd68c302d9080e08c9d3e42746d79e27ac6edae6cff85807bf380591f6b544e",
+   "source": "results/costmodel/knobs_b300/op2_qwen3.8-2.4t_ep4.json",
+   "n_points": 36,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 512,
+    "K": 10,
+    "H": 8192,
+    "I": 2048,
+    "shared": 0,
+    "mma_type": "fp8xfp4",
+    "ep": 4
+   },
+   "created_utc": "2026-12-02T19:32:56Z"
+  },
+  "b300/fp4xfp4/minimax-m3": {
+   "file": "raw__b300__fp4xfp4__minimax-m3.json",
+   "sha256": "b840ef458707ebf7d866adb6bc9dff61af809334a9264b35c2b18d1f416b069f",
+   "source": "results/costmodel/b300_ep4_fp4/round_b/op_minimax-m3_fp4xfp4_ep4.json",
+   "n_points": 46,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 128,
+    "K": 4,
+    "H": 6144,
+    "I": 3072,
+    "shared": 0,
+    "mma_type": "fp4xfp4",
+    "ep": 4
+   },
+   "created_utc": "2026-12-02T12:42:33Z"
+  },
+  "b300/fp4xfp4/dskv4-flash": {
+   "file": "raw__b300__fp4xfp4__dskv4-flash.json",
+   "sha256": "cd63fdf77eb818b608a54fe69575273f959adc1f47f97a10d61f2e80d6ce8033",
+   "source": "results/costmodel/b300_ep4_fp4/round_b/op_dskv4-flash_fp4xfp4_ep4.json",
+   "n_points": 45,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 256,
+    "K": 6,
+    "H": 4096,
+    "I": 2048,
+    "shared": 0,
+    "mma_type": "fp4xfp4",
+    "ep": 4
+   },
+   "created_utc": "2026-12-02T12:21:00Z"
+  },
+  "b300/fp4xfp4/qwen3.5-35b": {
+   "file": "raw__b300__fp4xfp4__qwen3.5-35b.json",
+   "sha256": "1fe802238e37b4a3ec2b00f2ab9e590eae80a746fda96f6f920e8a955a287b5a",
+   "source": "results/costmodel/b300_ep4_fp4/round_b/op_qwen3.5-35b_fp4xfp4_ep4.json",
+   "n_points": 46,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 256,
+    "K": 8,
+    "H": 2048,
+    "I": 512,
+    "shared": 0,
+    "mma_type": "fp4xfp4",
+    "ep": 4
+   },
+   "created_utc": "2026-12-02T12:56:59Z"
+  },
+  "b300/fp4xfp4/qwen3.5-122b": {
+   "file": "raw__b300__fp4xfp4__qwen3.5-122b.json",
+   "sha256": "2f0a58d45ee79d8b6919d85171c00164ed7e2faa70066e99947d2b2304437422",
+   "source": "results/costmodel/b300_ep4_fp4/round_b/op_qwen3.5-122b_fp4xfp4_ep4.json",
+   "n_points": 46,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 256,
+    "K": 8,
+    "H": 3072,
+    "I": 1024,
+    "shared": 0,
+    "mma_type": "fp4xfp4",
+    "ep": 4
+   },
+   "created_utc": "2026-12-02T12:50:29Z"
+  },
+  "b300/fp4xfp4/qwen3.5-397b": {
+   "file": "raw__b300__fp4xfp4__qwen3.5-397b.json",
+   "sha256": "8cd0e0c26b405e60bd8b73053aee59edfdc57a815ed2739c93fc2fa8e84662c1",
+   "source": "results/costmodel/b300_ep4_fp4/round_b/op_qwen3.5-397b_fp4xfp4_ep4.json",
+   "n_points": 44,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 512,
+    "K": 10,
+    "H": 4096,
+    "I": 1024,
+    "shared": 0,
+    "mma_type": "fp4xfp4",
+    "ep": 4
+   },
+   "created_utc": "2026-12-02T12:47:06Z"
+  },
+  "b300/fp4xfp4/qwen3.8-2.4t": {
+   "file": "raw__b300__fp4xfp4__qwen3.8-2.4t.json",
+   "sha256": "857f8515a648ee21b50f4f4e41c448a5efe836065fabe300e9ebf9f73ab4b4c2",
+   "source": "results/costmodel/b300_ep4_fp4/round_b/op_qwen3.8-2.4t_fp4xfp4_ep4.json",
+   "n_points": 44,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 512,
+    "K": 10,
+    "H": 8192,
+    "I": 2048,
+    "shared": 0,
+    "mma_type": "fp4xfp4",
+    "ep": 4
+   },
+   "created_utc": "2026-12-02T13:01:02Z"
+  },
+  "b300/bf16/minimax-m3": {
+   "file": "raw__b300__bf16__minimax-m3.json",
+   "sha256": "06def73f81bdaa601fc6e49663ccdb0b528cadfc3ee12fd60a7ce59669e6d677",
+   "source": "results/costmodel/b300_ep4_fp4/op_minimax-m3_bf16_ep4.json",
+   "n_points": 66,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 128,
+    "K": 4,
+    "H": 6144,
+    "I": 3072,
+    "shared": 0,
+    "mma_type": "bf16",
+    "ep": 4
+   },
+   "created_utc": "2026-12-02T14:14:43Z"
+  },
+  "b300/bf16/qwen3.8-2.4t": {
+   "file": "raw__b300__bf16__qwen3.8-2.4t.json",
+   "sha256": "6d6f9c162a751c597ab288b7d053a4074a515a6f4c2ff15643152a8af851c36b",
+   "source": "results/costmodel/b300_ep4_fp4/op_qwen3.8-2.4t_bf16_ep4.json",
+   "n_points": 64,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 512,
+    "K": 10,
+    "H": 8192,
+    "I": 2048,
+    "shared": 0,
+    "mma_type": "bf16",
+    "ep": 4
+   },
+   "created_utc": "2026-12-02T14:46:49Z"
+  },
+  "b300v2/fp8xfp4/minimax-m3": {
+   "file": "raw__b300v2__fp8xfp4__minimax-m3.json",
+   "sha256": "0bd53e76e7a70a3064bdaafb8d0299e40960b7ddc2f5e6ac78f8f7a899a76bfe",
+   "source": "git:d022616/weave_moe/mega/profiles/op__sm103_nvidia_b300_148sm_ep4__E128_K4_H6144_I3072_S0_fp8xfp4.json",
+   "n_points": 45,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 128,
+    "K": 4,
+    "H": 6144,
+    "I": 3072,
+    "shared": 0,
+    "mma_type": "fp8xfp4",
+    "ep": 4,
+    "kernel_base": "v2"
+   },
+   "created_utc": "2026-12-03T13:29:10Z"
+  },
+  "b300v2/fp8xfp4/dskv4-flash": {
+   "file": "raw__b300v2__fp8xfp4__dskv4-flash.json",
+   "sha256": "de7d42c9319e8d166d4df339d2bb08213f5f145b2dd5ccc7a6a3885e6ea2cb1f",
+   "source": "git:d022616/weave_moe/mega/profiles/op__sm103_nvidia_b300_148sm_ep4__E256_K6_H4096_I2048_S0_fp8xfp4.json",
+   "n_points": 44,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 256,
+    "K": 6,
+    "H": 4096,
+    "I": 2048,
+    "shared": 0,
+    "mma_type": "fp8xfp4",
+    "ep": 4,
+    "kernel_base": "v2"
+   },
+   "created_utc": "2026-12-03T13:42:03Z"
+  },
+  "b300v2/fp8xfp4/qwen3.5-35b": {
+   "file": "raw__b300v2__fp8xfp4__qwen3.5-35b.json",
+   "sha256": "86b6e27e3ef6f14c4f04f4c88b7f843d2b16c5398401abfede1211663dc459d8",
+   "source": "git:d022616/weave_moe/mega/profiles/op__sm103_nvidia_b300_148sm_ep4__E256_K8_H2048_I512_S0_fp8xfp4.json",
+   "n_points": 45,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 256,
+    "K": 8,
+    "H": 2048,
+    "I": 512,
+    "shared": 0,
+    "mma_type": "fp8xfp4",
+    "ep": 4,
+    "kernel_base": "v2"
+   },
+   "created_utc": "2026-12-03T13:20:55Z"
+  },
+  "b300v2/fp8xfp4/qwen3.5-122b": {
+   "file": "raw__b300v2__fp8xfp4__qwen3.5-122b.json",
+   "sha256": "ca1de4585c6792c333b08a344c581c8deb8d5c9443d4c01ce9c3bf950e401d1d",
+   "source": "git:d022616/weave_moe/mega/profiles/op__sm103_nvidia_b300_148sm_ep4__E256_K8_H3072_I1024_S0_fp8xfp4.json",
+   "n_points": 45,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 256,
+    "K": 8,
+    "H": 3072,
+    "I": 1024,
+    "shared": 0,
+    "mma_type": "fp8xfp4",
+    "ep": 4,
+    "kernel_base": "v2"
+   },
+   "created_utc": "2026-12-03T13:24:15Z"
+  },
+  "b300v2/fp8xfp4/qwen3.5-397b": {
+   "file": "raw__b300v2__fp8xfp4__qwen3.5-397b.json",
+   "sha256": "e59350181fe8f3a5781e320907f95f2cf627969058b664ec75b93335bdd13cc7",
+   "source": "git:d022616/weave_moe/mega/profiles/op__sm103_nvidia_b300_148sm_ep4__E512_K10_H4096_I1024_S0_fp8xfp4.json",
+   "n_points": 43,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 512,
+    "K": 10,
+    "H": 4096,
+    "I": 1024,
+    "shared": 0,
+    "mma_type": "fp8xfp4",
+    "ep": 4,
+    "kernel_base": "v2"
+   },
+   "created_utc": "2026-12-03T13:48:58Z"
+  },
+  "b300v2/fp8xfp4/qwen3.8-2.4t": {
+   "file": "raw__b300v2__fp8xfp4__qwen3.8-2.4t.json",
+   "sha256": "9a48b42e2cd901225652422691e614a7c80cd375cca4088de75e963a6e4d1569",
+   "source": "git:d022616/weave_moe/mega/profiles/op__sm103_nvidia_b300_148sm_ep4__E512_K10_H8192_I2048_S0_fp8xfp4.json",
+   "n_points": 43,
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "model": {
+    "E": 512,
+    "K": 10,
+    "H": 8192,
+    "I": 2048,
+    "shared": 0,
+    "mma_type": "fp8xfp4",
+    "ep": 4,
+    "kernel_base": "v2"
+   },
+   "created_utc": "2026-12-03T13:36:07Z"
+  }
+ },
+ "val": {
+  "b300/fp8xfp4/minimax-m3": {
+   "file": "val__b300__fp8xfp4__minimax-m3__hold9.json",
+   "sha256": "6c2d2ff45391829e2ebb0a3c8849b2d066dfe83b894902f7421012ab09e17195",
+   "source": "results/costmodel/knobs_b300/val2_minimax-m3_hold9.json",
+   "kind": "hold9",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 128,
+    "K": 4,
+    "H": 6144,
+    "I": 3072
+   }
+  },
+  "b300/fp8xfp4/dskv4-flash": {
+   "file": "val__b300__fp8xfp4__dskv4-flash__hold9.json",
+   "sha256": "d280078208a585a5ab9501aa59c03068aa3ec6ca81828ad9a7f831e859603783",
+   "source": "results/costmodel/knobs_b300/val2_dskv4-flash_hold9.json",
+   "kind": "hold9",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 256,
+    "K": 6,
+    "H": 4096,
+    "I": 2048
+   }
+  },
+  "b300/fp8xfp4/qwen3.5-35b": {
+   "file": "val__b300__fp8xfp4__qwen3.5-35b__hold9.json",
+   "sha256": "065aa6466e00105dd8f6dbf0b2a1c5304f15c4545aeee7cfdca588eb6269afba",
+   "source": "results/costmodel/knobs_b300/val2_qwen3.5-35b_hold9.json",
+   "kind": "hold9",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 256,
+    "K": 8,
+    "H": 2048,
+    "I": 512
+   }
+  },
+  "b300/fp8xfp4/qwen3.5-122b": {
+   "file": "val__b300__fp8xfp4__qwen3.5-122b__hold9.json",
+   "sha256": "7303df83b80759b25c5f66775e01a5ebbc430273e264242bc773f231828296ce",
+   "source": "results/costmodel/knobs_b300/val2_qwen3.5-122b_hold9.json",
+   "kind": "hold9",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 256,
+    "K": 8,
+    "H": 3072,
+    "I": 1024
+   }
+  },
+  "b300/fp8xfp4/qwen3.5-397b": {
+   "file": "val__b300__fp8xfp4__qwen3.5-397b__hold9.json",
+   "sha256": "297cec971592547222f06b706488fb4ddeaa2d5449f51aba76a3061af414b1c3",
+   "source": "results/costmodel/knobs_b300/val2_qwen3.5-397b_hold9.json",
+   "kind": "hold9",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 512,
+    "K": 10,
+    "H": 4096,
+    "I": 1024
+   }
+  },
+  "b300/fp8xfp4/qwen3.8-2.4t": {
+   "file": "val__b300__fp8xfp4__qwen3.8-2.4t__hold9.json",
+   "sha256": "0cf2312a741af60dc5931e2ebeb293c000ff4d36204a45cc8de31be1a107db6b",
+   "source": "results/costmodel/knobs_b300/val2_qwen3.8-2.4t_hold9.json",
+   "kind": "hold9",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 512,
+    "K": 10,
+    "H": 8192,
+    "I": 2048
+   }
+  },
+  "b300/fp4xfp4/minimax-m3": {
+   "file": "val__b300__fp4xfp4__minimax-m3__ho.json",
+   "sha256": "a5c1b80332599cd0c83ca98aef95ed7c058e2177103c98b5554207c4368fa1fb",
+   "source": "results/costmodel/b300_ep4_fp4/ho_minimax-m3_fp4xfp4_ep4.json",
+   "kind": "ho",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 128,
+    "K": 4,
+    "H": 6144,
+    "I": 3072
+   }
+  },
+  "b300/fp4xfp4/dskv4-flash": {
+   "file": "val__b300__fp4xfp4__dskv4-flash__ho.json",
+   "sha256": "3cafda2e2254c63b9bb582b82e5407e1da7d0ea2a928ae29e01cc36c3fe54565",
+   "source": "results/costmodel/b300_ep4_fp4/ho_dskv4-flash_fp4xfp4_ep4.json",
+   "kind": "ho",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 256,
+    "K": 6,
+    "H": 4096,
+    "I": 2048
+   }
+  },
+  "b300/fp4xfp4/qwen3.5-35b": {
+   "file": "val__b300__fp4xfp4__qwen3.5-35b__ho.json",
+   "sha256": "05587d4ea5a9b77e2e1669123d1be28224fa34c02b7f68cca8d80a6bad306185",
+   "source": "results/costmodel/b300_ep4_fp4/ho_qwen3.5-35b_fp4xfp4_ep4.json",
+   "kind": "ho",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 256,
+    "K": 8,
+    "H": 2048,
+    "I": 512
+   }
+  },
+  "b300/fp4xfp4/qwen3.5-122b": {
+   "file": "val__b300__fp4xfp4__qwen3.5-122b__ho.json",
+   "sha256": "eb480d8a71b7694ded39f9186532bf0cbe5298f0991afed96c345da970b000c2",
+   "source": "results/costmodel/b300_ep4_fp4/ho_qwen3.5-122b_fp4xfp4_ep4.json",
+   "kind": "ho",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 256,
+    "K": 8,
+    "H": 3072,
+    "I": 1024
+   }
+  },
+  "b300/fp4xfp4/qwen3.5-397b": {
+   "file": "val__b300__fp4xfp4__qwen3.5-397b__ho.json",
+   "sha256": "7e47de92053a3f114aea96bad6cb1fafd6cf00f00efa4cef597f371b02f39221",
+   "source": "results/costmodel/b300_ep4_fp4/ho_qwen3.5-397b_fp4xfp4_ep4.json",
+   "kind": "ho",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 512,
+    "K": 10,
+    "H": 4096,
+    "I": 1024
+   }
+  },
+  "b300/fp4xfp4/qwen3.8-2.4t": {
+   "file": "val__b300__fp4xfp4__qwen3.8-2.4t__ho.json",
+   "sha256": "0b313d49a14763c2e44a387efa072e1e8c2133b2cd66175b22428ae3d8e735e2",
+   "source": "results/costmodel/b300_ep4_fp4/ho_qwen3.8-2.4t_fp4xfp4_ep4.json",
+   "kind": "ho",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 512,
+    "K": 10,
+    "H": 8192,
+    "I": 2048
+   }
+  },
+  "b300/bf16/minimax-m3": {
+   "file": "val__b300__bf16__minimax-m3__ho.json",
+   "sha256": "6f18eb3ddab45de35c430bdd50ed61c2afbefd02478b3ccd30cf93b404fa9543",
+   "source": "results/costmodel/b300_ep4_fp4/ho_minimax-m3_bf16_ep4.json",
+   "kind": "ho",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 128,
+    "K": 4,
+    "H": 6144,
+    "I": 3072
+   }
+  },
+  "b300/bf16/qwen3.8-2.4t": {
+   "file": "val__b300__bf16__qwen3.8-2.4t__ho.json",
+   "sha256": "c9cae0664b5f8a7a00d1c305fc35badfb76ab05f7bde0aacc49d8ffc46a904c4",
+   "source": "results/costmodel/b300_ep4_fp4/ho_qwen3.8-2.4t_bf16_ep4.json",
+   "kind": "ho",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 512,
+    "K": 10,
+    "H": 8192,
+    "I": 2048
+   }
+  },
+  "mi308x/fp8xfp8/minimax-m3": {
+   "file": "val__mi308x__fp8xfp8__minimax-m3__hold.json",
+   "sha256": "4ee1b061273d5ef66cebf8903044d9fb8d746046dffb658e6f78e4b7f4688240",
+   "source": "results/costmodel/knobs_amd/step9_hold_minimax-m3.json",
+   "kind": "hold",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 8,
+   "dims": {
+    "E": 128,
+    "K": 4,
+    "H": 6144,
+    "I": 3072
+   }
+  },
+  "mi308x/fp8xfp8/dskv4-flash": {
+   "file": "val__mi308x__fp8xfp8__dskv4-flash__hold.json",
+   "sha256": "027f64530348bcc46a4ff832c1b8ed389fc4bb34123d4c32cf576ff23330cc27",
+   "source": "results/costmodel/knobs_amd/step9_hold_dskv4-flash.json",
+   "kind": "hold",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 8,
+   "dims": {
+    "E": 256,
+    "K": 6,
+    "H": 4096,
+    "I": 2048
+   }
+  },
+  "mi308x/fp8xfp8/qwen3.5-35b": {
+   "file": "val__mi308x__fp8xfp8__qwen3.5-35b__hold.json",
+   "sha256": "658d506d6d8a5635fb24c67184441c4dd10ac80828e8b5842aadca8c2d0ddec9",
+   "source": "results/costmodel/knobs_amd/step9_hold_qwen3.5-35b.json",
+   "kind": "hold",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 8,
+   "dims": {
+    "E": 256,
+    "K": 8,
+    "H": 2048,
+    "I": 512
+   }
+  },
+  "mi308x/fp8xfp8/qwen3.5-122b": {
+   "file": "val__mi308x__fp8xfp8__qwen3.5-122b__hold.json",
+   "sha256": "2093d69060a7ded712f336f8f5637c9f5d9f1395b91aa2b92474deb14d968506",
+   "source": "results/costmodel/knobs_amd/step9_hold_qwen3.5-122b.json",
+   "kind": "hold",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 8,
+   "dims": {
+    "E": 256,
+    "K": 8,
+    "H": 3072,
+    "I": 1024
+   }
+  },
+  "mi308x/fp8xfp8/qwen3.5-397b": {
+   "file": "val__mi308x__fp8xfp8__qwen3.5-397b__hold.json",
+   "sha256": "dea7e1f0da5b7111bc03bf7d6c83b9211f1f1ac2c8c52ec5ef90c4ae0d01e513",
+   "source": "results/costmodel/knobs_amd/step9_hold_qwen3.5-397b.json",
+   "kind": "hold",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 8,
+   "dims": {
+    "E": 512,
+    "K": 10,
+    "H": 4096,
+    "I": 1024
+   }
+  },
+  "mi308x/fp8xfp8/qwen3.8-2.4t": {
+   "file": "val__mi308x__fp8xfp8__qwen3.8-2.4t__hold.json",
+   "sha256": "e2f012594ce56ada600b76b7f43ef084a16bc51fcb136400282da7004f566c5f",
+   "source": "results/costmodel/knobs_amd/step9_hold_qwen3.8-2.4t.json",
+   "kind": "hold",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 8,
+   "dims": {
+    "E": 512,
+    "K": 10,
+    "H": 8192,
+    "I": 2048
+   }
+  },
+  "h20/fp8xfp8/minimax-m3": {
+   "file": "val__h20__fp8xfp8__minimax-m3__ref24.json",
+   "sha256": "ed5ba440356e06821368fe1d852e552cd5cde684474f1caae68d9142435aefdb",
+   "source": "results/costmodel/h20_ep8/val_minimax-m3_ep8.json",
+   "kind": "ref24",
+   "n_cells": 24,
+   "seed": 20261126,
+   "world": 8,
+   "dims": {
+    "E": 128,
+    "K": 4,
+    "H": 6144,
+    "I": 3072
+   }
+  },
+  "h20/fp8xfp8/dskv4-flash": {
+   "file": "val__h20__fp8xfp8__dskv4-flash__ref24.json",
+   "sha256": "ee4d5dfc0211b0922c94d1af3ab4507a71461af07053163e2d1571ac18054dd1",
+   "source": "results/costmodel/h20_ep8/val_dskv4-flash_ep8.json",
+   "kind": "ref24",
+   "n_cells": 24,
+   "seed": 20261126,
+   "world": 8,
+   "dims": {
+    "E": 256,
+    "K": 6,
+    "H": 4096,
+    "I": 2048
+   }
+  },
+  "h20/fp8xfp8/qwen3.5-35b": {
+   "file": "val__h20__fp8xfp8__qwen3.5-35b__ref24.json",
+   "sha256": "b4d0ca741889c4b75af7b60042dfe9592ee046febe60e322e27a2f634f67b5ad",
+   "source": "results/costmodel/h20_ep8/val_qwen3.5-35b_ep8.json",
+   "kind": "ref24",
+   "n_cells": 24,
+   "seed": 20261126,
+   "world": 8,
+   "dims": {
+    "E": 256,
+    "K": 8,
+    "H": 2048,
+    "I": 512
+   }
+  },
+  "h20/fp8xfp8/qwen3.5-122b": {
+   "file": "val__h20__fp8xfp8__qwen3.5-122b__ref24.json",
+   "sha256": "9de550a29373940bcc62b1b02d183330e986973d99ff8bf4fa1acea67c1475f7",
+   "source": "results/costmodel/h20_ep8/val_qwen3.5-122b_ep8.json",
+   "kind": "ref24",
+   "n_cells": 24,
+   "seed": 20261126,
+   "world": 8,
+   "dims": {
+    "E": 256,
+    "K": 8,
+    "H": 3072,
+    "I": 1024
+   }
+  },
+  "h20/fp8xfp8/qwen3.5-397b": {
+   "file": "val__h20__fp8xfp8__qwen3.5-397b__ref24.json",
+   "sha256": "6b9341be1eaae0ba4076d493967c97c01c68dea8071354a0e56c0956c154b214",
+   "source": "results/costmodel/h20_ep8/val_qwen3.5-397b_ep8.json",
+   "kind": "ref24",
+   "n_cells": 24,
+   "seed": 20261126,
+   "world": 8,
+   "dims": {
+    "E": 512,
+    "K": 10,
+    "H": 4096,
+    "I": 1024
+   }
+  },
+  "h20/fp8xfp8/qwen3.8-2.4t": {
+   "file": "val__h20__fp8xfp8__qwen3.8-2.4t__ref24.json",
+   "sha256": "6190cde9927f813141d1880af58e76993ce0dc31a2015fb1406d01695c8ef9e6",
+   "source": "results/costmodel/h20_ep8/val_qwen3.8-2.4t_ep8.json",
+   "kind": "ref24",
+   "n_cells": 24,
+   "seed": 20261126,
+   "world": 8,
+   "dims": {
+    "E": 512,
+    "K": 10,
+    "H": 8192,
+    "I": 2048
+   }
+  },
+  "b300v2/fp8xfp4/minimax-m3": {
+   "file": "val__b300v2__fp8xfp4__minimax-m3__hold9.json",
+   "sha256": "71b94aaea188c7617222e717a019cae974e9bea480dbfbd9f4f4f107964c3c9c",
+   "source": "git:b300/calib-b300/results/b300_v2_calib/v2_holdout_minimax_m3.json",
+   "kind": "hold9",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 128,
+    "K": 4,
+    "H": 6144,
+    "I": 3072
+   },
+   "format": "weave_b300_v2_upstream/v1"
+  },
+  "b300v2/fp8xfp4/dskv4-flash": {
+   "file": "val__b300v2__fp8xfp4__dskv4-flash__hold9.json",
+   "sha256": "7e55d7b0c4cfd7e2040174af75f8a14563570d350ae58dbac63f68d6840dbaa4",
+   "source": "git:b300/calib-b300/results/b300_v2_calib/v2_holdout_deepseek-v4-flash.json",
+   "kind": "hold9",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 256,
+    "K": 6,
+    "H": 4096,
+    "I": 2048
+   },
+   "format": "weave_b300_v2_upstream/v1"
+  },
+  "b300v2/fp8xfp4/qwen3.5-35b": {
+   "file": "val__b300v2__fp8xfp4__qwen3.5-35b__hold9.json",
+   "sha256": "44609c93a2eb9eb2ab2ab53dd3c562d1910bfab46c2679dcc33af0f1baa62f16",
+   "source": "git:b300/calib-b300/results/b300_v2_calib/v2_holdout_qwen3.5-35b-a3b.json",
+   "kind": "hold9",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 256,
+    "K": 8,
+    "H": 2048,
+    "I": 512
+   },
+   "format": "weave_b300_v2_upstream/v1"
+  },
+  "b300v2/fp8xfp4/qwen3.5-122b": {
+   "file": "val__b300v2__fp8xfp4__qwen3.5-122b__hold9.json",
+   "sha256": "1e9247e1eab9b1a2c91a3e2f58de65122f25722e988cac14913bbc416d71db0e",
+   "source": "git:b300/calib-b300/results/b300_v2_calib/v2_holdout_qwen3.5-122b-a10b.json",
+   "kind": "hold9",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 256,
+    "K": 8,
+    "H": 3072,
+    "I": 1024
+   },
+   "format": "weave_b300_v2_upstream/v1"
+  },
+  "b300v2/fp8xfp4/qwen3.5-397b": {
+   "file": "val__b300v2__fp8xfp4__qwen3.5-397b__hold9.json",
+   "sha256": "3066fbc0005333b294d7cd647b9586ea1264de1255ad3a0970203909b0a22e87",
+   "source": "git:b300/calib-b300/results/b300_v2_calib/v2_holdout_qwen3.5-397b-a17b.json",
+   "kind": "hold9",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 512,
+    "K": 10,
+    "H": 4096,
+    "I": 1024
+   },
+   "format": "weave_b300_v2_upstream/v1"
+  },
+  "b300v2/fp8xfp4/qwen3.8-2.4t": {
+   "file": "val__b300v2__fp8xfp4__qwen3.8-2.4t__hold9.json",
+   "sha256": "2eb76daad106df045651eb679d4c19f8b1ec3c1f0ec6a1ec348222da8217641c",
+   "source": "git:b300/calib-b300/results/b300_v2_calib/v2_holdout_qwen38max.json",
+   "kind": "hold9",
+   "n_cells": 9,
+   "seed": 20261126,
+   "world": 4,
+   "dims": {
+    "E": 512,
+    "K": 10,
+    "H": 8192,
+    "I": 2048
+   },
+   "format": "weave_b300_v2_upstream/v1"
+  }
+ },
+ "hw": {
+  "sm100_nvidia_b200_152sm_ep4": {
+   "file": "hw__sm100_nvidia_b200_152sm_ep4.json",
+   "sha256": "304d5e6684be72017d56260c89cf3ba5a2eb229df81aad6df12cc4f79cb4aef4",
+   "hw_id": "sm100_nvidia_b200_152sm_ep4",
+   "family": "blackwell",
+   "num_sms": 152
+  },
+  "sm103_nvidia_b300_148sm_ep4": {
+   "file": "hw__sm103_nvidia_b300_148sm_ep4.json",
+   "sha256": "ad8268eda1670a401ea871a0ea39d43060dc29b31cbfe2b086390d45d1859070",
+   "hw_id": "sm103_nvidia_b300_148sm_ep4",
+   "family": "blackwell",
+   "num_sms": 148
+  },
+  "sm103_nvidia_b300_148sm_ep2": {
+   "file": "hw__sm103_nvidia_b300_148sm_ep2.json",
+   "sha256": "2e06265446d5895cf7ccb1d02d34cb9e61b833dd4ac7cf383d7c4858c3f12557",
+   "hw_id": "sm103_nvidia_b300_148sm_ep2",
+   "family": "blackwell",
+   "num_sms": 148
+  },
+  "sm90_nvidia_h20_78sm_ep2": {
+   "file": "hw__sm90_nvidia_h20_78sm_ep2.json",
+   "sha256": "4b445b5455fb2f7323a57af2fbccdaaee1f5c4f09af445704b99a2ef84f024fe",
+   "hw_id": "sm90_nvidia_h20_78sm_ep2",
+   "family": "hopper",
+   "num_sms": 78
+  },
+  "sm90_nvidia_h20_78sm_ep8": {
+   "file": "hw__sm90_nvidia_h20_78sm_ep8.json",
+   "sha256": "e3d55aadfe23ea7159bcc9515249a88899f49fbef9276688165f14345785d3dc",
+   "hw_id": "sm90_nvidia_h20_78sm_ep8",
+   "family": "hopper",
+   "num_sms": 78
+  },
+  "gfx942_amd_instinct_mi308x_80cu_ep8": {
+   "file": "hw__gfx942_amd_instinct_mi308x_80cu_ep8.json",
+   "sha256": "9cf48ccfa2ce002cb527df3d6dde970b3e7bdb632383b57c888811577d02be51",
+   "hw_id": "gfx942_amd_instinct_mi308x_80cu_ep8",
+   "family": "cdna3",
+   "num_sms": 80
+  },
+  "gfx942_amd_instinct_mi308x_80cu_ep2": {
+   "file": "hw__gfx942_amd_instinct_mi308x_80cu_ep2.json",
+   "sha256": "20dfe1462770b145c97ec3a54d705a823bb54a575efb83eb957a5853718ae7be",
+   "hw_id": "gfx942_amd_instinct_mi308x_80cu_ep2",
+   "family": "cdna3",
+   "num_sms": 80
+  },
+  "gfx942_amd_instinct_mi308x_80cu_ep4": {
+   "file": "hw__gfx942_amd_instinct_mi308x_80cu_ep4.json",
+   "sha256": "a0f36a78364a9ea7d05f304fe81c8efb3a4cf357391e1b54ce4d617188de8361",
+   "hw_id": "gfx942_amd_instinct_mi308x_80cu_ep4",
+   "family": "cdna3",
+   "num_sms": 80
+  },
+  "sm90_nvidia_h20_78sm_ep4": {
+   "file": "hw__sm90_nvidia_h20_78sm_ep4.json",
+   "sha256": "47ee02d3c411efdd1e4c2c206e5eae1152443f29efb64008374d6d0ea4473ec5",
+   "hw_id": "sm90_nvidia_h20_78sm_ep4",
+   "family": "hopper",
+   "num_sms": 78
+  }
+ }
+}
