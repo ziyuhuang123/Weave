@@ -15,12 +15,13 @@ from setuptools.command.sdist import sdist as _sdist
 
 current_dir = os.path.dirname(os.path.realpath(__file__))
 
-WEAVE_SKIP_CUDA_BUILD = (
-    os.getenv("WEAVE_SKIP_CUDA_BUILD", os.getenv("DG_SKIP_CUDA_BUILD", "0")).strip().lower()
-    in ("1", "true", "yes")
-)
+def _env_truthy(name: str) -> bool:
+    return os.getenv(name, "0").strip().lower() in ("1", "true", "yes")
+
+
+WEAVE_SKIP_CUDA_BUILD = _env_truthy("WEAVE_SKIP_CUDA_BUILD") or _env_truthy("DG_SKIP_CUDA_BUILD")
 WEAVE_TARGET = os.getenv("WEAVE_TARGET", "auto").strip().lower()
-WEAVE_USE_LOCAL_VERSION = os.getenv("WEAVE_USE_LOCAL_VERSION", "0").strip().lower() in ("1", "true", "yes")
+WEAVE_USE_LOCAL_VERSION = _env_truthy("WEAVE_USE_LOCAL_VERSION")
 
 third_party_include_dirs = [
     "third-party/cutlass/include/cute",
@@ -94,7 +95,23 @@ def _require_submodules_for_cuda(context: str, *, allow_vendored: bool = False) 
         )
 
 
+def _validate_build_config() -> None:
+    if WEAVE_TARGET == "cuda" and WEAVE_SKIP_CUDA_BUILD:
+        raise RuntimeError(
+            "weave-moe: conflicting build configuration: WEAVE_TARGET=cuda cannot be "
+            "combined with WEAVE_SKIP_CUDA_BUILD=1 or DG_SKIP_CUDA_BUILD=1."
+        )
+
+
 def _should_build_cuda_ext() -> bool:
+    _validate_build_config()
+    if WEAVE_TARGET == "cuda":
+        if _torch_flavour() != "cuda":
+            raise RuntimeError(
+                "weave-moe: WEAVE_TARGET=cuda requested, but PyTorch with CUDA support is not "
+                "importable in the build environment. Refusing to produce a wheel without _C."
+            )
+        return True
     if WEAVE_SKIP_CUDA_BUILD or WEAVE_TARGET in ("rocm", "cpu", "none"):
         return False
     return _torch_flavour() == "cuda"
@@ -108,6 +125,7 @@ def _is_binary_build_cmd() -> bool:
 
 
 def get_ext_modules():
+    _validate_build_config()
     if not _is_binary_build_cmd():
         return []
     if not _should_build_cuda_ext():
@@ -372,8 +390,9 @@ class CustomBuildPy(build_py):
             print(f"Warning: skipping _C.pyi generation ({exc})")
 
     def generate_default_envs(self):
+        # Never bake build-host filesystem paths (such as WEAVE_JIT_CACHE_DIR) into wheels.
         code = "# Pre-installed environment variables\npersistent_envs = dict()\n"
-        for name in ("WEAVE_JIT_CACHE_DIR", "WEAVE_JIT_PRINT_COMPILER_COMMAND", "WEAVE_JIT_CPP_STANDARD"):
+        for name in ("WEAVE_JIT_PRINT_COMPILER_COMMAND", "WEAVE_JIT_CPP_STANDARD"):
             if name in os.environ:
                 code += f"persistent_envs[{name!r}] = {os.environ[name]!r}\n"
         target = Path(self.build_lib) / "weave_moe" / "envs.py"
