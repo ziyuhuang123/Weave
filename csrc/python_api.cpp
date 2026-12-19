@@ -18,6 +18,7 @@
 #include "apis/mega_mhc.hpp"
 #include "apis/mega_gate.hpp"
 #include "apis/host_fast.hpp"
+#include "jit/compile_only.hpp"
 #include "v2/register.hpp"
 
 #ifndef TORCH_EXTENSION_NAME
@@ -49,6 +50,10 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     deep_gemm::mega_mhc::register_apis(m);
     deep_gemm::mega_gate::register_apis(m);
     deep_gemm::host_fast::register_apis(m);
+
+    // Thread-scoped compile-only guard for SM100 startup precompile.
+    m.def("set_thread_compile_only", &deep_gemm::set_thread_compile_only);
+    m.def("thread_compile_only_enabled", &deep_gemm::thread_compile_only_enabled);
 
     // Upstream MegaMoE base (`WEAVE_KERNEL_BASE=v2`), compiled in its own TU.
     deep_gemm::v2::register_apis(m);

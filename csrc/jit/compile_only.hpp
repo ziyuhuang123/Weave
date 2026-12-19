@@ -6,9 +6,21 @@
 
 namespace deep_gemm {
 
-// Internal compile-only overrides.  They are honored ONLY when the environment
-// variable `WEAVE_JIT_COMPILE_ONLY=1` is set (the kernel is built but never loaded
-// or launched), and are silently ignored otherwise:
+// Thread-scoped compile-only override so startup precompile never mutates
+// process-global WEAVE_JIT_COMPILE_ONLY visible to concurrent forwards.
+inline thread_local bool t_compile_only = false;
+
+inline void set_thread_compile_only(bool enabled) {
+    t_compile_only = enabled;
+}
+
+inline bool thread_compile_only_enabled() {
+    return t_compile_only;
+}
+
+// Internal compile-only overrides.  They are honored ONLY when compile-only mode is
+// active for this thread (or `WEAVE_JIT_COMPILE_ONLY=1` is set process-wide), and are
+// silently ignored otherwise:
 //   WEAVE_JIT_TARGET_ARCH     e.g. `100a` / `103a` / `100f` / `103f`: the nvcc
 //                          `--gpu-architecture=sm_<value>` target
 //   WEAVE_JIT_TARGET_NUM_SMS  the SM count seen by the host (may exceed the
@@ -16,6 +28,8 @@ namespace deep_gemm {
 // Because the arch is part of the nvcc flags and the SM count is part of the
 // generated source / launch config, the JIT cache key differs per target.
 inline bool compile_only_enabled() {
+    if (t_compile_only)
+        return true;
     const char* value = std::getenv("WEAVE_JIT_COMPILE_ONLY");
     return value != nullptr and std::atoi(value) != 0;
 }
