@@ -796,3 +796,179 @@ def allocate_ep8_general(*, torch: Any, dist: Any, abi: Any, ep8_overlap_abi: An
             views.close()
 
     return locals()
+
+
+_LAUNCHER_POOL_SEQ = 0
+
+
+def _copy_so_atomic(src: Path, dst: Path, expected_sha: str) -> None:
+    """Copy a shared library without ever truncating an existing dlopen'd inode."""
+    if dst.is_file() and file_sha256(dst) == expected_sha:
+        return
+    tmp = dst.parent / f".{dst.name}.{os.getpid()}.{id(dst)}.tmp"
+    shutil.copyfile(src, tmp)
+    if file_sha256(tmp) != expected_sha:
+        tmp.unlink(missing_ok=True)
+        raise RuntimeError(f"launcher copy SHA mismatch for {dst}")
+    os.replace(tmp, dst)
+
+
+class PersistentLauncherPool:
+    """Manages preloaded `frozen_host_launcher.so` handle(s) across 30 cells.
+
+    - Single `.co`: loads `frozen_host_launcher.so` once and updates the 800-byte kernarg per cell.
+    - Multiple `.co`s (via `--co-map`): copies `frozen_host_launcher.so` to a private inode per
+      distinct `(co, symbol)` so `g_kernel` never collides.
+    - Multiple pools in the same process (e.g. sequential `Gfx942Ep8Buffer` instances) each get
+      a unique subdirectory so an already-`dlopen`'d `.so` is never truncated or aliased.
+    """
+
+    def __init__(self, launcher_so: Path, work_dir: Path, rank: int,
+                 grid_x: int = 80, block_x: int = 512) -> None:
+        global _LAUNCHER_POOL_SEQ
+        _LAUNCHER_POOL_SEQ += 1
+        pool_id = _LAUNCHER_POOL_SEQ
+        source_launcher = Path(launcher_so).resolve()
+        source_sha = file_sha256(source_launcher)
+        self.work_dir = Path(work_dir) / f".launcher_cache_rank{rank}_p{pool_id}"
+        self.work_dir.mkdir(parents=True, exist_ok=True)
+        self.launcher_so = self.work_dir / "launcher_base.so"
+        _copy_so_atomic(source_launcher, self.launcher_so, source_sha)
+        self.launcher_sha = source_sha
+        self.rank = rank
+        self.grid_x = int(grid_x)
+        self.block_x = int(block_x)
+        self._handles: dict[tuple[str, str, str], dict[str, Any]] = {}
+
+    def get(self, co_path: Path, symbol: str) -> dict[str, Any]:
+        co_resolved = str(Path(co_path).resolve())
+        co_sha256 = file_sha256(Path(co_resolved))
+        key = (co_resolved, symbol, co_sha256)
+        if key in self._handles:
+            return self._handles[key]
+        if len(self._handles) == 0:
+            so_to_open = self.launcher_so
+        else:
+            self.work_dir.mkdir(parents=True, exist_ok=True)
+            idx = len(self._handles)
+            so_to_open = self.work_dir / f"launcher_{idx}_rank{self.rank}.so"
+            _copy_so_atomic(self.launcher_so, so_to_open, self.launcher_sha)
+
+        lib = ctypes.CDLL(str(so_to_open))
+        vp, cp, sz, u32 = ctypes.c_void_p, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_uint32
+        err = ctypes.create_string_buffer(4096)
+        co_bytes = os.fsencode(co_resolved)
+        sym_bytes = symbol.encode("utf-8")
+        lib.megakernel_launch.argtypes = [cp, cp, vp, sz, u32, u32, u32, u32, u32, u32, u32, vp, cp, sz]
+        lib.megakernel_launch.restype = ctypes.c_int
+        if hasattr(lib, "megakernel_preload"):
+            lib.megakernel_preload.argtypes = [cp, cp, cp, sz]
+            lib.megakernel_preload.restype = ctypes.c_int
+            rc = int(lib.megakernel_preload(co_bytes, sym_bytes, err, len(err)))
+            if rc:
+                raise RuntimeError(f"preload({co_resolved}, {symbol}) rc={rc}: {err.value.decode(errors='replace')}")
+        entry = {
+            "lib": lib,
+            "err": err,
+            "co_bytes": co_bytes,
+            "sym_bytes": sym_bytes,
+            "co_sha256": co_sha256,
+            "packet": None,
+        }
+        self._handles[key] = entry
+        return entry
+
+    def set_kernarg(self, entry: dict[str, Any], kernarg: bytes) -> None:
+        entry["packet"] = ctypes.create_string_buffer(kernarg, len(kernarg))
+
+    def launch(self, entry: dict[str, Any], stream_handle: int) -> None:
+        pkt = entry["packet"]
+        err = entry["err"]
+        rc = int(entry["lib"].megakernel_launch(
+            entry["co_bytes"], entry["sym_bytes"],
+            ctypes.cast(pkt, ctypes.c_void_p), len(pkt),
+            self.grid_x, 1, 1, self.block_x, 1, 1, 0,
+            ctypes.c_void_p(stream_handle), err, len(err),
+        ))
+        if rc:
+            raise RuntimeError(f"launch rc={rc}: {err.value.decode(errors='replace')}")
+
+    def close(self) -> None:
+        """Idempotent: drop every dlopen'd handle and the private ``.so`` copies.
+
+        Each handle owns a ``g_kernel`` for one code object; leaving them loaded keeps
+        the private ``launcher_*.so`` inodes resident for the whole process lifetime.
+        """
+        if getattr(self, "_closed", False):
+            return
+        self._closed = True
+        unload_errors: list[str] = []
+        for entry in self._handles.values():
+            lib = entry.get("lib")
+            # Release the hipModule_t explicitly before dlclose so the code object does
+            # not leak across buffer destroy/recreate cycles (megakernel_unload is
+            # idempotent; older .so builds without it are skipped).
+            if lib is not None and hasattr(lib, "megakernel_unload"):
+                try:
+                    lib.megakernel_unload.argtypes = [ctypes.c_char_p, ctypes.c_size_t]
+                    lib.megakernel_unload.restype = ctypes.c_int
+                    err = entry.get("err")
+                    rc = int(lib.megakernel_unload(err, len(err) if err is not None else 0))
+                    if rc != 0:
+                        msg = ""
+                        if err is not None:
+                            try:
+                                msg = err.value.decode(errors="replace")
+                            except Exception:
+                                msg = repr(err)
+                        unload_errors.append(
+                            f"megakernel_unload rc={rc}"
+                            + (f": {msg}" if msg else ""))
+                except Exception as exc:
+                    unload_errors.append(f"megakernel_unload failed: {exc}")
+            handle = getattr(lib, "_handle", None)
+            if handle:
+                try:
+                    import _ctypes
+                    _ctypes.dlclose(handle)
+                except Exception:
+                    pass
+            entry["lib"] = None
+            entry["packet"] = None
+        self._handles.clear()
+        work = getattr(self, "work_dir", None)
+        if work is not None and Path(work).is_dir():
+            shutil.rmtree(work, ignore_errors=True)
+        if unload_errors:
+            raise RuntimeError(
+                "failed to unload megakernel code object(s): " + "; ".join(unload_errors))
+
+
+def parse_co_map(co: Path | None, co_map_arg: str | None, models: list[str]) -> dict[str, Path]:
+    result: dict[str, Path] = {}
+    if co is not None:
+        p = Path(co).resolve()
+        if not p.is_file():
+            raise FileNotFoundError(f"--co file not found: {p}")
+        for m in models:
+            result[m] = p
+    if co_map_arg:
+        maybe_file = Path(co_map_arg)
+        if maybe_file.is_file():
+            raw = json.loads(maybe_file.read_text(encoding="utf-8"))
+            for m, p_str in raw.items():
+                result[m] = Path(p_str).resolve()
+        else:
+            for item in co_map_arg.split(","):
+                item = item.strip()
+                if not item:
+                    continue
+                m, p_str = item.split("=", 1)
+                result[m.strip()] = Path(p_str.strip()).resolve()
+    missing = [m for m in models if m not in result]
+    if missing:
+        raise ValueError(f"missing .co mapping for models: {missing} (supply --co or --co-map)")
+    for m, p in result.items():
+        if not p.is_file():
+            raise FileNotFoundError(f"model {m} .co not found: {p}")
+    return result

@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .amd_co import AMDCoRegistry, normalize_ep8_env
+from . import ep8_runtime as _ep8_runtime
 
 _REPO = Path(__file__).resolve().parents[2]
 _EP8 = _REPO / "weave_moe" / "include" / "deep_gemm" / "impls" / "amd" / "ep8"
@@ -24,13 +25,8 @@ def _bench_module():
     for path in (str(_EP8), str(_EP8 / "support")):
         if path not in sys.path:
             sys.path.insert(0, path)
-    name = "_weave_unified_amd_ep8_bench"
-    spec = importlib.util.spec_from_file_location(name, _EP8 / "bench_ep8.py")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    _BENCH = module
-    return module
+    _BENCH = _ep8_runtime
+    return _BENCH
 
 
 def _known_spec(num_experts: int, num_topk: int, hidden: int, intermediate_hidden: int):
