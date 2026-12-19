@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import socket
 import subprocess
@@ -35,6 +36,100 @@ import tempfile
 import time
 from pathlib import Path
 from typing import Any, Dict, Optional
+
+
+_BOTTLENECKS = {
+    "compute", "communicate", "balanced",
+    "compute_bound", "communicate_bound", "balanced_bound",
+    "launch_bound", "memory_bound",
+}
+
+
+def slot_ok(value: Any) -> bool:
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(float(value))
+        and float(value) > 0
+    )
+
+
+def _path_in_venv(path_str: Any, venv_root: str) -> bool:
+    raw = str(path_str or "").strip()
+    if not raw or not venv_root:
+        return False
+    try:
+        p = Path(raw)
+        if not p.is_file():
+            return False
+        return p.resolve().is_relative_to(Path(venv_root).resolve())
+    except (OSError, ValueError):
+        return False
+
+
+def _validate_explain_doc(
+    exp_doc: Dict[str, Any],
+    venv_root: str,
+    *,
+    expected_hw_id: Optional[str] = None,
+):
+    """Validate a ``weave-moe explain --json`` document (hwmodel or legacy OpProfile)."""
+    sel_raw = exp_doc.get("selected")
+    if isinstance(sel_raw, dict) and "hardware" in exp_doc and "routing" in exp_doc:
+        sel = sel_raw
+        hardware = exp_doc.get("hardware") or {}
+        routing = exp_doc.get("routing") or {}
+        model = exp_doc.get("model") or {}
+        decision = exp_doc.get("decision") or {}
+        names = [c.get("name") for c in exp_doc.get("candidates", [])]
+        ep = int(model.get("ep", 0) or 0)
+        recv = routing.get("recv_rows_per_rank") or []
+        active = routing.get("active_experts_per_rank") or []
+        pu = sel.get("predicted_us")
+        bottleneck = sel.get("bottleneck")
+        profile_path = decision.get("profile_path", "")
+        hw_id = str(hardware.get("hw_id", "") or "")
+        hw_ok = bool(hw_id) if expected_hw_id is None else (hw_id == expected_hw_id)
+        ok = bool(
+            sel.get("name") in names
+            and slot_ok(pu)
+            and bottleneck in _BOTTLENECKS
+            and decision.get("source") == "hwmodel"
+            and hw_ok
+            and ep > 0
+            and len(recv) == ep
+            and len(active) == ep
+            and _path_in_venv(profile_path, venv_root)
+            and not bool(decision.get("no_plan"))
+        )
+        return ok, {
+            "schema": "weave_hwmodel_explanation/v1",
+            "selected": sel.get("name"),
+            "decision": decision.get("source"),
+            "bottleneck": bottleneck,
+            "predicted_us": pu,
+        }
+    names = [v["name"] for v in exp_doc.get("variants", [])]
+    terms = next(
+        (v["terms"] for v in exp_doc.get("variants", []) if v["name"] == exp_doc.get("selected")),
+        {},
+    )
+    ok = bool(
+        exp_doc.get("schema") == "weave_selection_explanation/v1"
+        and exp_doc.get("selected") in names
+        and len(exp_doc.get("features", [])) == int(exp_doc["model"]["ep"])
+        and slot_ok(terms.get("compute_us"))
+        and slot_ok(terms.get("communicate_us"))
+        and terms.get("bottleneck") in ("compute", "communicate", "balanced")
+        and _path_in_venv(exp_doc.get("profile", ""), venv_root)
+    )
+    return ok, {
+        "schema": exp_doc.get("schema"),
+        "selected": exp_doc.get("selected"),
+        "decision": exp_doc.get("decision"),
+        "bottleneck": terms.get("bottleneck"),
+        "predicted_us": exp_doc.get("predicted_us"),
+    }
 
 
 def _find_free_port() -> int:
@@ -384,28 +479,34 @@ def main(argv: Optional[list[str]] = None) -> int:
         assert p_info.returncode == 0, f"weave-moe info failed: {p_info.stderr}\n{p_info.stdout}"
         info_doc = json.loads(p_info.stdout)
         gpu_hw_id = str((info_doc.get("gpu") or {}).get("hw_id", ""))
-        matched_ops = [
-            p for p in info_doc["profiles"]["op"]
-            if gpu_hw_id and gpu_hw_id in p and p.startswith(str(venv_root))
-        ]
-        # Derive the expectation from the profiles the installed package actually ships,
-        # so adding a bundled hw_id cannot silently turn the select check into a skip.
+        matched = {
+            key: [
+                p for p in (info_doc.get("profiles") or {}).get(key, [])
+                if gpu_hw_id and gpu_hw_id in p and _path_in_venv(p, str(venv_root))
+            ]
+            for key in ("hw", "gemm", "hwmodel", "op")
+        }
         bundled_hw_ids = {
             p.name.split("__")[1]
-            for p in weave_moe.costmodel.bundled_dir().glob("op__*.json")
+            for pat in ("hwmodel__*.json", "op__*.json")
+            for p in weave_moe.costmodel.bundled_dir().glob(pat)
         }
         bundled_expected = gpu_hw_id in bundled_hw_ids
         report["bundled_hw_ids"] = sorted(bundled_hw_ids)
+        has_bundled = len(matched["hwmodel"]) >= 1 or len(matched["op"]) >= 6
         report["info"] = {
             "ok": bool(
                 info_doc.get("package") == "weave-moe"
                 and bool(gpu_hw_id)
-                and (len(matched_ops) >= 6 if bundled_expected else True)
+                and (has_bundled if bundled_expected else True)
             ),
             "hw_id": gpu_hw_id,
             "device_name": (info_doc.get("gpu") or {}).get("device_name"),
             "cuda_extension_loaded": info_doc.get("cuda_extension_loaded"),
-            "matched_bundled_ops": len(matched_ops),
+            "matched_bundled_hw": len(matched["hw"]),
+            "matched_bundled_gemm": len(matched["gemm"]),
+            "matched_bundled_hwmodel": len(matched["hwmodel"]),
+            "matched_bundled_ops": len(matched["op"]),
             "toolchains": info_doc.get("toolchains"),
         }
         assert report["info"]["ok"], f"info check failed: {report['info']}"
@@ -421,9 +522,9 @@ def main(argv: Optional[list[str]] = None) -> int:
             report["select"] = {
                 "ok": bool(
                     sel_doc.get("hw_id") == gpu_hw_id
-                    and str(sel_doc.get("profile", "")).startswith(str(venv_root))
+                    and _path_in_venv(sel_doc.get("profile", ""), str(venv_root))
                     and bool(sel_doc.get("selected_variant"))
-                    and float(sel_doc.get("predicted_us", 0)) > 0
+                    and slot_ok(sel_doc.get("predicted_us"))
                 ),
                 "hw_id": sel_doc.get("hw_id"),
                 "profile": sel_doc.get("profile"),
@@ -444,23 +545,14 @@ def main(argv: Optional[list[str]] = None) -> int:
             assert p_exp.returncode == 0, (
                 f"weave-moe explain failed: {p_exp.stderr[-2000:]}\n{p_exp.stdout[-2000:]}")
             exp_doc = json.loads(p_exp.stdout)
-            names = [v["name"] for v in exp_doc.get("variants", [])]
-            terms = next((v["terms"] for v in exp_doc.get("variants", [])
-                          if v["name"] == exp_doc.get("selected")), {})
+            ok, detail = _validate_explain_doc(exp_doc, str(venv_root), expected_hw_id=gpu_hw_id)
             report["explain"] = {
-                "ok": bool(
-                    exp_doc.get("schema") == "weave_selection_explanation/v1"
-                    and exp_doc.get("selected") in names
-                    and len(exp_doc.get("features", [])) == int(exp_doc["model"]["ep"])
-                    and float(terms.get("compute_us", 0)) > 0
-                    and float(terms.get("communicate_us", 0)) > 0
-                    and terms.get("bottleneck") in ("compute", "communicate", "balanced")
-                    and str(exp_doc.get("profile", "")).startswith(str(venv_root))
-                ),
-                "selected": exp_doc.get("selected"),
-                "decision": exp_doc.get("decision"),
-                "bottleneck": terms.get("bottleneck"),
-                "predicted_us": exp_doc.get("predicted_us"),
+                "ok": bool(ok),
+                "selected": detail.get("selected"),
+                "decision": detail.get("decision"),
+                "bottleneck": detail.get("bottleneck"),
+                "predicted_us": detail.get("predicted_us"),
+                "schema": detail.get("schema"),
             }
             assert report["explain"]["ok"], f"explain check failed: {report['explain']}"
         else:
