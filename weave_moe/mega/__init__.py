@@ -1227,32 +1227,33 @@ def weave_mega_moe(y: torch.Tensor,
             if len(mc) < 64:
                 mc[mk] = mode
     selection = None
+    # An explicit is_capturing=False must never mask a live stream capture: the driver
+    # query is authoritative, the caller's hint can only add a capture, not remove one.
+    capturing = bool(is_capturing) or _selector._is_stream_capturing(sym_buffer)
     if isinstance(sym_buffer, Gfx942Ep8Buffer):
         selection = _selector.select_launch_config(
             sym_buffer, int(y.shape[0]), mode, site=site, config=cfg,
             num_global_tokens=num_global_tokens, defer_sample=True,
-            is_capturing=is_capturing)
+            is_capturing=capturing)
         sym_buffer.last_selection = selection
         if outer_buf is not None:
             outer_buf.last_selection = selection
         out = _amd_ep8.weave_mega_moe(
             y, l1_weights, l2_weights, sym_buffer, selection, **kwargs)
-        if (selection.profile_path is not None
-                and selection.source in ("costmodel", "compiled_default")):
+        if not capturing:
+            # The selector owns the pending-sample state machine. Gating this on
+            # selection.source froze periodic sampling for the v5 default ("hwmodel").
             _selector.get_runtime_selector().record_sample(sym_buffer, int(y.shape[0]), site=site)
         return out
-    defer_sample = False
     if isinstance(sym_buffer, (SymmBuffer, SM90SymmBuffer)):
         selection = _selector.select_launch_config(
             sym_buffer, int(y.shape[0]), mode, site=site, config=cfg,
             num_global_tokens=num_global_tokens, defer_sample=True,
-            is_capturing=is_capturing)
+            is_capturing=capturing)
         sym_buffer.last_selection = selection
         if outer_buf is not None:
             outer_buf.last_selection = selection
         launch_cfg = selection.config
-        defer_sample = (selection.profile_path is not None
-                        and selection.source in ("costmodel", "compiled_default"))
     else:
         launch_cfg = cfg
     if isinstance(sym_buffer, SM90SymmBuffer) and num_global_tokens is not None:
@@ -1262,7 +1263,7 @@ def weave_mega_moe(y: torch.Tensor,
         # call's own dict, so set it in place rather than copying it on every launch.
         kwargs["num_global_tokens"] = int(num_global_tokens)
     out = _weave_dispatch(mode, y, l1_weights, l2_weights, sym_buffer, launch_cfg, kwargs)
-    if defer_sample:
+    if not capturing:
         _selector.get_runtime_selector().record_sample(sym_buffer, int(y.shape[0]), site=site)
     return out
 
