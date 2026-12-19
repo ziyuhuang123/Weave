@@ -21,6 +21,27 @@ env:
   PYTHONUNBUFFERED: "1"
 
 jobs:
+  pr-hygiene:
+    name: PR size (<=500 lines) and zero-leak gate
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Enforce <=500-line PR cap and zero private leaks
+        run: |
+          python tools/ci/check_pr_size.py \
+            --base "origin/${{ github.base_ref }}" \
+            --head HEAD \
+            --max-lines 500
+
   cpu-tests:
     name: CPU-only tests and doc verifier
     runs-on: ubuntu-latest
