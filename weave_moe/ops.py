@@ -404,26 +404,66 @@ class BaseSymmBuffer:
         x_scale: Optional["torch.Tensor"] = None,
         routed_scaling_factor: float = 1.0,
         input_scale_quant: Optional[Union[float, "torch.Tensor"]] = None,
+        bucket_tokens: Optional[int] = None,
     ) -> int:
         """Stage input activations and routing metadata into symmetric slots (CUDA-graph-safe)."""
         if self._destroyed:
             raise WeaveIPCError("Symmetric buffer has already been destroyed")
         torch = _get_torch()
         t = int(hidden_states.shape[0])
-        if t > self.num_max_tokens_per_rank:
+        bucket = t if bucket_tokens is None else int(bucket_tokens)
+        if t < 0 or bucket < t or bucket > self.num_max_tokens_per_rank:
             raise WeaveUnsupportedConfigError(
-                f"num_tokens ({t}) exceeds buffer num_max_tokens_per_rank ({self.num_max_tokens_per_rank})"
+                f"invalid token/bucket shape: num_tokens={t}, bucket={bucket}, "
+                f"capacity={self.num_max_tokens_per_rank}"
             )
+        if int(topk_idx.shape[0]) not in (t, bucket) or int(topk_weights.shape[0]) not in (t, bucket):
+            raise ValueError(
+                f"routing row mismatch: topk_idx={tuple(topk_idx.shape)}, "
+                f"topk_weights={tuple(topk_weights.shape)} vs valid={t}, bucket={bucket}"
+            )
+        inner = self._inner
+
+        def _scrub_tail() -> None:
+            if bucket <= t:
+                return
+            if getattr(inner, "x", None) is not None:
+                inner.x[t:bucket].zero_()
+            if getattr(inner, "x_sf", None) is not None:
+                inner.x_sf[t:bucket].zero_()
+            inner.topk_idx[t:bucket].fill_(-1)
+            inner.topk_weights[t:bucket].zero_()
+
+        if x_scale is not None:
+            if x_scale.ndim != 2:
+                raise ValueError(f"x_scale must be 2D [tokens, scale_cols], got shape {tuple(x_scale.shape)}")
+            if int(x_scale.shape[0]) not in (t, bucket):
+                raise ValueError(f"x_scale rows ({x_scale.shape[0]}) must match valid={t} or bucket={bucket}")
+            if self.precision_mode == "bf16" or hidden_states.dtype == torch.bfloat16:
+                raise ValueError("x_scale cannot be supplied with unquantized BF16 hidden_states")
+            x_scale = x_scale[:t]
+            slot_sf = getattr(inner, "x_sf", None)
+            if slot_sf is not None:
+                if int(x_scale.shape[1]) != int(slot_sf.shape[1]):
+                    raise ValueError(
+                        f"x_scale width mismatch: got {tuple(x_scale.shape)}, expected cols={slot_sf.shape[1]}"
+                    )
+                if self.backend_name == "sm100" and self.precision_mode == "fp4xfp4":
+                    if x_scale.dtype not in (torch.int32, torch.uint8):
+                        raise ValueError(f"SM100 fp4xfp4 x_scale dtype must be int32/uint8, got {x_scale.dtype}")
+                elif x_scale.dtype != slot_sf.dtype:
+                    raise ValueError(f"x_scale dtype mismatch: got {x_scale.dtype}, expected {slot_sf.dtype}")
+
+        topk_idx = topk_idx[:t]
+        topk_weights = topk_weights[:t]
+
         if t == 0:
             # A 0-row copy still bumps topk_idx._version so version-tracking callers
-            # stay in lockstep across busy and idle (0-token) EP ranks. The unified
-            # fixed-lag RuntimeSelector also runs agreement + all_reduce unconditionally
-            # on 0-token steps so every rank issues identical collective counts.
-            inner = self._inner
+            # stay in lockstep across busy and idle (0-token) EP ranks.
             inner.topk_idx[:0].copy_(topk_idx[:0].to(inner.topk_idx.dtype))
+            _scrub_tail()
             return 0
 
-        inner = self._inner
         fold_routed = (self.precision_mode != "fp4xfp4" or self.kernel_base == "v2")
         # The v2 (upstream) NVFP4 kernel dequantizes activations as
         # e2m1 * e4m3(sf) * x_scales[token]: the outer scale is per token and lives
@@ -436,20 +476,19 @@ class BaseSymmBuffer:
                          and (input_scale_quant is None
                               or (self.precision_mode == "fp4xfp4"
                                   and isinstance(input_scale_quant, float)))))):
-            # One fused CUDA launch quantizes into the symmetric slots and copies
-            # the routing metadata, avoiding ~40 separate elementwise launches.
-            # The global input_scale_quant does not apply to the per-token recipe.
             inv_g = (float(input_scale_quant)
                      if not v2_nvfp4 and self.precision_mode == "fp4xfp4"
                      and input_scale_quant is not None
                      else 1.0)
-            return mega_moe_pre_dispatch(
+            staged = mega_moe_pre_dispatch(
                 hidden_states, topk_idx, topk_weights, inner,
                 mma_type=self.precision_mode,
                 weight_scale=float(routed_scaling_factor) if fold_routed else 1.0,
                 inv_global_scale=inv_g,
                 per_token_scale=v2_nvfp4,
             )
+            _scrub_tail()
+            return staged
         if self.backend_name == "sm100":
             if self.precision_mode == "bf16":
                 inner.x[:t].copy_(hidden_states.to(torch.bfloat16))
@@ -502,6 +541,7 @@ class BaseSymmBuffer:
         if routed_scaling_factor != 1.0 and fold_routed:
             tw = tw * float(routed_scaling_factor)
         inner.topk_weights[:t].copy_(tw)
+        _scrub_tail()
         return t
 
     def destroy(self) -> None:
@@ -998,6 +1038,8 @@ def weave_mega_moe(
         if topk_idx is None or topk_weights is None:
             raise WeaveUnsupportedConfigError("topk_idx and topk_weights are required when hidden_states is passed")
         if isinstance(sym_buffer, BaseSymmBuffer):
+            t_valid = int(hidden_states.shape[0])
+            bucket = int(y.shape[0]) if y is not None else t_valid
             sym_buffer.stage_inputs(
                 hidden_states,
                 topk_idx,
@@ -1005,7 +1047,10 @@ def weave_mega_moe(
                 x_scale=x_scale,
                 routed_scaling_factor=routed_scaling_factor,
                 input_scale_quant=eff_input_scale_quant,
+                bucket_tokens=bucket,
             )
+            if y is not None and bucket > t_valid:
+                y[t_valid:bucket].zero_()
         else:
             raise WeaveUnsupportedConfigError(
                 "Passing hidden_states directly requires a BaseSymmBuffer from allocate_symm_buffer()"
