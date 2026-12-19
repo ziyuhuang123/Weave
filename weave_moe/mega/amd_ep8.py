@@ -191,6 +191,7 @@ class AMDEP8Runtime:
         self._weight_generation = 0
         self.trust_weight_generation = False
         self._collective_key = None
+        self._artifact_generation = 0
         self._artifact_cache = {}
         self._entry_cache = {}
         self._profile_probe_cache = {}
@@ -239,37 +240,7 @@ class AMDEP8Runtime:
         self._entry_cache[key] = entry
         return entry
 
-    def _resolve_or_build(self, model_name: str, env_items: Tuple[Tuple[str, str], ...],
-                          variant_name: str = "") -> Dict[str, Any]:
-        artifact = self.buffer.prebuilt.get(env_items)
-        env = dict(env_items)
-        if artifact is None:
-            try:
-                artifact = self.registry.resolve_manual(model_name, env)
-            except RuntimeError as exc:
-                if "is not published" not in str(exc):
-                    raise
-                artifact = None
-        have_hit = artifact is not None
-        hits: List[Any] = [None] * self.world
-        self.dist.all_gather_object(hits, have_hit, group=self.group)
-        if not all(hits):
-            build_err = None
-            if self.rank == 0:
-                try:
-                    self.registry.ensure(model_name, env, name=variant_name)
-                except Exception as exc:
-                    build_err = f"{type(exc).__name__}: {exc}"
-            build_errs: List[Any] = [None] * self.world
-            self.dist.all_gather_object(build_errs, build_err, group=self.group)
-            if build_errs[0] is not None:
-                raise RuntimeError(f"AMD EP8 code-object build failed on rank 0: {build_errs[0]}")
-            artifact = self.registry.ensure(model_name, env, name=variant_name)
-        assert artifact is not None
-        return artifact
-
-    def _resolve(self, selection) -> Dict[str, Any]:
-        use_profile_artifact = False
+    def _resolve_key(self, selection) -> Tuple[Any, ...]:
         if selection.source == "costmodel":
             if not selection.profile_path or not selection.variant:
                 raise RuntimeError("AMD cost-model selection lacks profile path or variant")
@@ -277,22 +248,24 @@ class AMDEP8Runtime:
             if resolved_prof is None:
                 resolved_prof = str(Path(selection.profile_path).resolve())
                 self._profile_path_cache[selection.profile_path] = resolved_prof
-            use_profile_artifact = self._profile_probe(resolved_prof, selection.variant)
-            if use_profile_artifact:
-                key = ("profile", resolved_prof, selection.variant)
-            else:
-                # Bundled / portable profiles omit machine-local .co paths; resolve
-                # (or JIT-build once into the user cache) from the variant's knobs.
-                raw_env = (selection.config.to_env_dict() if hasattr(selection, "config")
-                           else getattr(selection, "env", {}))
-                env = normalize_ep8_env(raw_env) if raw_env else {}
-                key = ("manual", self.buffer.model_name, tuple(sorted(env.items())))
-        else:
+            if self._profile_probe(resolved_prof, selection.variant):
+                return ("profile", resolved_prof, selection.variant)
             raw_env = (selection.config.to_env_dict() if hasattr(selection, "config")
                        else getattr(selection, "env", {}))
-            env = normalize_ep8_env(raw_env) if raw_env else (
-                normalize_ep8_env(os.environ) if selection.source == "manual" else {})
-            key = ("manual", self.buffer.model_name, tuple(sorted(env.items())))
+            env = normalize_ep8_env(raw_env) if raw_env else {}
+            return ("manual", self.buffer.model_name, tuple(sorted(env.items())))
+        raw_env = (selection.config.to_env_dict() if hasattr(selection, "config")
+                   else getattr(selection, "env", {}))
+        env = normalize_ep8_env(raw_env) if raw_env else (
+            normalize_ep8_env(os.environ) if selection.source == "manual" else {})
+        return ("manual", self.buffer.model_name, tuple(sorted(env.items())))
+
+    def _check_artifact(self, artifact: Dict[str, Any]) -> None:
+        if artifact.get("abi") != "ep8-800B-v1" or artifact.get("symbol") != self.bench.DEFAULT_SYMBOL:
+            raise RuntimeError(f"incompatible AMD EP8 artifact: {artifact.get('co')}")
+
+    def _local_artifact(self, key: Tuple[Any, ...]) -> Optional[Dict[str, Any]]:
+        """Rank-local artifact lookup only: never issues a collective, never builds."""
         cached = self._artifact_cache.get(key)
         if cached is not None:
             artifact, mtime_ns, size = cached
@@ -305,14 +278,103 @@ class AMDEP8Runtime:
         if key[0] == "profile":
             artifact = self.registry.resolve_profile(key[1], key[2])
         else:
-            artifact = self._resolve_or_build(
-                key[1], key[2], variant_name=str(getattr(selection, "variant", "") or ""),
-            )
-        if artifact.get("abi") != "ep8-800B-v1" or artifact.get("symbol") != self.bench.DEFAULT_SYMBOL:
-            raise RuntimeError(f"incompatible AMD EP8 artifact: {artifact.get('co')}")
+            artifact = self.buffer.prebuilt.get(key[2])
+            if artifact is None:
+                try:
+                    artifact = self.registry.resolve_manual(key[1], dict(key[2]))
+                except RuntimeError as exc:
+                    if "is not published" not in str(exc):
+                        raise
+                    artifact = None
+        if artifact is None:
+            return None
+        self._check_artifact(artifact)
         stat = Path(artifact["co"]).stat()
         self._artifact_cache[key] = (artifact, stat.st_mtime_ns, stat.st_size)
         return artifact
+
+    def _resolve(self, selection, local_tokens: Optional[int] = None,
+                 pre_err: Optional[str] = None) -> Dict[str, Any]:
+        """Resolve launch artifact in strict lockstep across all ranks (1/2/3 collectives)."""
+        variant_name = str(getattr(selection, "variant", "") or "")
+        local_err = pre_err
+        artifact = None
+        key = None
+        if local_err is None:
+            try:
+                key = self._resolve_key(selection)
+                artifact = self._local_artifact(key)
+            except Exception as exc:
+                local_err = f"{type(exc).__name__}: {exc}"
+        sha = None if artifact is None else str(artifact.get("co_sha256", ""))
+        art_gen = getattr(self, "_artifact_generation", 0)
+
+        # Collective 1/3: exchange pre-launch validation error, key, generation, sha, local_tokens.
+        states: List[Any] = [None] * self.world
+        self.dist.all_gather_object(
+            states, (key, art_gen, sha, local_err, local_tokens), group=self.group)
+        errs = [s[3] for s in states if s[3] is not None]
+        if errs:
+            raise RuntimeError(f"AMD EP8 artifact resolution failed: {errs[0]}")
+        empty = [i for i, s in enumerate(states) if s[4] is not None and int(s[4]) == 0]
+        if empty:
+            raise RuntimeError(
+                f"AMD EP8 batch rejected on all ranks: empty local token ranks {empty}")
+        if len({repr(s[0]) for s in states}) != 1:
+            raise RuntimeError(f"AMD EP8 ranks resolved different artifact keys: {states}")
+        agreed = (artifact is not None
+                  and len({s[1] for s in states}) == 1
+                  and len({s[2] for s in states}) == 1
+                  and sha is not None)
+
+        build_err = None
+        if not agreed:
+            self._artifact_cache.clear()
+            self._entry_cache.clear()
+            if key[0] == "profile":
+                build_err = ("AMD EP8 profile artifact is missing or inconsistent across ranks: "
+                             f"{key[1]}::{key[2]}")
+            elif self.rank == 0:
+                try:
+                    self.registry.ensure(key[1], dict(key[2]), name=variant_name)
+                except Exception as exc:
+                    build_err = f"{type(exc).__name__}: {exc}"
+
+        # Collective 2/3: always issued on every rank (including cache-hit path).
+        build_errs: List[Any] = [None] * self.world
+        self.dist.all_gather_object(build_errs, build_err, group=self.group)
+        b_err = next((e for e in build_errs if e is not None), None)
+        if b_err is not None:
+            raise RuntimeError(f"AMD EP8 code-object build failed on rank 0: {b_err}")
+
+        resolve_err = None
+        if not agreed:
+            try:
+                artifact = self._local_artifact(key)
+                if artifact is None:
+                    resolve_err = f"AMD EP8 artifact unavailable after build: {key}"
+            except Exception as exc:
+                resolve_err = f"{type(exc).__name__}: {exc}"
+        sha3 = None if artifact is None else str(artifact.get("co_sha256", ""))
+
+        # Collective 3/3: always issued on every rank, carrying post-build (error, sha).
+        results: List[Any] = [None] * self.world
+        self.dist.all_gather_object(results, (resolve_err, sha3), group=self.group)
+        errs3 = [r[0] for r in results if r[0] is not None]
+        if errs3:
+            raise RuntimeError(f"AMD EP8 artifact resolution failed: {errs3[0]}")
+        shas = [r[1] for r in results]
+        if None in shas or len(set(shas)) != 1:
+            raise RuntimeError(f"AMD EP8 ranks selected different code objects: {shas}")
+        return artifact
+
+    def invalidate_artifact_cache(self) -> int:
+        """Drop resolved code objects; the exchanged generation forces all ranks to rebuild."""
+        self._artifact_generation = getattr(self, "_artifact_generation", 0) + 1
+        self._artifact_cache.clear()
+        self._entry_cache.clear()
+        self._collective_key = None
+        return self._artifact_generation
 
     def _weights(self, l1_weights, l2_weights):
         import torch
@@ -417,7 +479,9 @@ class AMDEP8Runtime:
         if y.dtype != torch.bfloat16 or y.ndim != 2 or not y.is_contiguous():
             raise TypeError("gfx942 EP8 output must be contiguous BF16 [tokens, hidden]")
         tokens = int(y.size(0))
-        if not (0 < tokens <= self.buffer.num_max_tokens_per_rank) or int(y.size(1)) != self.buffer.hidden:
+        # Empty local ranks (tokens == 0) are rejected uniformly via Collective 1 in
+        # _resolve() rather than locally here, avoiding a 7-rank collective hang.
+        if not (0 <= tokens <= self.buffer.num_max_tokens_per_rank) or int(y.size(1)) != self.buffer.hidden:
             raise ValueError("gfx942 EP8 output shape exceeds the buffer layout")
         if y.device != self.buffer.device:
             raise ValueError("gfx942 EP8 output must be on the buffer device")
@@ -432,8 +496,31 @@ class AMDEP8Runtime:
     def prepare(self, y, l1_weights, l2_weights, selection, artifact=None):
         import torch
 
-        tokens = self._validate_io(y, selection)
-        artifact = self._resolve(selection) if artifact is None else artifact
+        pre_err = None
+        tokens: Optional[int] = None
+        try:
+            tokens = self._validate_io(y, selection)
+        except Exception as exc:
+            pre_err = f"{type(exc).__name__}: {exc}"
+        resolved_here = artifact is None
+        if resolved_here:
+            artifact = self._resolve(selection, local_tokens=tokens, pre_err=pre_err)
+        else:
+            if self.world > 1:
+                io_states: List[Any] = [None] * self.world
+                self.dist.all_gather_object(io_states, (pre_err, tokens), group=self.group)
+                io_errs = [s[0] for s in io_states if s[0] is not None]
+                if io_errs:
+                    raise RuntimeError(f"AMD EP8 pre-launch validation failed: {io_errs[0]}")
+                empty = [i for i, s in enumerate(io_states) if s[1] is not None and int(s[1]) == 0]
+                if empty:
+                    raise RuntimeError(
+                        f"AMD EP8 batch rejected on all ranks: empty local token ranks {empty}")
+            elif pre_err is not None:
+                raise RuntimeError(f"AMD EP8 pre-launch validation failed: {pre_err}")
+            elif tokens == 0:
+                raise RuntimeError("AMD EP8 batch rejected on all ranks: empty local token ranks [0]")
+        assert tokens is not None
         ck_b, ck_b_scale, ck_w2, ck_w2_scale = self._weights(l1_weights, l2_weights)
         key = (tokens, int(y.data_ptr()), int(self.buffer.x.data_ptr()),
                int(self.buffer.x_sf.data_ptr()), int(self.buffer.topk_idx.data_ptr()),
@@ -449,15 +536,14 @@ class AMDEP8Runtime:
                 expert_map=self.expert_map, block_m=16, gemm_width=128, final_output=y)
             self._ctx_key = key
         # Gate the cross-rank code-object SHA check on the globally agreed
-        # selection identity (never rank-local tensor pointers or local cache
-        # state) so all ranks enter all_gather_object together without hanging.
+        # selection identity; _resolve() already verified identical SHAs in lockstep.
         sel_cfg = getattr(selection, "config", None)
         collective_key = (
             getattr(selection, "source", ""),
             getattr(selection, "variant", None),
             sel_cfg.cache_key() if hasattr(sel_cfg, "cache_key") else str(getattr(selection, "env", "")),
         )
-        if collective_key != self._collective_key:
+        if not resolved_here and collective_key != self._collective_key:
             shas: List[Any] = [None] * self.world
             self.dist.all_gather_object(shas, artifact["co_sha256"], group=self.group)
             if len(set(shas)) != 1:
