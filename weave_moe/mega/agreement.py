@@ -189,19 +189,90 @@ def agree_sm90_global_tokens(sym_buffer, cpp_cfg, *, num_tokens: int, num_expert
     return global_tokens
 
 
+def agree_config(sym_buffer, mma_type: str, source: str, config: Any, cache: Dict[str, str],
+                 *, kernel_base: str = "", global_tokens: Optional[int] = None,
+                 key: Optional[str] = None, mutable: bool = True) -> None:
+    """Lockstep cross-rank agreement for an explicit or manual ``WeaveConfig``."""
+    cfg_key = config.cache_key() if hasattr(config, "cache_key") else repr(config)
+    digest = hashlib.sha256(f"{cfg_key}|kb={kernel_base}".encode("utf-8")).hexdigest()[:32]
+    agree(sym_buffer, mma_type, source, digest, cache,
+          global_tokens=global_tokens, key=key, mutable=mutable)
+
+
+def verify_explicit_eager(sym_buffer, mma_type: str, config: Any, bs: Any,
+                          kernel_base: str, global_tokens: Optional[int]) -> None:
+    """Enforce immutable auto/explicit mode lock and lockstep explicit config agreement."""
+    if bs.modes.get(mma_type) == "auto":
+        raise RuntimeError(
+            f"Cannot switch (buffer, mma_type={mma_type}) from auto selection mode to "
+            "explicit config after warmup without selector.clear() on all ranks "
+            "(prevents [0, 1] collective divergence).")
+    agree_config(sym_buffer, mma_type, "explicit", config, bs.agreed,
+                 kernel_base=kernel_base, global_tokens=global_tokens,
+                 key=f"{mma_type}|explicit", mutable=True)
+    bs.modes[mma_type] = "explicit"
+
+
+def verify_capture_explicit(sym_buffer, mma_type: str, site: Any, config: Any, bs: Any) -> None:
+    """Reject unagreed or mismatched explicit configs during multi-rank CUDA graph capture."""
+    if int(sym_buffer.group.size()) <= 1:
+        return
+    state = bs.sites.get(site) if bs is not None else None
+    if state is not None and state.pinned is not None:
+        if state.pinned.config.cache_key() != config.cache_key():
+            raise RuntimeError(
+                f"Explicit config during CUDA graph capture mismatches pinned config for "
+                f"(site={site!r}, mma_type={mma_type}).")
+        if state.pinned_mma_type is not None and state.pinned_mma_type != mma_type:
+            raise RuntimeError(
+                f"Explicit config during CUDA graph capture precision mismatch for "
+                f"(site={site!r}, pinned={state.pinned_mma_type}, got={mma_type}).")
+        return
+    if bs is None or f"{mma_type}|explicit" not in bs.agreed:
+        raise RuntimeError(
+            f"Explicit config during CUDA graph capture on multi-rank buffer requires "
+            f"prior eager warmup or selector.pin() for (site={site!r}, mma_type={mma_type}).")
+
+
+def verify_capture_pinned(state: Any, mma_type: str, site: Any,
+                          global_tokens: Optional[int]) -> None:
+    """Ensure graph-pinned selection matches the captured precision and global token count."""
+    if state.pinned_mma_type is not None and state.pinned_mma_type != mma_type:
+        raise RuntimeError(
+            f"CUDA graph capture precision mismatch for site={site!r}: "
+            f"pinned {state.pinned_mma_type}, got {mma_type}.")
+    if (global_tokens is not None and state.pinned_global_tokens is not None
+            and int(global_tokens) != int(state.pinned_global_tokens)):
+        raise RuntimeError(
+            f"CUDA graph capture num_global_tokens mismatch for site={site!r}: "
+            f"pinned {state.pinned_global_tokens}, got {int(global_tokens)}.")
+
+
+def reject_explicit_to_auto_switch(sym_buffer, mma_type: str, bs: Any,
+                                   global_tokens: Optional[int]) -> None:
+    """Lockstep rejection if a rank drops explicit config after explicit mode was bound."""
+    agree(sym_buffer, mma_type, "auto", "", bs.agreed,
+          global_tokens=global_tokens, key=f"{mma_type}|explicit", mutable=True)
+    raise RuntimeError(
+        f"Cannot switch (buffer, mma_type={mma_type}) from explicit config mode to "
+        "auto selection without selector.clear() on all ranks.")
+
+
 def agree(sym_buffer, mma_type: str, source: str, digest: str, cache: Dict[str, str],
-          *, global_tokens: Optional[int] = None) -> None:
+          *, global_tokens: Optional[int] = None, key: Optional[str] = None,
+          mutable: bool = False) -> None:
     """``global_tokens`` rides along in the same exchange, at no extra collective cost.
 
     Ranks that disagree on it scale the sampled features differently and can launch
     different variants of a collective kernel, so refuse instead of diverging.
-    Only the first call per (buffer, mma_type) is exchanged, so this catches a
-    systematically wrong hint, not one that starts correct and changes later.
+    ``mutable=False`` (startup auto plans) caches the first agreement per ``(buffer, key)``
+    for zero steady-state overhead; ``mutable=True`` (explicit per-call configs) exchanges
+    in lockstep on every call.
     """
     hint = "" if global_tokens is None else f"global_tokens={int(global_tokens)}"
     plan = f"{source}|{digest}" + (f"|{hint}" if hint else "")
-    key = str(mma_type)
-    if cache.get(key) == plan:
+    slot = str(mma_type) if key is None else str(key)
+    if not mutable and cache.get(slot) == plan:
         return
     group = sym_buffer.group
     world = int(group.size())
@@ -217,4 +288,4 @@ def agree(sym_buffer, mma_type: str, source: str, digest: str, cache: Dict[str, 
                 + ". Every rank must start with the same WEAVE_* overrides, the same "
                   "WEAVE_COSTMODEL* settings and the same op-profile file, and pass the "
                   "same num_global_tokens (the global token count, not this rank's share).")
-    cache[key] = plan
+    cache[slot] = plan

@@ -457,11 +457,11 @@ class SelectorTests(unittest.TestCase):
             buf = FakeBuffer(uniform_topk(64), E, 4, 0)
             explicit = cfgmod.WeaveConfig.from_env({"WEAVE_GEMM1_CONFIG": "32:16:128"})
             s = make_selector(path)
-            got = s.select(buf, 64, MMA, config=explicit)
-            self.assertEqual((got.source, got.config), ("explicit", explicit))
             m = make_selector(path, manual={"WEAVE_GEMM1_CONFIG": "96:16"})
             d = make_selector(path, enabled=False)
             with install(all_reduce=lambda v, op=None, group=None: None):
+                got = s.select(buf, 64, MMA, config=explicit)
+                self.assertEqual((got.source, got.config), ("explicit", explicit))
                 self.assertEqual(m.select(buf, 64, MMA).source, "manual")
                 self.assertEqual(d.select(buf, 64, MMA).source, "disabled")
                 self.assertTrue(d.select(buf, 64, MMA).config.is_empty())

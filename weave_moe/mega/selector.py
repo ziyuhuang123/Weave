@@ -10,7 +10,7 @@ from __future__ import annotations
 import threading
 import warnings
 import weakref
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
@@ -18,10 +18,6 @@ from . import agreement, costmodel, planload
 try:
     from . import hostfast
 except ImportError:
-    # hostfast is an optional accelerator: synthetic package loaders (e.g. the
-    # protected test_mega_moe_protocol_contracts fixture) enumerate a fixed
-    # submodule list that predates it. Without the module every hook below is
-    # a no-op and selection behaves exactly like the baseline.
     hostfast = None
 from .config import COMPILED_DEFAULT_CONFIG, StartupEnv, WeaveConfig, get_startup_env
 from .hwmodel import SelectionExplanation  # noqa: F401
@@ -69,6 +65,8 @@ class _LoadedProfile:
 @dataclass
 class _SiteState:
     pinned: Optional[Selection] = None
+    pinned_mma_type: Optional[str] = None
+    pinned_global_tokens: Optional[int] = None
 
 
 @dataclass
@@ -78,6 +76,8 @@ class _BufferState:
     agreed: Dict[str, str]
     # mma_type -> (source, loaded) cached once agreement succeeds
     resolved: Dict[str, Tuple[str, Optional[_LoadedProfile]]]
+    # mma_type -> immutable selection mode ("auto" | "explicit") bound on first eager call
+    modes: Dict[str, str] = field(default_factory=dict)
 
 _WARNED: set = set()
 _IS_CAPTURING_FN: Any = None
@@ -124,14 +124,12 @@ class RuntimeSelector:
     def clear(self) -> None:
         with self._lock:
             self._hw_cache.clear(); self._profiles.clear(); self._hw_plans.clear()
-            self._no_profile_digest.clear(); self._buffer_sites.clear()
-            self._periodic.clear()
+            self._no_profile_digest.clear(); self._buffer_sites.clear(); self._periodic.clear()
             if hostfast is not None:
                 hostfast.drop_selector(self)
 
     def _get_hw(self, sym_buffer) -> HardwareFingerprint:
-        ep = int(sym_buffer.group.size())
-        dev_idx = _device_index(sym_buffer)
+        ep, dev_idx = int(sym_buffer.group.size()), _device_index(sym_buffer)
         key = (ep, dev_idx)
         with self._lock:
             hw = self._hw_cache.get(key)
@@ -160,19 +158,16 @@ class RuntimeSelector:
         if state is not None or not create:
             return state
         with self._lock:
-            state = bs.sites.get(site)
-            if state is None:
-                state = _SiteState()
-                bs.sites[site] = state
-            return state
+            return bs.sites.setdefault(site, _SiteState())
 
     def pin(self, sym_buffer, config: WeaveConfig, *, site: Any = None,
-            variant: Optional[str] = None) -> Selection:
-        """Pin a config for ``(sym_buffer, site)`` to reuse during CUDA graph capture."""
+            variant: Optional[str] = None, mma_type: Optional[str] = None,
+            num_global_tokens: Optional[int] = None) -> Selection:
         sel = Selection(config=config, source="explicit", variant=variant)
         state = self._get_site_state(sym_buffer, site, create=True)
         assert state is not None
-        state.pinned = sel
+        state.pinned, state.pinned_mma_type = sel, mma_type
+        state.pinned_global_tokens = None if num_global_tokens is None else int(num_global_tokens)
         return sel
 
     def _load_profile(self, hw: HardwareFingerprint, sym_buffer, mma_type: str) -> Optional[_LoadedProfile]:
@@ -197,15 +192,8 @@ class RuntimeSelector:
 
     def _load_hwmodel(self, hw: HardwareFingerprint, sym_buffer, mma_type: str
                       ) -> Tuple[Optional[_LoadedProfile], Optional[Dict[str, Any]]]:
-        """Hardware-model plan (no per-model calibration) plus its LOO distrust evidence.
-
-        ``kernel_base`` travels with the dims: the residual guard asks the host heuristic for
-        its own BLOCK_M, and that query only answers for the v2 base.  It comes from the same
-        single mapping the costmodel loader uses, so an upstream-v2 buffer is ``v2_sgl``.
-        """
         kb = buffer_kernel_base(sym_buffer)
-        return planload.hwmodel_plan(self._env, hw, sym_buffer, mma_type, kb,
-                                     self._lock, self._hw_plans)
+        return planload.hwmodel_plan(self._env, hw, sym_buffer, mma_type, kb, self._lock, self._hw_plans)
 
     def select(self, sym_buffer, num_tokens: int, mma_type: str, *,
                site: Any = None, config: Optional[WeaveConfig] = None,
@@ -213,18 +201,29 @@ class RuntimeSelector:
                defer_sample: bool = False, is_capturing: Optional[bool] = None) -> Selection:
         """Choose the immutable ``WeaveConfig`` for one MegaMoE step."""
         capturing = _is_stream_capturing(sym_buffer) if is_capturing is None else is_capturing
+        bs_peek = self._get_buffer_state(sym_buffer, create=False)
         if hostfast is not None and config is None and not capturing:
-            fast = hostfast.try_fast(self, sym_buffer, site, num_tokens, num_global_tokens, mma_type)
-            if fast is not None:
-                return fast
+            if bs_peek is None or bs_peek.modes.get(mma_type) != "explicit":
+                fast = hostfast.try_fast(self, sym_buffer, site, num_tokens, num_global_tokens, mma_type)
+                if fast is not None:
+                    return fast
         if config is not None:
             if not capturing:
+                bs = self._get_buffer_state(sym_buffer, create=True)
+                assert bs is not None
                 self._periodic.wait_if_side_inflight(sym_buffer)
+                agreement.verify_explicit_eager(
+                    sym_buffer, mma_type, config, bs, buffer_kernel_base(sym_buffer), num_global_tokens)
+                sel = Selection(config=config, source="explicit")
+                self.pin(sym_buffer, config, site=site, mma_type=mma_type, num_global_tokens=num_global_tokens)
+                return sel
+            agreement.verify_capture_explicit(sym_buffer, mma_type, site, config, bs_peek)
             return Selection(config=config, source="explicit")
         if capturing:
             bs = self._get_buffer_state(sym_buffer, create=False)
             state = bs.sites.get(site) if bs is not None else None
             if state is not None and state.pinned is not None:
+                agreement.verify_capture_pinned(state, mma_type, site, num_global_tokens)
                 p = state.pinned
                 return Selection(config=p.config, source="graph_pinned", profile_path=p.profile_path,
                                  variant=p.variant, predicted_us=p.predicted_us)
@@ -239,18 +238,19 @@ class RuntimeSelector:
             return Selection(config=COMPILED_DEFAULT_CONFIG, source="compiled_default")
         bs = self._get_buffer_state(sym_buffer, create=True)
         assert bs is not None
+        if bs.modes.get(mma_type) == "explicit":
+            agreement.reject_explicit_to_auto_switch(sym_buffer, mma_type, bs, num_global_tokens)
         hit = bs.resolved.get(mma_type)
         if hit is None:
             source, digest, loaded = self._plan(sym_buffer, mma_type)
             agreement.agree(sym_buffer, mma_type, source, digest, bs.agreed, global_tokens=num_global_tokens)
             if source == "error":
                 raise RuntimeError(f"Weave runtime selection failed identically on all ranks: {digest}")
-            # A distrust fallback still consulted a hardware-model document; record its path once
-            # (cached) so the selection is traceable, without any per-step filesystem work.
             dpath = (planload.distrust_doc_path(self._env, self._get_hw(sym_buffer), sym_buffer, mma_type)
                      if source == "hwmodel" and loaded is None else "")
             hit = (source, loaded, dpath)
             bs.resolved[mma_type] = hit
+            bs.modes[mma_type] = "auto"
         source, loaded, dpath = hit
         if source == "manual":
             self._periodic.wait_if_side_inflight(sym_buffer)
@@ -258,16 +258,15 @@ class RuntimeSelector:
         if loaded is None:
             self._periodic.wait_if_side_inflight(sym_buffer)
             return Selection(config=COMPILED_DEFAULT_CONFIG, source=source, profile_path=dpath or None)
-        state = bs.sites.get(site)
-        if state is None:
-            state = self._get_site_state(sym_buffer, site, create=True)
-            assert state is not None
+        state = bs.sites.get(site) or self._get_site_state(sym_buffer, site, create=True)
+        assert state is not None
         cfg, src, var_name, pred_us, age, sstep = self._periodic.select(
             sym_buffer, site, int(num_tokens), num_global_tokens, loaded,
             lag=self._env.effective_lag, defer_sample=defer_sample)
         sel = Selection(COMPILED_DEFAULT_CONFIG if cfg is None else cfg, src, loaded.path_str,
                         var_name, pred_us, age, sstep)
-        state.pinned = sel
+        state.pinned, state.pinned_mma_type = sel, mma_type
+        state.pinned_global_tokens = None if num_global_tokens is None else int(num_global_tokens)
         if hostfast is not None:
             hostfast.sync_after_select(self, sym_buffer, site, mma_type, sel, loaded, state)
         return sel
