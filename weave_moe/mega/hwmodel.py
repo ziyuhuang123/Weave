@@ -1030,7 +1030,7 @@ class SelectionExplanation:
         if t:
             lines.append(
                 "  terms(us): " + "  ".join(
-                    f"{k}={t[k]:.3f}" for k in
+                    f"{k}={'n/a' if t[k] is None else f'{t[k]:.3f}'}" for k in
                     ("T_mma_mem", "T_mma_tc", "T_store", "T_epi", "T_comp", "T_pull", "T_scat",
                      "T_hoff", "T0", "predicted_us") if k in t))
         schedule = sel.get("schedule") or {}
@@ -1040,7 +1040,9 @@ class SelectionExplanation:
                          f"BK={schedule.get('block_k')} reg_pull={schedule.get('reg_pull_bytes')} "
                          f"smem={schedule.get('smem_size')} B")
         for c in self.candidates[:5]:
-            lines.append(f"  rival {c.get('name'):<24} {c.get('predicted_us'):10.3f} us  "
+            cp = c.get("predicted_us")
+            cp_s = f"{'n/a':>10}" if cp is None else f"{cp:10.3f}"
+            lines.append(f"  rival {str(c.get('name')):<24} {cp_s} us  "
                          f"{c.get('bottleneck')}")
         ru = dec.get("runner_up") or {}
         if ru:
