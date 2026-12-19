@@ -23,6 +23,7 @@ from .mega import config as _cfg
 from .mega import costmodel as _cm
 from .mega import costmodel_calibrate as _calib
 from .mega import fingerprint as _fp
+from .mega import hwmodel as _hm
 from .mega import hwprobe as _hwprobe
 from .mega import precision as _precision
 from .mega import recalibrate as _recalibrate
@@ -50,7 +51,7 @@ def _cmd_info(argv: Sequence[str]) -> int:
         },
         "cuda_extension_loaded": False,
         "gpu": None,
-        "profiles": {"hw": [], "op": []},
+        "profiles": {"hw": [], "gemm": [], "hwmodel": [], "op": []},
     }
     import weave_moe as wm
     info["cuda_extension_loaded"] = bool(getattr(wm, "_HAS_CUDA_EXT", False))
@@ -66,18 +67,20 @@ def _cmd_info(argv: Sequence[str]) -> int:
     except Exception as exc:
         info["gpu_probe_error"] = str(exc)
 
-    seen_hw, seen_op = set(), set()
+    seen = {"hw": set(), "gemm": set(), "hwmodel": set(), "op": set()}
     for d in dirs:
         if not d.is_dir():
             continue
-        for p in sorted(d.glob("hw__*.json")):
-            if p.name not in seen_hw:
-                seen_hw.add(p.name)
-                info["profiles"]["hw"].append(str(p))
-        for p in sorted(d.glob("op__*.json")):
-            if p.name not in seen_op:
-                seen_op.add(p.name)
-                info["profiles"]["op"].append(str(p))
+        for key, pat in (
+            ("hw", "hw__*.json"),
+            ("gemm", "gemm__*.json"),
+            ("hwmodel", "hwmodel__*.json"),
+            ("op", "op__*.json"),
+        ):
+            for p in sorted(d.glob(pat)):
+                if p.name not in seen[key]:
+                    seen[key].add(p.name)
+                    info["profiles"][key].append(str(p))
 
     print(json.dumps(info, indent=2))
     return 0
@@ -97,9 +100,10 @@ def _cmd_select(argv: Sequence[str]) -> int:
     ap.add_argument("--precision", default="auto")
     ap.add_argument("--ep", type=int, default=4)
     ap.add_argument("--tokens", type=int, default=4096, help="global token count S_global")
-    ap.add_argument("--routing", default="uniform", help="uniform | concentrated")
+    ap.add_argument("--routing", default="uniform", help="uniform | concentrated | zipf:<a> | hot:<share>")
     ap.add_argument("--profile", default=None, help="explicit path to an op__*.json profile")
     ap.add_argument("--hw-id", default=None, help="explicit hw_id override for offline lookup")
+    ap.add_argument("--kernel-base", default=None, help="kernel base (v1 | v2) for hwmodel lookup")
     args = ap.parse_args(argv)
 
     startup = _cfg.get_startup_env()
@@ -135,13 +139,59 @@ def _cmd_select(argv: Sequence[str]) -> int:
         p = _cm.find_op_profile_path(
             hw_id, E, K, H, I, 0, mma,
             override_file=startup.costmodel_file, override_dir=startup.costmodel_dir)
-        if p is None:
-            raise SystemExit(
-                f"No OpProfile found for hw_id={hw_id!r}, E={E}, K={K}, H={H}, I={I}, mma={mma}. "
-                f"Searched: {[str(d) for d in _cm.search_dirs(startup.costmodel_dir)]}"
+        if p is not None:
+            prof = _cm.load_op_profile(p)
+            profile_path = str(p)
+        else:
+            kb = args.kernel_base
+            if kb is None:
+                if fam == "blackwell" and mma == "fp8xfp4":
+                    kb = "v2"
+                elif fam == "hopper" and ep in (2, 4):
+                    kb = "v1"
+            doc = _hm.load_deploy_doc(
+                hw_id, mma, override_dir=startup.costmodel_dir, kernel_base=kb
             )
-        prof = _cm.load_op_profile(p)
-        profile_path = str(p)
+            doc_path = _hm.deploy_doc_path(
+                hw_id, mma, override_dir=startup.costmodel_dir, kernel_base=kb
+            )
+            if doc is None:
+                raise SystemExit(
+                    f"No OpProfile or hardware-model doc found for hw_id={hw_id!r}, "
+                    f"E={E}, K={K}, H={H}, I={I}, mma={mma}. "
+                    f"Searched: {[str(d) for d in _cm.search_dirs(startup.costmodel_dir)]}"
+                )
+            hw = _cm.find_hw_profile(hw_id, override_dir=startup.costmodel_dir)
+            if hw is None or not (0 < ep <= 64) or E % ep:
+                raise SystemExit(f"Cannot build selector table for hw_id={hw_id!r}, ep={ep}")
+            hp = _hm.HwParams.from_dict(doc)
+            dims = dict(
+                E=E, K=K, H=H, I=I, mma_type=mma, ep=ep,
+                kernel_base=str(doc.get("kernel_base", "v1") or "v1"),
+            )
+            variants = _hm.filter_legal_variants(_hm.variants_from_doc(doc), dims, hw.family)
+            if not variants:
+                raise SystemExit(f"No legal variants for hw_id={hw_id!r}, mma={mma}")
+            table = _hm.pack_hw_table(hp, hw, variants, dims)
+            kind = "hot:0.9" if args.routing == "concentrated" else args.routing
+            vec = _synthetic_routing_vec(kind, E, K, ep, args.tokens)
+            idx, us, margin = _hm.select_hw_table_vec(table, vec, E, ep, scale=1.0)
+            result = {
+                "profile": str(doc_path),
+                "hw_id": hw_id,
+                "shape": {"E": E, "K": K, "H": H, "I": I, "ep": ep, "mma_type": mma},
+                "tokens": args.tokens,
+                "routing": args.routing,
+                "selected_variant": table.names[idx],
+                "predicted_us": round(us, 6),
+                "margin": margin,
+                "ranking": [
+                    {"variant": table.names[i], "us": None}
+                    for i in range(table.num_variants)
+                ],
+            }
+            print(json.dumps(result, indent=2))
+            return 0
 
     bms = prof.block_ms()
     if args.routing == "concentrated":
@@ -223,6 +273,87 @@ def _is_synthetic_routing(val: Optional[str]) -> bool:
     return val in ("uniform", "auto") or val.startswith("zipf") or val.startswith("hot:")
 
 
+def _explain_via_op_profile(args: argparse.Namespace) -> Optional[int]:
+    """Legacy OpProfile explain path; returns None when synthetic routing falls back to hwmodel."""
+    from .mega import explain as _explain
+
+    startup = _cfg.get_startup_env()
+    ep = 8 if args.ep is None else args.ep
+    tokens = 1024 if args.tokens is None else args.tokens
+    routing_kind = args.routing or "uniform"
+    explicit_op = bool(
+        args.profile or args.hf_config or args.vec or args.vec_file or args.rows_file
+        or args.default_block_m is not None or args.min_gain is not None
+        or args.variants is not None
+    )
+    if args.profile:
+        prof = _cm.load_op_profile(args.profile)
+        profile_path = str(args.profile)
+    else:
+        E, K, H, I, _ = _calib._resolve_shape_from_args(args)
+        hw_id = args.hw_id
+        fam = "blackwell"
+        if not hw_id:
+            try:
+                fp = _fp.query_fingerprint(ep)
+                hw_id = fp.hw_id
+                fam = fp.family or "blackwell"
+            except Exception as exc:
+                if explicit_op:
+                    raise SystemExit(
+                        f"Cannot query local GPU ({exc}); pass --profile or --hw-id"
+                    ) from exc
+                return None
+        elif hw_id.startswith("sm90"):
+            fam = "hopper"
+        elif hw_id.startswith("gfx942"):
+            fam = "cdna3"
+        prec = args.precision or "auto"
+        mma = (
+            _fp.default_mma_type(fam) if prec in ("", "auto")
+            else _precision.canonical_precision(prec)
+        )
+        p = _cm.find_op_profile_path(
+            hw_id, E, K, H, I, 0, mma,
+            override_file=startup.costmodel_file, override_dir=startup.costmodel_dir,
+        )
+        if p is None:
+            if explicit_op:
+                raise SystemExit(
+                    f"No OpProfile found for hw_id={hw_id!r}, E={E}, K={K}, H={H}, I={I}, mma={mma}"
+                )
+            return None
+        prof = _cm.load_op_profile(p)
+        profile_path = str(p)
+
+    m = prof.model
+    E, K = int(m["E"]), int(m["K"])
+    W = int(m.get("ep", ep))
+    rows = None
+    vec = None
+    if args.rows_file:
+        rows = json.loads(open(args.rows_file, encoding="utf-8").read())
+    elif args.vec_file:
+        vec = json.loads(open(args.vec_file, encoding="utf-8").read())
+    elif args.vec:
+        vec = [int(x) for x in args.vec.replace(" ", "").split(",") if x != ""]
+    else:
+        vec = _synthetic_routing_vec(routing_kind, E, K, W, tokens)
+    ex = _explain.explain_selection(
+        prof, vec, rows=rows, num_experts=E, world=W,
+        tokens=None if rows is not None else float(tokens),
+        routing=None if rows is not None else routing_kind,
+        default_block_m=args.default_block_m, min_gain=args.min_gain,
+        profile_path=profile_path,
+    )
+    text = ex.to_json() if args.json else _explain.format_text(ex, variants=args.variants or 6)
+    print(text)
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as fh:
+            fh.write(ex.to_json() + "\n")
+    return 0
+
+
 def _cmd_explain(argv: Sequence[str]) -> int:
     ap = argparse.ArgumentParser(
         prog="weave-moe explain",
@@ -277,65 +408,9 @@ def _cmd_explain(argv: Sequence[str]) -> int:
     from .mega import explain as _explain
 
     if use_op_profile:
-        startup = _cfg.get_startup_env()
-        ep = 8 if args.ep is None else args.ep
-        tokens = 1024 if args.tokens is None else args.tokens
-        routing_kind = args.routing or "uniform"
-        if args.profile:
-            prof = _cm.load_op_profile(args.profile)
-            profile_path = str(args.profile)
-        else:
-            E, K, H, I, _ = _calib._resolve_shape_from_args(args)
-            hw_id = args.hw_id
-            fam = "blackwell"
-            if not hw_id:
-                try:
-                    fp = _fp.query_fingerprint(ep)
-                    hw_id = fp.hw_id
-                    fam = fp.family or "blackwell"
-                except Exception as exc:
-                    raise SystemExit(f"Cannot query local GPU ({exc}); pass --profile or --hw-id") from exc
-            elif hw_id.startswith("sm90"):
-                fam = "hopper"
-            elif hw_id.startswith("gfx942"):
-                fam = "cdna3"
-            prec = args.precision or "auto"
-            mma = (_fp.default_mma_type(fam) if prec in ("", "auto")
-                   else _precision.canonical_precision(prec))
-            p = _cm.find_op_profile_path(hw_id, E, K, H, I, 0, mma,
-                                         override_file=startup.costmodel_file,
-                                         override_dir=startup.costmodel_dir)
-            if p is None:
-                raise SystemExit(
-                    f"No OpProfile found for hw_id={hw_id!r}, E={E}, K={K}, H={H}, I={I}, mma={mma}")
-            prof = _cm.load_op_profile(p)
-            profile_path = str(p)
-
-        m = prof.model
-        E, K = int(m["E"]), int(m["K"])
-        W = int(m.get("ep", ep))
-        rows = None
-        vec = None
-        if args.rows_file:
-            rows = json.loads(open(args.rows_file, encoding="utf-8").read())
-        elif args.vec_file:
-            vec = json.loads(open(args.vec_file, encoding="utf-8").read())
-        elif args.vec:
-            vec = [int(x) for x in args.vec.replace(" ", "").split(",") if x != ""]
-        else:
-            vec = _synthetic_routing_vec(routing_kind, E, K, W, tokens)
-        ex = _explain.explain_selection(
-            prof, vec, rows=rows, num_experts=E, world=W,
-            tokens=None if rows is not None else float(tokens),
-            routing=None if rows is not None else routing_kind,
-            default_block_m=args.default_block_m, min_gain=args.min_gain,
-            profile_path=profile_path)
-        text = ex.to_json() if args.json else _explain.format_text(ex, variants=args.variants or 6)
-        print(text)
-        if args.out:
-            with open(args.out, "w", encoding="utf-8") as fh:
-                fh.write(ex.to_json() + "\n")
-        return 0
+        op_result = _explain_via_op_profile(args)
+        if op_result is not None:
+            return op_result
 
     if args.model:
         model: Any = args.model
@@ -345,16 +420,38 @@ def _cmd_explain(argv: Sequence[str]) -> int:
     else:
         raise SystemExit("weave-moe explain: pass --profile, --model, or all of "
                          "--num-experts/--top-k/--hidden-size/--intermediate-size")
+    ep = 2 if args.ep is None else args.ep
+    hw_id_s = str(args.hw_id or "")
+    if args.precision:
+        prec_eff = args.precision
+    elif hw_id_s.startswith(("sm90", "gfx942")):
+        prec_eff = "fp8xfp8"
+    else:
+        prec_eff = "fp8xfp4"
+    if args.kernel_base:
+        kb_eff = args.kernel_base
+    elif hw_id_s.startswith(("sm90", "gfx942")):
+        kb_eff = "v1"
+    else:
+        kb_eff = "v2"
     routing: Any = None
     if args.routing:
-        routing = _load_routing_arg(args.routing, args.offset, args.tokens)
+        if _is_synthetic_routing(args.routing):
+            if isinstance(model, str):
+                E_s, K_s, _, _ = _fp.resolve_model_preset(model)
+            else:
+                E_s, K_s = int(model["E"]), int(model["K"])
+            tok = 1024 if args.tokens is None else int(args.tokens)
+            routing = _synthetic_routing_vec(args.routing, E_s, K_s, ep, tok)
+        else:
+            routing = _load_routing_arg(args.routing, args.offset, args.tokens)
     import warnings
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         exp = _explain.explain_selection(
-            model=model, ep=2 if args.ep is None else args.ep, hw_id=args.hw_id,
-            precision=args.precision or "fp8xfp4",
-            kernel_base=args.kernel_base or "v2", tokens=args.tokens, routing=routing,
+            model=model, ep=ep, hw_id=args.hw_id,
+            precision=prec_eff,
+            kernel_base=kb_eff, tokens=args.tokens, routing=routing,
             top_k=args.candidates, sampled=not args.no_sample,
             buffer_capacity=args.buffer_capacity)
     text = exp.to_json() if args.json else exp.summary()
@@ -362,7 +459,9 @@ def _cmd_explain(argv: Sequence[str]) -> int:
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
             fh.write(exp.to_json() + "\n")
-    return 0 if exp.parity.get("pass") else 1
+    if exp.parity.get("pass") or not exp.parity.get("cpp_available"):
+        return 0
+    return 1
 
 
 def _load_routing_arg(path: str, offset: int, tokens: Optional[int]) -> Any:
