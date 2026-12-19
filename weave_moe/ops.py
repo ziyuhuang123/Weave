@@ -132,6 +132,15 @@ def supports_moe_config(
             False, backend, canon,
             f"shared experts are not implemented (num_shared_experts={shared}); "
             "run them as a separate dense path")
+    # csrc/apis/mega_moe_validation.hpp: num_topk <= 32 for every NV precision.
+    if backend in ("sm100", "sm90") and K > 32:
+        return CapabilityReport(False, backend, canon, f"Weave NV kernels require top_k <= 32, got {K}")
+    # layout/sym_buffer.cuh: kNumMaxRanks = 72 sizes the per-rank offset table.
+    if backend in ("sm100", "sm90") and ep > 72:
+        return CapabilityReport(
+            False, backend, canon,
+            f"Weave NV symmetric buffer supports at most 72 ranks (kNumMaxRanks), got ep_size={ep}",
+        )
 
     if backend == "sm100":
         if act != "swiglu":
@@ -155,6 +164,15 @@ def supports_moe_config(
                     False, backend, canon,
                     f"SM10x fp8xfp4 requires hidden_size%512==0 and "
                     f"intermediate_size%{i_align}==0, got H={H}, I={I}",
+                )
+            # Pull config caps the hidden row at 16384 activation bytes:
+            # v2 pulls 1B FP8 elements (up to H=16384), v1 stages 2B BF16 (up to H=8192).
+            elem_bytes = 2 if i_align >= 512 else 1
+            if elem_bytes * H > 16384:
+                return CapabilityReport(
+                    False, backend, canon,
+                    f"SM10x fp8xfp4 pull config caps hidden row at 16384 bytes "
+                    f"({16384 // elem_bytes} elements at {elem_bytes}B/elem), got H={H}",
                 )
         else:
             # BF16 combine (sm100_bf16_mega_moe.cuh): kNumChunkBytes = 2*H/kNumChunks
