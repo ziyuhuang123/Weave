@@ -384,30 +384,30 @@ Weave exposes **14 unified parameters across 3 axes** (Spatial 5 / Temporal 3 / 
 
 | Parameter | Category | Values (`0` = auto) | Mechanism | Code (`host` / `kernel`) |
 |---|---|---|---|---|
-| `WEAVE_DISPATCH_ACTIVE_SMS` | Spatial | `0=auto`, `D=1..N` (`D != K`) | Cross-SM/CU active Dispatch subset; remaining SMs/CUs prefetch and start GEMM1 immediately | `csrc/apis/mega_moe_v2.cpp:392` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:467` |
-| `WEAVE_SCATTER_ACTIVE_SMS` | Spatial | `0=auto`, `K=1..N` (`K != D`) | Cross-SM/CU active Scatter subset; tail Combine still uses all SMs/CUs | `csrc/apis/mega_moe_v2.cpp:479` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:98` |
-| `WEAVE_DISPATCH_WARPS` | Spatial | `0=auto`, `4`, `8` | Intra-SM communication warps per CTA assigned to remote token/scale pulling | `csrc/apis/mega_moe_v2.cpp:377` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:109` |
-| `WEAVE_SCATTER_WARPS` | Spatial | `0=auto`, `4`, `8` | Intra-SM/CU communication warps/waves dedicated to async FC2 scatter | `csrc/apis/mega_moe_v2.cpp:484` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:99` |
+| `WEAVE_DISPATCH_ACTIVE_SMS` | Spatial | `0=auto`, `D=1..N` (`D != K`) | Cross-SM/CU active Dispatch subset; remaining SMs/CUs prefetch and start GEMM1 immediately | `csrc/apis/mega_moe_v2.cpp:400` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:467` |
+| `WEAVE_SCATTER_ACTIVE_SMS` | Spatial | `0=auto`, `K=1..N` (`K != D`) | Cross-SM/CU active Scatter subset; tail Combine still uses all SMs/CUs | `csrc/apis/mega_moe_v2.cpp:487` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:98` |
+| `WEAVE_DISPATCH_WARPS` | Spatial | `0=auto`, `4`, `8` | Intra-SM communication warps per CTA assigned to remote token/scale pulling | `csrc/apis/mega_moe_v2.cpp:378` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:109` |
+| `WEAVE_SCATTER_WARPS` | Spatial | `0=auto`, `4`, `8` | Intra-SM/CU communication warps/waves dedicated to async FC2 scatter | `csrc/apis/mega_moe_v2.cpp:492` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:99` |
 | `WEAVE_CU_WAVE_SPLIT` | Spatial | MI308X: `auto, 0-8, 4-4, 8-0`; H20: `auto` or `E` | MI308X per-CU 8-Wave64 comm/compute split; H20 GEMM1/GEMM2 expert-stream interleaving | `csrc/jit_kernels/heuristics/weave_knob_config.hpp:229` / `weave_moe/include/deep_gemm/impls/amd/ep8/megamoe_amd_ep8.hip:91` |
 
 ### Temporal
 
 | Parameter | Category | Values (`0` = auto) | Mechanism | Code (`host` / `kernel`) |
 |---|---|---|---|---|
-| `WEAVE_V_HEAD` | Temporal | `0=auto`, `N=1..65536` | Opening pull quota for helper warps before transitioning into GEMM1 | `csrc/apis/mega_moe_v2.cpp:434` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:88` |
-| `WEAVE_READY_GROUP_SIZE` | Temporal | `0=full expert`, `1, 2, 4, 8, 16` | Publishes readiness every `N` `BLOCK_M` tiles so GEMM1 starts before full expert arrives | `csrc/apis/mega_moe_v2.cpp:444` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:89` |
-| `WEAVE_SCATTER_OWNER` | Temporal | `0=epilogue_only`, `1=comm_only` | Assigns FC2 cross-GPU scatter either to epilogue warps directly or to freed comm warps | `csrc/apis/mega_moe_v2.cpp:466` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:91` |
+| `WEAVE_V_HEAD` | Temporal | `0=auto`, `N=1..65536` | Opening pull quota for helper warps before transitioning into GEMM1 | `csrc/apis/mega_moe_v2.cpp:442` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:88` |
+| `WEAVE_READY_GROUP_SIZE` | Temporal | `0=full expert`, `1, 2, 4, 8, 16` | Publishes readiness every `N` `BLOCK_M` tiles so GEMM1 starts before full expert arrives | `csrc/apis/mega_moe_v2.cpp:452` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:89` |
+| `WEAVE_SCATTER_OWNER` | Temporal | `0=epilogue_only`, `1=comm_only` | Assigns FC2 cross-GPU scatter either to epilogue warps directly or to freed comm warps | `csrc/apis/mega_moe_v2.cpp:474` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:91` |
 
 ### Implementation
 
 | Parameter | Category | Values (`0` = auto) | Mechanism | Code (`host` / `kernel`) |
 |---|---|---|---|---|
-| `WEAVE_PRECISION_MODE` | Implementation | `0=fp8xfp4`, `1=fp4xfp4`, `2=fp8`, `3=bf16` | Tensor/Matrix Core numeric format across GEMM1 and GEMM2 | `csrc/jit_kernels/heuristics/weave_knob_config.hpp:434` / `weave_moe/include/deep_gemm/scheduler/weave_knobs.cuh:621` |
-| `WEAVE_GEMM1_CONFIG` | Implementation | `0=auto` or `BM[:STORE_BM[:BK[:ST[:EPI]]]]` (`EPI=0..4`) | Independent FC1 tile & multi-stage mainloop/epilogue configuration | `csrc/apis/mega_moe_v2.cpp:241` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:92` |
-| `WEAVE_GEMM2_CONFIG` | Implementation | `0=auto` or `BM[:STORE_BM[:BK[:ST[:EPI]]]]`; v2: only STORE_BM differs | FC2 store-height specialization with explicit shared-ring legality gates | `csrc/apis/mega_moe_v2.cpp:242` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:78` |
-| `WEAVE_REG_PULL_BYTES` | Implementation | `0=SMEM`, `1024/2048/4096` (NV/EP8), `8192` (MI308X EP16) | Dispatch register-direct pull chunk width per warp/wavefront (preserves SMEM/LDS for GEMM) | `csrc/apis/mega_moe_v2.cpp:384` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:76` |
-| `WEAVE_DEDUP_MODE` | Implementation | `0=off`, `1=on` | Dispatch remote-pull deduplication: pulls unique `(src_rank, token)` once and fans out locally | `csrc/apis/mega_moe_v2.cpp:454` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:90` |
-| `WEAVE_SCATTER_STAGING` | Implementation | `0=reg`, `1=smem`, `2=hbm` | Scatter staging path: multi-stage register-direct (`reg`), shared memory (`smem`), or HBM buffer (`hbm`) | `csrc/apis/mega_moe_v2.cpp:472` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:97` |
+| `WEAVE_PRECISION_MODE` | Implementation | `0=fp8xfp4`, `1=fp4xfp4`, `2=fp8`, `3=bf16` | Tensor/Matrix Core numeric format across GEMM1 and GEMM2 | `csrc/jit_kernels/heuristics/weave_knob_config.hpp:451` / `weave_moe/include/deep_gemm/scheduler/weave_knobs.cuh:621` |
+| `WEAVE_GEMM1_CONFIG` | Implementation | `0=auto` or `BM[:STORE_BM[:BK[:ST[:EPI]]]]` (`EPI=0..4`) | Independent FC1 tile & multi-stage mainloop/epilogue configuration | `csrc/apis/mega_moe_v2.cpp:242` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:92` |
+| `WEAVE_GEMM2_CONFIG` | Implementation | `0=auto` or `BM[:STORE_BM[:BK[:ST[:EPI]]]]`; v2: only STORE_BM differs | FC2 store-height specialization with explicit shared-ring legality gates | `csrc/apis/mega_moe_v2.cpp:243` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:78` |
+| `WEAVE_REG_PULL_BYTES` | Implementation | `0=SMEM`, `1024/2048/4096` (NV/EP8), `8192` (MI308X EP16) | Dispatch register-direct pull chunk width per warp/wavefront (preserves SMEM/LDS for GEMM) | `csrc/apis/mega_moe_v2.cpp:392` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:76` |
+| `WEAVE_DEDUP_MODE` | Implementation | `0=off`, `1=on` | Dispatch remote-pull deduplication: pulls unique `(src_rank, token)` once and fans out locally | `csrc/apis/mega_moe_v2.cpp:462` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:90` |
+| `WEAVE_SCATTER_STAGING` | Implementation | `0=reg`, `1=smem`, `2=hbm` | Scatter staging path: multi-stage register-direct (`reg`), shared memory (`smem`), or HBM buffer (`hbm`) | `csrc/apis/mega_moe_v2.cpp:480` / `weave_moe/include/deep_gemm/v2_inference/impls/sm100_fp8_fp4_mega_moe_inference.cuh:97` |
 
 ## Documentation
 

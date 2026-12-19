@@ -84,7 +84,7 @@ def test_tunable_params_doc_matches_code_1_to_1():
     doc_excluded_compat = {
         "WEAVE_BLOCK_M_L1", "WEAVE_BLOCK_M_L2",
         "WEAVE_ADAPT_GEMM_CONFIG", "WEAVE_ADAPT_BM",
-        "WEAVE_SCATTER_MODE",
+        "WEAVE_SCATTER_MODE", "WEAVE_WARP_SPLIT",
     }
     # JIT / diagnostic / toolchain-path environment variables, not tuning knobs:
     # they select compiler behaviour or locate a toolchain, never a schedule.
