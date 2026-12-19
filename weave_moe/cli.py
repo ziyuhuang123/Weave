@@ -417,7 +417,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if cmd == "info":
         return int(_cmd_info(rest))
 
-    print(f"weave-moe: unknown command {cmd!r} (expected hwprobe, calibrate, recalibrate, select, explain, info)", file=sys.stderr)
+    print(
+        f"weave-moe: unknown command {cmd!r} "
+        "(expected hwprobe, calibrate, recalibrate, select, explain, info)",
+        file=sys.stderr,
+    )
     return 2
 
 

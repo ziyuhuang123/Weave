@@ -345,7 +345,9 @@ class FeatureTests(unittest.TestCase):
                 self.assertEqual(dicts, ref, (world, tokens))
                 if len(set(tokens)) == 1:
                     flat = [row for t in tables for row in t]
-                    self.assertEqual(dicts, cm.features_from_topk(flat, E, world, (32, 64)))
+                    ref_topk = [{k: v for k, v in d.items() if k != "hist"}
+                                for d in cm.features_from_topk(flat, E, world, (32, 64))]
+                    self.assertEqual(dicts, ref_topk)
 
     def test_reduce_matches_python_reference(self):
         rng = random.Random(7)
@@ -357,6 +359,7 @@ class FeatureTests(unittest.TestCase):
             hists = cm.rank_histograms_from_global(vec[:E * 2], world)
             ref = cm.features_from_hists(hists, bms)
             for j in range(world):
+                ref[j].pop("hist", None)
                 ref[j]["r_in"] = vec[E * 2 + j]
                 ref[j]["u_in"] = vec[E * 2 + world + j]
             self.assertEqual(feat.rows_to_feature_dicts(got, bms), ref)
