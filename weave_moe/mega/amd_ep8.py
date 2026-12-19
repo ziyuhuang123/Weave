@@ -6,6 +6,7 @@ import json
 import os
 import statistics
 import sys
+from collections import OrderedDict
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -131,6 +132,8 @@ def transform_weights_for_mega_moe_gfx942(l1_weights, l2_weights):
 
 
 class AMDEP8Runtime:
+    _WEIGHT_CACHE_SLOTS = 8
+
     def __init__(self, buffer: Gfx942Ep8Buffer):
         import torch
         import torch.distributed as dist
@@ -183,6 +186,10 @@ class AMDEP8Runtime:
         self._selection = None
         self._weight_key = None
         self._ck_weights = None
+        self._weight_cache: OrderedDict = OrderedDict()
+        self._weight_refs: Dict[Any, Any] = {}
+        self._weight_generation = 0
+        self.trust_weight_generation = False
         self._collective_key = None
         self._artifact_cache = {}
         self._entry_cache = {}
@@ -327,18 +334,82 @@ class AMDEP8Runtime:
             if weight.device != self.buffer.device or scale.device != weight.device:
                 raise ValueError(f"{name} must be on the buffer device")
             pairs.append((weight, scale))
-        key = tuple((int(w.data_ptr()), int(getattr(w, "_version", 0)),
-                     int(s.data_ptr()), int(getattr(s, "_version", 0))) for pair in pairs for w, s in [pair])
-        if key != self._weight_key:
-            self._ck_weights = (
+        if not hasattr(self, "_weight_cache"):
+            self._weight_cache = OrderedDict()
+        if not hasattr(self, "_weight_refs"):
+            self._weight_refs = {}
+        if not hasattr(self, "_weight_generation"):
+            self._weight_generation = 0
+        if not hasattr(self, "trust_weight_generation"):
+            self.trust_weight_generation = False
+        key = tuple(self._tensor_generation(t) for pair in pairs for t in pair)
+        cached = self._weight_cache.get(key)
+        if cached is not None:
+            self._weight_cache.move_to_end(key)
+        else:
+            cached = (
                 self.bench.shuffle_weight_16x16(pairs[0][0].view(torch.uint8)).contiguous(),
                 pairs[0][1].contiguous(),
                 self.bench.shuffle_weight_16x16(pairs[1][0].view(torch.uint8)).contiguous(),
                 pairs[1][1].contiguous(),
             )
+            self._weight_cache[key] = cached
+            self._weight_refs[key] = tuple(pairs)
+            while len(self._weight_cache) > self._WEIGHT_CACHE_SLOTS:
+                old, _ = self._weight_cache.popitem(last=False)
+                self._weight_refs.pop(old, None)
+        if key != self._weight_key:
             self._weight_key = key
             self._ctx_key = None
-        return self._ck_weights
+        self._ck_weights = cached
+        return cached
+
+    @staticmethod
+    def _content_fingerprint(t) -> str:
+        """Exact digest of an inference tensor's current bytes.
+
+        Inference tensors carry no version counter, so an in-place ``copy_()``
+        leaves id/data_ptr/shape/dtype/device unchanged and an identity-keyed
+        cache would keep serving stale shuffled weights. Callers that bump
+        ``invalidate_weight_cache()`` on every rebind can set
+        ``trust_weight_generation = True`` to trade this read-back for the
+        explicit counter.
+        """
+        import hashlib
+
+        import torch
+
+        raw = t.view(torch.uint8).reshape(-1)
+        if raw.device.type != "cpu":
+            raw = raw.to("cpu")
+        return hashlib.blake2b(raw.numpy(), digest_size=16).hexdigest()
+
+    def _tensor_generation(self, t):
+        """Cache identity of one weight tensor, safe under ``torch.inference_mode()``."""
+        base = (int(t.data_ptr()), tuple(t.shape), str(t.dtype), str(t.device))
+        gen = getattr(self, "_weight_generation", 0)
+        is_inf = getattr(t, "is_inference", None)
+        if callable(is_inf) and is_inf():
+            stamp = ("managed" if getattr(self, "trust_weight_generation", False)
+                     else self._content_fingerprint(t))
+            return (id(t), base, gen, stamp)
+        return (base, int(t._version), gen)
+
+    def invalidate_weight_cache(self) -> int:
+        """Bump the weight generation after an in-place rebind / checkpoint reload."""
+        self._weight_generation = getattr(self, "_weight_generation", 0) + 1
+        if hasattr(self, "_weight_cache"):
+            self._weight_cache.clear()
+        if hasattr(self, "_weight_refs"):
+            self._weight_refs.clear()
+        self._weight_key = None
+        self._ctx_key = None
+        self._ck_weights = None
+        return self._weight_generation
+
+    @property
+    def weight_generation(self) -> int:
+        return getattr(self, "_weight_generation", 0)
 
     def _validate_io(self, y, selection):
         import torch
