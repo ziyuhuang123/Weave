@@ -804,3 +804,197 @@ def validate_weave_envs() -> None:
             f"SGLANG_WEAVE_PRECISION must be one of auto/{'/'.join(_PRECISION_OVERRIDES)}, "
             f"got {override!r}."
         )
+
+
+try:  # pragma: no cover - exercised only inside an SGLang install
+    from sglang.srt.layers.moe.moe_runner.base import (
+        MoeQuantInfo,
+        MoeRunnerConfig,
+        register_fused_func,
+    )
+    from sglang.srt.layers.moe.token_dispatcher import DispatchOutput, StandardCombineInput
+
+    _HAS_SGLANG = True
+except Exception:  # pragma: no cover
+    MoeQuantInfo = object  # type: ignore[assignment,misc]
+    MoeRunnerConfig = object  # type: ignore[assignment,misc]
+    StandardCombineInput = None  # type: ignore[assignment]
+    DispatchOutput = None  # type: ignore[assignment]
+    register_fused_func = None  # type: ignore[assignment]
+    _HAS_SGLANG = False
+
+
+@dataclass
+class WeaveMoeQuantInfo(MoeQuantInfo):  # type: ignore[misc,valid-type]
+    """Runtime payload passed from ``QuantMethod.apply()`` into ``run_weave_moe_fused``."""
+
+    layer: Any = None
+    apply_routed_scaling_factor: bool = False
+
+
+def weave_quant_info(layer: Any) -> WeaveMoeQuantInfo:
+    """Build the quant payload every quantization method hands to the runner."""
+    return WeaveMoeQuantInfo(
+        layer=layer,
+        apply_routed_scaling_factor=not getattr(
+            layer, "should_fuse_routed_scaling_factor_in_topk", False
+        ),
+    )
+
+
+def _rebind_param(layer: Any, attr: str, value: Any) -> None:
+    """Rebind a layer parameter in place so the original storage is freed, not duplicated."""
+    try:  # pragma: no cover - requires an SGLang install
+        from sglang.srt.layers.utils import copy_or_rebind_param
+        copy_or_rebind_param(layer, attr, value)
+        return
+    except Exception:
+        pass
+    existing = getattr(layer, attr, None)
+    if existing is not None and hasattr(existing, "data"):
+        existing.data = value
+    else:
+        setattr(layer, attr, value)
+
+
+def prepare_moe_weights_for_weave(
+    layer: Any,
+    *,
+    precision_mode: str,
+    weight_format: str = "auto",
+    w13_scale: Any = None,
+    w2_scale: Any = None,
+    scale_names: Optional[Tuple[str, str]] = None,
+    block_size: Optional[Tuple[int, int]] = None,
+    has_bias: bool = False,
+    transform_kwargs: Optional[Mapping[str, Any]] = None,
+) -> Any:
+    """Convert one quantization method's loaded weights into Weave's layout in place."""
+    if has_bias:
+        raise ValueError("Weave MoE does not support expert bias tensors.")
+    cfg = getattr(layer, "moe_runner_config", None)
+    transformed = weave_ops.transform_moe_weights(
+        layer.w13_weight.data,
+        layer.w2_weight.data,
+        w13_scale=w13_scale,
+        w2_scale=w2_scale,
+        precision_mode=precision_mode,
+        weight_format=weight_format,
+        block_size=block_size,
+        activation=_activation_name(getattr(cfg, "activation", "swiglu")),
+        **dict(transform_kwargs or {}),
+    )
+    for attr, value, scale_name in (
+        ("w13_weight", transformed.l1_weights, scale_names[0] if scale_names else None),
+        ("w2_weight", transformed.l2_weights, scale_names[1] if scale_names else None),
+    ):
+        if isinstance(value, tuple):
+            _rebind_param(layer, attr, value[0])
+            if scale_name is not None:
+                _rebind_param(layer, scale_name, value[1])
+        else:
+            _rebind_param(layer, attr, value)
+    layer._weave_weights = transformed
+    layer._weave_precision = precision_mode
+    layer._weave_buffer = None
+    return transformed
+
+
+def _combine_input(hidden_states: Any) -> Any:
+    """Return SGLang's ``StandardCombineInput`` when its types exist, else the tensor."""
+    if StandardCombineInput is not None:
+        return StandardCombineInput(hidden_states=hidden_states)
+    return hidden_states
+
+
+def _run_weave_moe_fused_impl(
+    dispatch_output: Any, quant_info: Any, runner_config: Any
+) -> Any:
+    """Execute Weave's fused EP All-to-All + GEMM1 + SwiGLU + GEMM2 + combine."""
+    import torch
+
+    if not isinstance(quant_info, WeaveMoeQuantInfo):
+        raise TypeError(f"Unexpected quant_info type for weave backend: {type(quant_info)}")
+    layer = quant_info.layer
+    buf = getattr(layer, "_weave_buffer", None)
+    if buf is None:
+        raise RuntimeError(
+            f"Weave MoE layer {layer.layer_id} has no symmetric buffer; "
+            "allocate_weave_moe_buffers must run before graph capture"
+        )
+    x = dispatch_output.hidden_states
+    topk = dispatch_output.topk_output
+    num_tokens = int(x.shape[0])
+    cap = int(buf.num_max_tokens_per_rank)
+    if num_tokens > cap:
+        raise ValueError(
+            f"Weave MoE: num_tokens={num_tokens} exceeds the per-rank capacity {cap}; "
+            "raise SGLANG_WEAVE_MAX_TOKENS_PER_RANK or lower --chunked-prefill-size"
+        )
+    rsf = getattr(runner_config, "routed_scaling_factor", None)
+    routed = float(rsf) if quant_info.apply_routed_scaling_factor and rsf is not None else 1.0
+    capturing = bool(torch.cuda.is_current_stream_capturing())
+    global_tokens, uniform = _resolve_global_tokens(num_tokens, int(buf.ep_size))
+    y = torch.empty((num_tokens, layer.hidden_size), dtype=torch.bfloat16, device=x.device)
+    weave_ops.weave_mega_moe(
+        y,
+        layer._weave_weights,
+        None,
+        sym_buffer=buf,
+        hidden_states=x,
+        topk_idx=topk.topk_ids,
+        topk_weights=topk.topk_weights,
+        activation=getattr(runner_config, "activation", "swiglu"),
+        activation_clamp=getattr(runner_config, "swiglu_limit", None),
+        routed_scaling_factor=routed,
+        num_global_tokens=global_tokens,
+        tokens_uniform=uniform,
+        cuda_graph_safe=capturing,
+        **_is_capturing_kwargs(capturing),
+        site=layer.layer_id,
+    )
+    if y.dtype != x.dtype:
+        y = y.to(x.dtype)
+    return _combine_input(y)
+
+
+if _HAS_SGLANG:  # pragma: no cover - requires an SGLang install
+    @register_fused_func("weave", "weave")
+    def run_weave_moe_fused(
+        dispatch_output: "DispatchOutput",
+        quant_info: "MoeQuantInfo",
+        runner_config: "MoeRunnerConfig",
+    ) -> Any:
+        return _run_weave_moe_fused_impl(dispatch_output, quant_info, runner_config)
+else:
+    def run_weave_moe_fused(
+        dispatch_output: Any, quant_info: Any, runner_config: Any
+    ) -> Any:
+        return _run_weave_moe_fused_impl(dispatch_output, quant_info, runner_config)
+
+
+__all__ = [
+    "DEFAULT_DECODE_BUCKETS",
+    "BufferSpec",
+    "SharedBufferPool",
+    "WeaveMoELayerState",
+    "WeaveMoEBackend",
+    "WeaveMoEAdapter",
+    "normalize_decode_buckets",
+    "decode_bucket_for",
+    "clear_buffer_pool",
+    "get_shared_buffer",
+    "supports_weave_layer",
+    "validate_weave_layer",
+    "prepare_weights_for_weave",
+    "prepare_moe_weights_for_weave",
+    "weave_quant_info",
+    "WeaveMoeQuantInfo",
+    "resolve_weave_max_tokens_per_rank",
+    "allocate_weave_moe_buffers",
+    "is_weave_moe_available",
+    "validate_weave_envs",
+    "run_weave_moe",
+    "forward_weave_moe",
+    "run_weave_moe_fused",
+]
