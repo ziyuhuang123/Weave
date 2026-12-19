@@ -35,3 +35,7 @@ recursive-include third-party/deep_jit/include *
 
 global-exclude __pycache__ *.py[cod] *.so *.o *.tmp *.co *.cubin
 global-exclude .gitattributes .gitignore .gitmodules
+# AMD benchmark / soak / race harnesses are research tools, never release payload.
+# Exact script names only: a *race* glob also matches "trace" and would silently drop
+# the v1194/v1195/v1196/v1198 *_trace.hpp production headers included by shipped code.
+global-exclude bench_ep8.py bench_race_ep8.py soak_race_ep8.py
