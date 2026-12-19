@@ -193,9 +193,9 @@ def _candidate_terms(v: Any, feats: Sequence[Dict[str, Any]], dims: Dict[str, An
                                                      "tiles": r["rank_tiles"]}
                      for r in per_rank],
     }
-    out["gemm_cfg"] = hm.gemm_cfg_for(v, int(t["block_m_eff"]))
-    out["tau_us"] = t["tau_us"]
-    out["tau_source"] = t["tau_source"]
+    out["gemm_cfg"] = hm.gemm_cfg_for(v, int(t.get("block_m_eff", v.block_m)))
+    out["tau_us"] = t.get("tau_us")
+    out["tau_source"] = t.get("tau_source")
     return out
 
 
