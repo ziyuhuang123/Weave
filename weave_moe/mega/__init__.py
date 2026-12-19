@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import threading
 import types
 import warnings
 from typing import Any, Optional, Tuple, Union
@@ -24,6 +25,13 @@ if torch is not None:
 
 def align(x: int, y: int) -> int:
     return ((x + y - 1) // y) * y
+
+
+_PRECOMPILE_TLS = threading.local()
+
+
+def _precompile_active() -> bool:
+    return bool(getattr(_PRECOMPILE_TLS, "active", False))
 
 
 from .. import _C
@@ -581,7 +589,7 @@ def fp8_fp4_mega_moe(y: torch.Tensor,
     buf_kb = getattr(sym_buffer, 'kernel_base', None)
     cpp_cfg = _MISS
     if buf_kb in ('v1', 'v2'):
-        if type(eff_config) is WeaveConfig:
+        if type(eff_config) is WeaveConfig and not _precompile_active():
             # Per-buffer id-keyed launch cache: a quiet step reuses the same immutable
             # WeaveConfig object (the selector memo returns one Selection), so skip the
             # 15-field dataclass hash and the to_cpp_config rebuild on every launch.
@@ -1245,7 +1253,13 @@ def weave_mega_moe(y: torch.Tensor,
             # selection.source froze periodic sampling for the v5 default ("hwmodel").
             _selector.get_runtime_selector().record_sample(sym_buffer, int(y.shape[0]), site=site)
         return out
-    if isinstance(sym_buffer, (SymmBuffer, SM90SymmBuffer)):
+    if _precompile_active():
+        # Dedicated compile-only path: build the supplied variant directly with NO
+        # runtime selector, NO cross-rank agreement collective, NO sampling, and NO
+        # last_selection / _weave_lc state mutation.
+        selection = None
+        launch_cfg = cfg
+    elif isinstance(sym_buffer, (SymmBuffer, SM90SymmBuffer)):
         selection = _selector.select_launch_config(
             sym_buffer, int(y.shape[0]), mode, site=site, config=cfg,
             num_global_tokens=num_global_tokens, defer_sample=True,
@@ -1263,7 +1277,7 @@ def weave_mega_moe(y: torch.Tensor,
         # call's own dict, so set it in place rather than copying it on every launch.
         kwargs["num_global_tokens"] = int(num_global_tokens)
     out = _weave_dispatch(mode, y, l1_weights, l2_weights, sym_buffer, launch_cfg, kwargs)
-    if not capturing:
+    if not capturing and not _precompile_active():
         _selector.get_runtime_selector().record_sample(sym_buffer, int(y.shape[0]), site=site)
     return out
 
@@ -1428,6 +1442,14 @@ def precompile_mega_moe_variants(sym_buffer: Any,
             list(pool.map(build_sm90, pairs))
         return len(pairs)
 
+    set_compile_only = getattr(_C, "set_thread_compile_only", None)
+    get_compile_only = getattr(_C, "thread_compile_only_enabled", None)
+    if not callable(set_compile_only) or not callable(get_compile_only):
+        raise RuntimeError(
+            "SM100 precompile requires both _C.set_thread_compile_only and "
+            "_C.thread_compile_only_enabled bindings; refusing to fall through to a live launch"
+        )
+
     ys = {nt: torch.empty((nt, H), dtype=torch.bfloat16, device=dev) for nt in reps}
 
     def build_one(pair):
@@ -1435,22 +1457,24 @@ def precompile_mega_moe_variants(sym_buffer: Any,
         kwargs = {"activation": activation}
         if activation_clamp is not None:
             kwargs["activation_clamp"] = activation_clamp
-        weave_mega_moe(
-            ys[nt], l1_weights, l2_weights, sym_buffer,
-            config=cfg, num_global_tokens=nt * ep, tokens_uniform=True, **kwargs)
+        prev_py = _precompile_active()
+        prev_cpp = bool(get_compile_only())
+        _PRECOMPILE_TLS.active = True
+        try:
+            set_compile_only(True)
+            try:
+                weave_mega_moe(
+                    ys[nt], l1_weights, l2_weights, sym_buffer,
+                    config=cfg, num_global_tokens=nt * ep, tokens_uniform=True, **kwargs)
+            finally:
+                set_compile_only(prev_cpp)
+        finally:
+            _PRECOMPILE_TLS.active = prev_py
 
-    prev = os.environ.get("WEAVE_JIT_COMPILE_ONLY")
-    os.environ["WEAVE_JIT_COMPILE_ONLY"] = "1"
-    try:
-        with concurrent.futures.ThreadPoolExecutor(
-                max_workers=max_workers,
-                initializer=torch.cuda.set_device, initargs=(dev,)) as pool:
-            list(pool.map(build_one, pairs))
-    finally:
-        if prev is None:
-            os.environ.pop("WEAVE_JIT_COMPILE_ONLY", None)
-        else:
-            os.environ["WEAVE_JIT_COMPILE_ONLY"] = prev
+    with concurrent.futures.ThreadPoolExecutor(
+            max_workers=max_workers,
+            initializer=torch.cuda.set_device, initargs=(dev,)) as pool:
+        list(pool.map(build_one, pairs))
     return len(pairs)
 
 
