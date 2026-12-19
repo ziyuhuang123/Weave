@@ -368,6 +368,7 @@ static void fp8_mega_moe_compile_only(
         args.kernel_phase = phase;
         args.config = phase == SM90FP8MegaMoERuntime::KernelPhase::Linear1 ? launch_config.l1 : launch_config.l2;
         args.num_tokens = num_tokens;
+        args.num_global_tokens = num_global_tokens;
         args.sm90_weave_prof_mode = sm90_weave_prof::get_env_mode();
         args.launch_config = cfg;
         return args;
