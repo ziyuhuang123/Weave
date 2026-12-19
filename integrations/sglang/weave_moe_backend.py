@@ -17,7 +17,7 @@ from __future__ import annotations
 import inspect
 import threading
 from dataclasses import dataclass
-from typing import Any, Dict, Iterable, Optional, Tuple
+from typing import Any, Dict, Iterable, Mapping, Optional, Tuple
 
 from weave_moe import ops as weave_ops
 
@@ -262,3 +262,330 @@ def prepare_weights_for_weave(
         kwargs = dict(kwargs)
         kwargs["activation"] = _activation_name(kwargs["activation"])
     return weave_ops.transform_moe_weights(w13_weight, w2_weight, **kwargs)
+
+
+def _dp_global_tokens(ep_size: int) -> Tuple[Optional[int], bool]:
+    """Real DP global token count, or ``(None, False)`` when SGLang reports no counts."""
+    try:
+        from sglang.srt.layers.dp_attention import get_dp_global_num_tokens
+        counts = get_dp_global_num_tokens()
+    except Exception:
+        return None, False
+    if counts and ep_size % len(counts) == 0:
+        return int(sum(counts)) * (ep_size // len(counts)), len(set(counts)) == 1
+    return None, False
+
+
+def _resolve_global_tokens(
+    local_tokens: int,
+    ep_size: int,
+    *,
+    num_global_tokens: Optional[int] = None,
+    tokens_uniform: Optional[bool] = None,
+) -> Tuple[int, bool]:
+    """Strict shared global-token resolution for prefill and fused SGLang entry points."""
+    if num_global_tokens is not None:
+        return (
+            int(num_global_tokens),
+            bool(tokens_uniform) if tokens_uniform is not None else True,
+        )
+    dp_global, dp_uniform = _dp_global_tokens(int(ep_size))
+    if dp_global is not None:
+        return int(dp_global), bool(dp_uniform)
+    if tokens_uniform is True:
+        return int(local_tokens) * int(ep_size), True
+    if tokens_uniform is False:
+        raise ValueError(
+            "tokens_uniform=False requires an explicit num_global_tokens (summed over all ranks); "
+            "this rank's local share cannot stand in for it under DP attention"
+        )
+    raise ValueError(
+        "cannot derive num_global_tokens: DP token statistics are missing and "
+        "tokens_uniform is not confirmed True. Pass an explicit num_global_tokens "
+        "(summed over all ranks), or tokens_uniform=True to confirm every EP rank has this local count."
+    )
+
+
+@dataclass
+class WeaveMoELayerState:
+    layer_id: Any
+    weights: Any
+    pool: SharedBufferPool
+    site: Any = None
+    last_selection: Any = None
+    last_num_tokens: Optional[int] = None
+    last_bucket: Optional[int] = None
+
+
+class WeaveMoEBackend:
+    """Per-process SGLang backend: pooled buffers, weight hooks, prefill/decode dispatch."""
+
+    def __init__(
+        self,
+        ep_group: Any,
+        *,
+        max_tokens_per_rank: int,
+        precision_mode: str = "auto",
+        activation: str = "swiglu",
+        kernel_base: Optional[str] = None,
+        decode_buckets: Optional[Iterable[int]] = None,
+        precompile: bool = False,
+        max_workers: int = 8,
+    ) -> None:
+        self.ep_group = ep_group
+        self.max_tokens_per_rank = int(max_tokens_per_rank)
+        self.precision_mode = str(precision_mode)
+        self.activation = _activation_name(activation)
+        self.kernel_base = kernel_base
+        self.decode_buckets = normalize_decode_buckets(decode_buckets)
+        self.max_workers = int(max_workers)
+        self._precompile_enabled = bool(precompile)
+        self._layers: Dict[Any, WeaveMoELayerState] = {}
+        self._pools_by_key: Dict[Tuple[Any, ...], SharedBufferPool] = {}
+        self._acquired_keys: set = set()
+        self._lock = threading.RLock()
+
+    def _acquire_pool(self, pool: SharedBufferPool) -> SharedBufferPool:
+        """Acquire ``pool`` once per backend instance (idempotent across duplicate layers)."""
+        if pool.key not in self._acquired_keys:
+            pool.acquire()
+            self._acquired_keys.add(pool.key)
+        self._pools_by_key[pool.key] = pool
+        return pool
+
+    @property
+    def ep_size(self) -> int:
+        return int(self.ep_group.size()) if hasattr(self.ep_group, "size") else 1
+
+    def check_supported(
+        self,
+        *,
+        num_experts: int,
+        num_topk: int,
+        hidden_size: int,
+        intermediate_size: int,
+        precision_mode: Optional[str] = None,
+        num_shared_experts: int = 0,
+        activation: Optional[str] = None,
+        kernel_base: Optional[str] = None,
+        backend_override: Optional[str] = None,
+    ) -> Any:
+        kb = self.kernel_base if kernel_base is None else kernel_base
+        return supports_weave_layer(
+            self.ep_group,
+            num_experts=num_experts,
+            num_topk=num_topk,
+            hidden_size=hidden_size,
+            intermediate_size=intermediate_size,
+            precision_mode=precision_mode or self.precision_mode,
+            num_shared_experts=num_shared_experts,
+            activation=activation or self.activation,
+            kernel_base=kb,
+            backend_override=backend_override,
+        )
+
+    def build_layer(
+        self,
+        layer_id: Any,
+        w13_weight: Any,
+        w2_weight: Any,
+        *,
+        num_experts: int,
+        num_topk: int,
+        hidden_size: int,
+        intermediate_size: int,
+        num_shared_experts: int = 0,
+        precision_mode: Optional[str] = None,
+        activation: Optional[str] = None,
+        use_fp8_dispatch: Any = None,
+        site: Any = None,
+        weight_kwargs: Optional[Mapping[str, Any]] = None,
+    ) -> WeaveMoELayerState:
+        del use_fp8_dispatch
+        prec = str(precision_mode or self.precision_mode)
+        act = _activation_name(activation if activation is not None else self.activation)
+        report = self.check_supported(
+            num_experts=num_experts,
+            num_topk=num_topk,
+            hidden_size=hidden_size,
+            intermediate_size=intermediate_size,
+            precision_mode=prec,
+            num_shared_experts=num_shared_experts,
+            activation=act,
+            kernel_base=self.kernel_base,
+        )
+        if not getattr(report, "supported", False):
+            raise ValueError(
+                f"weave_moe does not support layer {layer_id!r}: {getattr(report, 'reason', report)}"
+            )
+        spec = BufferSpec(
+            num_experts=int(num_experts),
+            num_max_tokens_per_rank=int(self.max_tokens_per_rank),
+            num_topk=int(num_topk),
+            hidden_size=int(hidden_size),
+            intermediate_size=int(intermediate_size),
+            precision_mode=prec,
+            num_shared_experts=int(num_shared_experts),
+            activation=act,
+            kernel_base=self.kernel_base,
+        )
+        with self._lock:
+            existing = self._layers.get(layer_id)
+            if existing is not None and not existing.pool._destroyed:
+                return existing
+            pool = self._pools_by_key.get(spec.key(self.ep_group))
+            if pool is None or pool._destroyed:
+                pool = get_shared_buffer(self.ep_group, spec)
+            self._acquire_pool(pool)
+            kwargs = dict(weight_kwargs or {})
+            kwargs.setdefault("precision_mode", prec)
+            kwargs.setdefault("activation", act)
+            weights = weave_ops.transform_moe_weights(
+                w13_weight, w2_weight, sym_buffer=pool.buffer, **kwargs
+            )
+            state = WeaveMoELayerState(
+                layer_id=layer_id,
+                weights=weights,
+                pool=pool,
+                site=layer_id if site is None else site,
+            )
+            self._layers[layer_id] = state
+            if self._precompile_enabled:
+                pool.precompile(
+                    weights, None, mma_type=prec,
+                    precision_mode=prec, activation=act, max_workers=self.max_workers,
+                )
+            return state
+
+    def precompile(
+        self, l1_weights: Any = None, l2_weights: Any = None, *,
+        layer_id: Any = None, **kwargs: Any,
+    ) -> int:
+        """Precompile once per shared buffer pool; cached across layers."""
+        state = self._layers.get(layer_id) if layer_id is not None else None
+        if state is None:
+            pools = list({p.key: p for p in self._pools_by_key.values()}.values())
+        else:
+            pools = [state.pool]
+        total = 0
+        for pool in pools:
+            w = l1_weights if l1_weights is not None else (state.weights if state else None)
+            total += pool.precompile(w, l2_weights, max_workers=self.max_workers, **kwargs)
+        return total
+
+    def precompile_all_layers(
+        self, *, mma_type: Optional[str] = None, max_workers: Optional[int] = None,
+    ) -> int:
+        """Precompile each unique shared buffer pool exactly once."""
+        seen: set = set()
+        total = 0
+        for state in self._layers.values():
+            if state.pool.key in seen:
+                continue
+            seen.add(state.pool.key)
+            total += state.pool.precompile(
+                state.weights, None, mma_type=mma_type,
+                precision_mode=state.pool.spec.precision_mode,
+                activation=state.pool.spec.activation,
+                max_workers=self.max_workers if max_workers is None else int(max_workers),
+            )
+        return total
+
+    def forward(
+        self,
+        y: Any,
+        *,
+        layer_id: Any,
+        hidden_states: Any,
+        topk_idx: Any,
+        topk_weights: Any,
+        is_capturing: Optional[bool] = False,
+        cuda_graph_bucket: Optional[int] = None,
+        num_global_tokens: Optional[int] = None,
+        tokens_uniform: Optional[bool] = None,
+        mma_type: Optional[str] = None,
+        routed_scaling_factor: float = 1.0,
+        config: Any = None,
+        **kwargs: Any,
+    ) -> Any:
+        """Dispatch one MoE call through the stable ``weave_mega_moe`` entry point."""
+        state = self._layers.get(layer_id)
+        if state is None:
+            raise KeyError(f"weave_moe layer {layer_id!r} has not been built")
+        local_tokens = int(hidden_states.shape[0])
+        capturing = bool(is_capturing)
+        bucket: Optional[int] = None
+        if capturing:
+            if cuda_graph_bucket is None:
+                bucket = decode_bucket_for(local_tokens, self.decode_buckets)
+            else:
+                bucket = int(cuda_graph_bucket)
+                if bucket < local_tokens:
+                    raise ValueError(
+                        f"CUDA graph bucket {bucket} is smaller than local tokens {local_tokens}"
+                    )
+            global_tokens = int(bucket) * self.ep_size
+            uniform = True
+        else:
+            global_tokens, uniform = _resolve_global_tokens(
+                local_tokens,
+                self.ep_size,
+                num_global_tokens=num_global_tokens,
+                tokens_uniform=tokens_uniform,
+            )
+        state.last_num_tokens = local_tokens
+        state.last_bucket = bucket
+        out = weave_ops.weave_mega_moe(
+            y,
+            state.weights,
+            None,
+            sym_buffer=state.pool.buffer,
+            mma_type=mma_type if mma_type is not None else state.pool.spec.precision_mode,
+            hidden_states=hidden_states,
+            topk_idx=topk_idx,
+            topk_weights=topk_weights,
+            routed_scaling_factor=float(routed_scaling_factor),
+            num_global_tokens=global_tokens,
+            tokens_uniform=uniform,
+            cuda_graph_safe=capturing,
+            **_is_capturing_kwargs(capturing),
+            site=state.site,
+            config=config,
+            **kwargs,
+        )
+        state.last_selection = getattr(state.pool.buffer, "last_selection", None)
+        return out
+
+    def destroy(self, *, layer_id: Any = None) -> None:
+        if layer_id is not None:
+            state = self._layers.pop(layer_id, None)
+            if state is not None:
+                self._release_pool(state.pool)
+            return
+        self._layers.clear()
+        for pool in list(self._pools_by_key.values()):
+            self._release_pool(pool)
+        self._pools_by_key.clear()
+        self._acquired_keys.clear()
+
+    def _release_pool(self, pool: SharedBufferPool) -> None:
+        """Release this backend's reference; a pool another backend still uses survives."""
+        if any(s.pool is pool for s in self._layers.values()):
+            return
+        with _BUFFER_POOL_LOCK:
+            if pool.refcount <= 1:
+                _BUFFER_POOL.pop(pool.key, None)
+        self._pools_by_key.pop(pool.key, None)
+        self._acquired_keys.discard(pool.key)
+        pool.release()
+
+
+WeaveMoEAdapter = WeaveMoEBackend
+
+
+def run_weave_moe(backend: WeaveMoEBackend, *args: Any, **kwargs: Any) -> Any:
+    return backend.forward(*args, **kwargs)
+
+
+def forward_weave_moe(backend: WeaveMoEBackend, *args: Any, **kwargs: Any) -> Any:
+    return backend.forward(*args, **kwargs)
