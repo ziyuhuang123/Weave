@@ -1022,6 +1022,30 @@ class PersistentLauncherPool:
         if rc:
             raise RuntimeError(f"launch rc={rc}: {err.value.decode(errors='replace')}")
 
+    def close(self) -> None:
+        """Unload every preloaded HIP module and report any unload failure after cleanup."""
+        handles = list(self._handles.items())
+        self._handles.clear()
+        errors: list[str] = []
+        for key, entry in handles:
+            lib = entry.get("lib")
+            unload = getattr(lib, "megakernel_unload", None)
+            if unload is None:
+                continue
+            err = entry.get("err") or ctypes.create_string_buffer(4096)
+            try:
+                if hasattr(unload, "argtypes"):
+                    unload.argtypes = [ctypes.c_char_p, ctypes.c_size_t]
+                    unload.restype = ctypes.c_int
+                rc = int(unload(err, len(err)))
+                if rc != 0:
+                    msg = err.value.decode(errors="replace") if hasattr(err, "value") else ""
+                    errors.append(f"megakernel_unload({key[0]}) rc={rc}: {msg}")
+            except Exception as exc:
+                errors.append(f"megakernel_unload({key[0]}) raised {type(exc).__name__}: {exc}")
+        if errors:
+            raise RuntimeError("; ".join(errors))
+
 
 def parse_co_map(co: Path | None, co_map_arg: str | None, models: list[str]) -> dict[str, Path]:
     result: dict[str, Path] = {}

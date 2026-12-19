@@ -519,9 +519,17 @@ class AMDEP8Runtime:
     def close(self):
         self._ctx = None
         self._ctx_key = None
-        if self.arena is not None:
-            self.arena.close()
-        self.arena = None
+        try:
+            if self.arena is not None:
+                self.arena.close()
+        finally:
+            self.arena = None
+            pool = getattr(self, "pool", None)
+            try:
+                if pool is not None:
+                    pool.close()
+            finally:
+                self.pool = None
 
 
 def weave_mega_moe(y, l1_weights, l2_weights, buffer: Gfx942Ep8Buffer, selection, **kwargs):

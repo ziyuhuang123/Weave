@@ -51,6 +51,19 @@ extern "C" int megakernel_preload(const char* co_path, const char* sym, char* er
     return 0;
 }
 
+extern "C" int megakernel_unload(char* err, size_t err_cap) {
+    if (g_mod) {
+        hipError_t e = hipModuleUnload(g_mod);
+        g_mod = nullptr;
+        g_fn = nullptr;
+        g_fi_bound = false;
+        g_loaded_co.clear();
+        g_loaded_sym.clear();
+        if (e != hipSuccess) return fail(err, err_cap, "hipModuleUnload", e);
+    }
+    return 0;
+}
+
 extern "C" int megakernel_launch(
     const char* co_path, const char* sym,
     const void* kernarg, size_t kernarg_bytes,
