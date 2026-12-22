@@ -1,0 +1,15 @@
+/* Export only the CPython module entry point.
+ *
+ * Weave is a DeepGEMM fork, and an inference framework may load another
+ * DeepGEMM build (e.g. SGLang's sgl-deep-gemm) into the same process. Both
+ * extensions define the same C++ symbols, so without local binding the dynamic
+ * linker interposes them and the two runtimes share global state: calling
+ * deep_gemm.set_num_sms() then changes weave's SM count and its kernel launches
+ * fail with CUDA_ERROR_INVALID_VALUE.
+ */
+{
+  global:
+    PyInit__C;
+  local:
+    *;
+};
