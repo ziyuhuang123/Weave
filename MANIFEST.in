@@ -1,0 +1,45 @@
+include LICENSE
+include NOTICE
+include README.md
+include README_zh.md
+include CMakeLists.txt
+include pyproject.toml
+include setup.py
+include MANIFEST.in
+
+# Research ledgers, benchmark harnesses, test fixtures and paper figures are kept in
+# git but are not part of the distributable package (wheel or sdist).
+prune ablation
+prune baselines
+prune data
+prune docs
+prune examples
+prune results
+prune tests
+prune tools
+prune scripts
+prune third-party/tilelang_ops
+prune .qwen_tmp
+prune dist
+prune build
+prune stubs
+prune weave_moe.egg-info
+
+recursive-include csrc/common *
+recursive-include csrc/nv *
+recursive-include csrc/amd *
+recursive-include weave_moe *
+include tools/ci/generate_pyi.py
+recursive-include third-party/cutlass/include/cute *
+recursive-include third-party/cutlass/include/cutlass *
+include third-party/cutlass/LICENSE.txt
+recursive-include third-party/deep_jit/include *
+
+global-exclude __pycache__ *.py[cod] *.so *.o *.tmp *.co *.cubin
+global-exclude .gitattributes .gitignore .gitmodules
+# AMD benchmark / soak / race harnesses are research tools, never release payload.
+# Exact script names only: a `*race*` glob also matches `trace` and silently dropped the
+# v1194/v1195/v1196/v1198 *_trace.hpp production headers that shipped code includes.
+global-exclude bench_ep8.py bench_race_ep8.py soak_race_ep8.py make_real_routes.py run_turbo512_vs_rccl.py
+# Per-arm audit notes are working documents, not package content.
+exclude ARM_REPORT.md arm_summary.json
