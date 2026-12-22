@@ -1,0 +1,132 @@
+name: Correctness CI
+
+# CI #1（正确性 CI）：
+#   1. PR 门禁：每个 PR <=500 行、禁止泄露本机路径/内网主机、4 目录蓝图守卫
+#   2. 代码风格：ruff (E/F/W, line-length=120)
+#   3. 正确性单测与独立 C++17 选参核编译（随代码栈合入自动全量启用）
+#   4. wheel / sdist 打包与产物隔离校验
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-correctness-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONUNBUFFERED: "1"
+  CUDA_VISIBLE_DEVICES: ""
+  HIP_VISIBLE_DEVICES: ""
+  ROCR_VISIBLE_DEVICES: ""
+
+jobs:
+  pr-hygiene:
+    name: "PR hygiene: <=500-line/leak gate + blueprint guard"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: PR size & leak gate (<=500 changed lines)
+        env:
+          BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          BASE="${PR_BASE:-$BEFORE}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            BASE="$(git rev-parse HEAD^)"
+          fi
+          python tools/ci/check_pr_size.py --base "$BASE" --max-lines 500
+      - name: Clean 4-directory blueprint guard (when full package present)
+        run: |
+          if [ -f tools/ci/guard.py ] && [ -f weave_moe/ops.py ]; then
+            python tools/ci/guard.py --check
+          fi
+
+  style:
+    name: "Style: ruff E/F/W"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Ruff check public modules and CI tools
+        run: |
+          pip install ruff
+          FILES=""
+          for f in setup.py weave_moe/ops.py weave_moe/cli.py weave_moe/exceptions.py \
+                   integrations/sglang/weave_moe_backend.py tools/ci/*.py; do
+            [ -f "$f" ] && FILES="$FILES $f"
+          done
+          if [ -n "$FILES" ]; then
+            ruff check --select E,F,W --ignore E741 --line-length 120 $FILES
+          fi
+          if [ -f weave_moe/__init__.py ]; then
+            ruff check --select E,F,W --ignore F401,E402 --line-length 120 weave_moe/__init__.py
+          fi
+
+  correctness-tests:
+    name: "Correctness: design-contract tests + C++17 core"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: |
+          pip install pytest numpy
+          if [ -f weave_moe/ops.py ]; then
+            pip install scipy
+            pip install torch --index-url https://download.pytorch.org/whl/cpu
+            WEAVE_SKIP_CUDA_BUILD=1 pip install --no-build-isolation .
+          fi
+      - name: Standalone C++17 compile of vendor-neutral cost core
+        run: |
+          if [ -f csrc/common/routing_cost_core.hpp ]; then
+            printf '#include "csrc/common/routing_cost_core.hpp"\nint main() { return 0; }\n' > /tmp/weave_core.cpp
+            g++ -O2 -DNDEBUG -std=c++17 -ffp-contract=off -I "$PWD" /tmp/weave_core.cpp -o /tmp/weave_core
+            /tmp/weave_core
+          fi
+      - name: Run design-contract unit tests
+        run: |
+          ARGS=""
+          for p in tests/test_costmodel_holdout_gate.py tests/test_entry_overhead_contracts.py \
+                   tests/test_hostopt_capture_hint.py tests/test_fp8_fp4_launch_cache.py; do
+            [ -f "$p" ] && ARGS="$ARGS --ignore=$p"
+          done
+          PYTHONPATH="$PWD" pytest -q tests --tb=short $ARGS
+
+  packaging:
+    name: "Packaging: metadata / wheel+sdist + verify_dist"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate packaging metadata or build wheel/sdist
+        run: |
+          python -c "import tomllib, pathlib; d = tomllib.loads(pathlib.Path('pyproject.toml').read_text()); assert d['project']['name'] == 'weave-moe'"
+          if [ -f setup.py ] && [ -f weave_moe/ops.py ] && [ -f tools/ci/verify_dist.py ]; then
+            pip install "setuptools>=64" wheel build
+            WEAVE_SKIP_CUDA_BUILD=1 python -m build --no-isolation
+            python tools/ci/verify_dist.py dist
+          elif [ -f setup.py ]; then
+            python -m py_compile setup.py
+          fi

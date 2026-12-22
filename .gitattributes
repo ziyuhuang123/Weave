@@ -1,0 +1,7 @@
+# Preserve archived measurement JSON byte-for-byte on checkout.
+results/*.json -text
+data/*.json -text
+# Sources are LF on every platform.
+*.py text eol=lf
+*.sh text eol=lf
+*.md text eol=lf

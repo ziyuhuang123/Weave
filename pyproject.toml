@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "weave-moe"
+dynamic = ["version"]
+description = "Weave MoE: Fused EP All-to-All + GEMM1 + SwiGLU + GEMM2 MegaMoE kernels with measured L0/L1/L2 cost-model auto-selection"
+readme = { file = "README.md", content-type = "text/markdown" }
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+# Deliberately empty: the torch build must match the target platform (CUDA for NVIDIA,
+# ROCm for AMD) and the sdist links weave_moe._C against the already-installed torch ABI,
+# so a resolver-chosen torch would be wrong. See README "Requirements".
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/ziyuhuang123/weave"
+Repository = "https://github.com/ziyuhuang123/weave"
+Paper = "https://arxiv.org/abs/2611.27765"
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+weave-moe = "weave_moe.cli:main"
+weave-hwprobe = "weave_moe.costmodel.hwprobe:main"
+weave-calibrate = "weave_moe.costmodel.calibrate:main"
+
+[tool.setuptools]
+zip-safe = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
