@@ -1,0 +1,308 @@
+{
+  "schema": "weave-ep16-dual-cta-preset/v1",
+  "arm": "dual_cta",
+  "label": "DUAL_CTA Path-B (160x256, 32 KiB dynamic LDS) + 3-Group G1<->G2 Interleaved Zero-Bubble Overlap + Private Cached Scratch Shadow (DUAL_CTA_XSHADOW) + 0-8/4-4/8-0",
+  "launch": {
+    "grid": 160,
+    "block": 256,
+    "dynamic_lds_bytes": 32768
+  },
+  "exact_dual_cta_base_flags": "-DV44_COMBINE=1 -DV44_FASTTOK=1 -DV44_QUIET=1 -DV44_SAFE_ST=2 -DV45_TAIL=1 -DV45_SCAT_CLAIM=16u -DV45_META=1 -DV45_STAGE=1 -DV45_PULL=2 -DV46_SP=1 -DV55_COALESCE_SCHED=1 -DV55_N1G=2 -DV55_N2G=8 -DV55_SWIZZLE=1 -DV55_NOSPEC_G2=1 -DV61_COMM=1 -DV61_G1_1X4=1 -DV61_G2_1X4=2 -DV54_S1_BYPASS_MALL=1 -DV60_L3_SMALL_RAW_SC1=0 -DGEMM1X4_G2_BN256=3 -DGEMM1X4_BN256_BM32=1 -DGEMM1X4_G1_BM32=3 -DGEMM1X4_G2_SWZ=1 -DGEMM1X4_G1_STEAL=1 -DGEMM1X4_BAR_MODE=1 -DGEMM1X4_G2_BN512=4 -DGEMM1X4_BN512_BM16=1 -DGEMM1X4_BN512_BM32=1 -DGEMM1X4_BN512_BM48=1 -DDUAL_CTA_HR1_8W=1 -DDUAL_CTA_R2X=1 -DDUAL_CTA_R2X_MERGE=1 -DDUAL_CTA_R2X_EARLY_EXIT=1 -DDUAL_CTA_R2X_NOPRE=1 -DDUAL_CTA_R2X_COMPACT=1 -DDUAL_CTA_PATHB=1 -DDUAL_CTA_R2X_44=1 -DV46_N08=0 -DV46_N44=16 -DDUAL_CTA_SCHED_DRAIN_G1=1 -DDUAL_CTA_R6_TAIL_ALL=1 -DDUAL_CTA_PATHB_DENSE_TAIL=0 -DDUAL_CTA_R6_SCAT_STEAL=1 -DDUAL_CTA_R6_SCAT_NOACQ=1 -DDUAL_CTA_R6_SCAT_RLX=1 -DDUAL_CTA_R6_NOACQ_G2DONE=1 -DDUAL_CTA_R6_SCHED=1 -DDUAL_CTA_R6_SCAT_MLP=1 -DDUAL_CTA_R6_HEAD_ACQ=1 -DDUAL_CTA_R6_HEAD_MLP=1 -DDUAL_CTA_R6_HEAD_PUB=1",
+  "exact_dual_cta_e3_flags": "-DDUAL_CTA_R8_SCHED=1 -DDUAL_CTA_R8_2WAVE=1 -DDUAL_CTA_R8_HYB=1 -DDUAL_CTA_R8_HYB_LO=4u -DDUAL_CTA_R8_FT=200u -DDUAL_CTA_E3_SC1_NOBW=1 -DDUAL_CTA_S1_ACQ=1 -DDUAL_CTA_E3_PRIO=1 -DDUAL_CTA_E3_HOIST=1 -DDUAL_CTA_E3_QUIET_HT=1 -DWEAVE_LOCAL_SCATTER_DEDUP=1",
+  "champion_knob_defaults": {
+    "WEAVE_CU_WAVE_SPLIT": "2",
+    "WEAVE_DISPATCH_ACTIVE_SMS": "0",
+    "WEAVE_SCATTER_ACTIVE_SMS": "0",
+    "WEAVE_SM0_STREAM_SCHED": "1",
+    "WEAVE_DISPATCH_WARPS": "8",
+    "WEAVE_SCATTER_WARPS": "4",
+    "WEAVE_REDUCE_WARPS": "0",
+    "WEAVE_V_HEAD": "25",
+    "WEAVE_READY_GROUP_SIZE": "16",
+    "WEAVE_SCATTER_OWNER": "1",
+    "WEAVE_COMBINE_SYNC_CHUNK": "4096",
+    "WEAVE_ADAPT_BM": "1",
+    "R2X_MBSET": "6",
+    "WEAVE_BLOCK_M_L1": "64",
+    "WEAVE_BLOCK_M_L2": "64",
+    "WEAVE_REG_PULL_BYTES": "8192",
+    "WEAVE_DEDUP_MODE": "1",
+    "WEAVE_SCATTER_STAGING": "0"
+  },
+  "expected_co": {
+    "fi0": {
+      "fi_level": 0,
+      "sha256": "9cb80c11e09a1783273c6aca6597bec9b3f622d177a0d7e513641e8675fe9ec6",
+      "bytes": 224408,
+      "strict_isa_gate": {
+        "vgpr_count": 256,
+        "sgpr_count": 106,
+        "vgpr_spill_count": 0,
+        "private_segment_fixed_size": 0,
+        "scratch_ops": 0,
+        "group_segment_fixed_size": 0,
+        "hi_lds_offsets_ge_32768": 0
+      }
+    },
+    "fi2": {
+      "fi_level": 2,
+      "sha256": "8ba834b19952f3048018d9ce66c3f97f38761a771546deff51e1af4c32337f10",
+      "bytes": 244888,
+      "strict_isa_gate": {
+        "vgpr_count": 256,
+        "sgpr_count": 106,
+        "vgpr_spill_count": 0,
+        "private_segment_fixed_size": 0,
+        "scratch_ops": 0,
+        "group_segment_fixed_size": 0,
+        "hi_lds_offsets_ge_32768": 0
+      }
+    }
+  },
+  "source_manifest": {
+    "../../scheduler/weave_knobs.cuh": {
+      "origin": "repo_shared",
+      "bytes_lf": 29387,
+      "sha256_lf": "dbcf83eeb33b4a8bcaf33cfd76296877e2050ac8cd44bd40625ab2072019da3a"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_8wave_args.h": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 640,
+      "sha256_lf": "73a02d316d10a9f24ee4a1e26dee4206b6abf53bb18e2913b5f949f10ea0293b"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_8wave_dispatch.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 61114,
+      "sha256_lf": "3a5911f0a67e462833c366305b97a88d7f8e57e572f9c7327c6148f7bfa6ded6"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_cka.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 2382,
+      "sha256_lf": "f36065a1e363c58d66c15f34db265a5ab50f64809e259bf1ff9c473bf44a7aa3"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_combine.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 35500,
+      "sha256_lf": "7c037805493a6639f59ab5f87fd81dc3112a3060121161ae78067b20c517a9d8"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_dedup_overlap.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 66126,
+      "sha256_lf": "4d2833468c407adb610c8d5b4c8b8ed7e0d4c30fafb16bb967bc4dfa7b18112d"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_front.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 19452,
+      "sha256_lf": "48925be9f8da9ac324be9e760d21bb6e5391944988a0da45e814f50a1f0442c2"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_gemm_8wave.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 37389,
+      "sha256_lf": "67bf714e0f35c249fca258bf731d8ec1c4fffbfc0591e917e216ef9202223c2e"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_gemm_bm64_8wave.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 20996,
+      "sha256_lf": "0abb625414c45d82311e54bb47df307ed9290f92297d728e8f8988ba3c934231"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_prefetch.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 1307,
+      "sha256_lf": "47d57ccc6f82e075c8c8c40f52f77190d4033eb4d005a50c31d018fd0d1b0282"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_r2_8wave.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 23029,
+      "sha256_lf": "2ab679115c6ab90e07941d5f2f8cfa9a26373e535d4f97bc6ac285b85e41e72c"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_r8.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 20869,
+      "sha256_lf": "649fe0892ff87b1337611ae76b452cd3daf9e5ee37025fac415033a152c5913f"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_run.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 160870,
+      "sha256_lf": "f880cbe8771fe3774a9d5268b6a7a0e80455a55885c1dc62db045566f497deb2"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_s2_prefetch.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 11913,
+      "sha256_lf": "c7f1c3955b55f424bcfcd8ac0a2d6e1e02bd656fc3edbb2af183aef7a6ab5b5b"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_safe_st.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 2339,
+      "sha256_lf": "f308de0dd1eccbca6ce1d00e0f3f7d025bf6921cf20c04091133d7665a693193"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_scatter_staging_3path.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 16658,
+      "sha256_lf": "5b7d33f91d0f998ee352c0da9757b37d2dc810feb8ec202f4e14c4bee5847121"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_scheduler.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 46296,
+      "sha256_lf": "5cc5b046efa18fb9146c28491297c6c7c011c8df2e679b6dba36908df25e03be"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_tail.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 26684,
+      "sha256_lf": "5d5f9b83cce385766f744361bca55b2fd16b6dcc1e6ca092737d274f03700089"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_util.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 2164,
+      "sha256_lf": "c77af7b39e4b78718e3788d8f0e7a2a0d7834574105c8a8e689cc29df0fad7c8"
+    },
+    "ep16/dual_cta/kernel/include/dual_cta_xcd.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 12150,
+      "sha256_lf": "352fc444d2f480fa59bc985c5af2e9b1f94ce0f0b37bd4610771cce04cd65ec3"
+    },
+    "ep16/dual_cta/kernel/include/ep16_combine.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 22535,
+      "sha256_lf": "32d8778cef62d13a6a66134cd553454dfdf56d6f2bcb5447973603774bf3e0c4"
+    },
+    "ep16/dual_cta/kernel/include/ep16_fic2_lean.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 13841,
+      "sha256_lf": "29d4375b0151457bef1dba7dd399b63358889d99199e82f9104c44ac114dd7ca"
+    },
+    "ep16/dual_cta/kernel/include/ep16_transport.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 22171,
+      "sha256_lf": "20c834aece736ee1b2b744d25a11d755c49447871eaddb7565613a9f38bc4bf5"
+    },
+    "ep16/dual_cta/kernel/include/fi_lite_hip.h": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 15840,
+      "sha256_lf": "0d0d8669860bfca0088886e3d6a02e1b8e6969be67a8dfdb0cdd58f71c00089a"
+    },
+    "ep16/dual_cta/kernel/include/gemm_bk64.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 173308,
+      "sha256_lf": "0091eb84b2461a45dbfbb5eff81242352b32d309e9af54cd7c30b5bd31496d7a"
+    },
+    "ep16/dual_cta/kernel/include/gemm_s2_bn256.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 19029,
+      "sha256_lf": "eba707ae0990e1fc8ae2c4ec3eef21a6548c4cde6847269a1840d3cc3e076dc5"
+    },
+    "ep16/dual_cta/kernel/include/gemm_s2_bn384.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 11634,
+      "sha256_lf": "873fce901ab291d65ffb8d4b80a25a95d2c4ee600e361d467ad31fb3f6483951"
+    },
+    "ep16/dual_cta/kernel/include/gemm_s2_bn512.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 12600,
+      "sha256_lf": "35a255f9762a3309b8af0c07de7a3224bdf13af6f320f667aece3df25fe15ebf"
+    },
+    "ep16/dual_cta/kernel/include/gemm_stage1_1x4.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 13203,
+      "sha256_lf": "701160bc889139eeb03e6c3f937c431df3fc663f9d116babb1659c48857e1059"
+    },
+    "ep16/dual_cta/kernel/include/weave_comm_4wave.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 36028,
+      "sha256_lf": "c97e761b08f0c33877ff1159177dd211dc5b5b71a0ce18fb0d83d3f3c103d184"
+    },
+    "ep16/dual_cta/kernel/include/weave_ep16_knobs.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 10907,
+      "sha256_lf": "64ef0cd676f97f3e52fa52eb09ff0588178af496f6779fe1ed183930229801d1"
+    },
+    "ep16/dual_cta/kernel/include/weave_gemm_400t.hpp": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 53138,
+      "sha256_lf": "babb4b0c2ae1d989b7ccc802fe79d04dc6a096395cdec6ffaec73d80a49c7915"
+    },
+    "ep16/dual_cta/kernel/megamoe_amd.hip": {
+      "origin": "dual_cta_tree",
+      "bytes_lf": 66605,
+      "sha256_lf": "a2ebbf781c47a2c9005fe030337aa9f758ad905c09a3f33b2f0e93fb1765ab0e"
+    },
+    "include/direct_gather_and_greedy_tiles.hpp": {
+      "origin": "amd_include_shared",
+      "bytes_lf": 27210,
+      "sha256_lf": "12923cb51fbe4a1162f0ea4cb5efddc0d98dceda91ed200dc4559de3a43e79b6"
+    },
+    "include/gda_mesh.hpp": {
+      "origin": "amd_include_shared",
+      "bytes_lf": 42295,
+      "sha256_lf": "c05e1bee0a0f5f4062cc939839d37b2d5dc273b404da21b9c8d4a74c1fe5b5d8"
+    },
+    "include/sub6_6models_generalize.hpp": {
+      "origin": "amd_include_shared",
+      "bytes_lf": 9867,
+      "sha256_lf": "ea34a1e89622b9b86a2d5e8823684a4b5281cb1d9acd3ca5608262faa0e5a0a2"
+    },
+    "include/v1262_subwave_barrier.hpp": {
+      "origin": "amd_include_shared",
+      "bytes_lf": 10208,
+      "sha256_lf": "d077c45b4abf8b1bfb8d6c67626a5ff59e2693265dd09b28ebcb9c56fe7ac5ed"
+    },
+    "include/weave_ck_512_configs.hpp": {
+      "origin": "amd_include_shared",
+      "bytes_lf": 5896,
+      "sha256_lf": "a09189ade65168f40e7f9f09afcb5052cc11eb51ccfdf1d3a17057739a92eb43"
+    },
+    "third_party_overlay/gemm2_configs_v1010_hip.hpp": {
+      "origin": "third_party_overlay",
+      "bytes_lf": 3766,
+      "sha256_lf": "e92aaf8e741ebb672a9a13695d61265a3d54bef9b464c9751297ff52c4ed6e62"
+    },
+    "third_party_overlay/m16_packet_support.hpp": {
+      "origin": "third_party_overlay",
+      "bytes_lf": 18459,
+      "sha256_lf": "ac20ceadc59ae8bc723f7d721ee768fa0c7195c78e6fb44383f23bee99b27e66"
+    },
+    "third_party_overlay/official_m16_m32_configs_v1262.hpp": {
+      "origin": "third_party_overlay",
+      "bytes_lf": 4047,
+      "sha256_lf": "0727e329e4b38f195df7cfe2ca2bf5164e920644409d24c1e98af21f430106c9"
+    },
+    "third_party_overlay/v1198_site_trace.hpp": {
+      "origin": "third_party_overlay",
+      "bytes_lf": 8864,
+      "sha256_lf": "495787a2b1aa36cf66ff955c5371e0c778880589ad477cf58da89211e03723d0"
+    },
+    "third_party_overlay/v956_stage1_body.hpp": {
+      "origin": "third_party_overlay",
+      "bytes_lf": 18794,
+      "sha256_lf": "7a4f5d4a214bcbe6f3dc33d4c59597ddcde98ca79a94bd7d9a38fa32afdbbb0f"
+    }
+  },
+  "external_includes": [
+    "algorithm",
+    "array",
+    "cerrno",
+    "ck/ck.hpp",
+    "ck/tensor_operation/gpu/device/impl/device_moe_gemm_blockscale.hpp",
+    "ck/tensor_operation/gpu/device/tensor_layout.hpp",
+    "ck/tensor_operation/gpu/element/element_wise_operation.hpp",
+    "ck/tensor_operation/gpu/element/unary_element_wise_operation.hpp",
+    "ck/utility/type_convert.hpp",
+    "cmath",
+    "cstdint",
+    "cstdio",
+    "cstdlib",
+    "cstring",
+    "gemm_moe_ck2stages_common_blockscale.cuh",
+    "hip/hip_fp16.h",
+    "hip/hip_runtime.h",
+    "infiniband/fic2dv.h",
+    "infiniband/verbs.h",
+    "iterator",
+    "map",
+    "mutex",
+    "stddef.h",
+    "stdint.h",
+    "string",
+    "type_traits",
+    "vector"
+  ]
+}
