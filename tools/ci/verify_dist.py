@@ -6,7 +6,8 @@ Checks:
     headers/hwprobe sources, and no legacy duplicate cost-model / v2_inference files;
   * wheel contains no tests/data/results/ablation/baselines/docs/examples payloads;
   * sdist prunes tests/, data/, results/, ablation/, baselines/, docs/, examples/,
-    scripts/, and keeps only tools/ci/generate_pyi.py from tools/;
+    scripts/, and keeps only tools/ci/generate_pyi.py plus its
+    tools/ci/_generate_pyi_cpp.py helper from tools/;
   * no AMD artifacts live under include/nv/deep_gemm and no files exceed 5 MiB.
 """
 from __future__ import annotations
@@ -20,6 +21,7 @@ from pathlib import Path
 FORBIDDEN_TOP = {"tests", "data", "results", "ablation", "baselines", "docs", "examples",
                  "scripts"}
 REQUIRED_SDIST_TOOLS = "tools/ci/generate_pyi.py"
+SDIST_TOOLS = {REQUIRED_SDIST_TOOLS, "tools/ci/_generate_pyi_cpp.py"}
 MAX_BYTES = 5 * 1024 * 1024
 
 REQUIRED_WHEEL = (
@@ -223,7 +225,7 @@ def main(argv=None) -> int:
             fail(f"sdist contains forbidden payload: {name}")
     for name in sd_files:
         top = name.split("/", 1)[0]
-        if top == "tools" and name != REQUIRED_SDIST_TOOLS:
+        if top == "tools" and name not in SDIST_TOOLS:
             fail(f"sdist contains non-blueprint tools file: {name}")
         if _forbidden_script(name):
             fail(f"sdist contains AMD research script: {name}")

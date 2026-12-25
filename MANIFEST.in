@@ -30,6 +30,7 @@ recursive-include csrc/nv *
 recursive-include csrc/amd *
 recursive-include weave_moe *
 include tools/ci/generate_pyi.py
+include tools/ci/_generate_pyi_cpp.py
 recursive-include third-party/cutlass/include/cute *
 recursive-include third-party/cutlass/include/cutlass *
 include third-party/cutlass/LICENSE.txt
