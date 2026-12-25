@@ -1,0 +1,3 @@
+#pragma once
+#include "dual_cta_gemm_8wave__01_gemm_bk64_hpp_weave_gemm_400t_hp.hpp"
+#include "dual_cta_gemm_8wave__02_prologue_stages_0_and_1_resident.hpp"

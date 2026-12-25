@@ -1,0 +1,10 @@
+#pragma once
+#include "gemm_bk64__01_weave_gload_u4.hpp"
+#include "gemm_bk64__02_weave_lds_s2_k64_mfma_range.hpp"
+#include "gemm_bk64__03_phase_03.hpp"
+#include "gemm_bk64__04_phase_04.hpp"
+#include "gemm_bk64__05_phase_05.hpp"
+#include "gemm_bk64__06_phase_06.hpp"
+#include "gemm_bk64__07_phase_07.hpp"
+#include "gemm_bk64__08_phase_08.hpp"
+#include "gemm_bk64__09_weave_dispatch_stage1_bk64.hpp"

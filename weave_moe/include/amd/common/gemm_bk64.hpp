@@ -1,0 +1,10 @@
+#pragma once
+#include "gemm_bk64__01_weave_gload_u4.hpp"
+#include "gemm_bk64__02_weave_s1_direct_reg_half_mfma.hpp"
+#include "gemm_bk64__03_weave_s1_small_1x4_deep.hpp"
+#include "gemm_bk64__04_weave_s1_true_bm64_singlepass.hpp"
+#include "gemm_bk64__05_weave_s1_small_1x4_zc2.hpp"
+#include "gemm_bk64__06_weave_s1_small_dispatch.hpp"
+#include "gemm_bk64__07_weave_s2_true_bm256.hpp"
+#include "gemm_bk64__08_phase_08.hpp"
+#include "gemm_bk64__09_weave_dispatch_stage2_bk64.hpp"
