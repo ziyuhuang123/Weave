@@ -89,7 +89,7 @@ jobs:
           python-version: "3.11"
       - name: Install test dependencies
         run: |
-          pip install pytest numpy
+          python -m pip install pytest numpy
           if [ -f weave_moe/ops.py ]; then
             pip install scipy
             pip install torch --index-url https://download.pytorch.org/whl/cpu

@@ -38,7 +38,7 @@ jobs:
       - name: Run Performance CI gates
         run: |
           if [ -f tests/test_costmodel_holdout_gate.py ]; then
-            pip install pytest numpy scipy
+            python -m pip install pytest numpy scipy
             pip install torch --index-url https://download.pytorch.org/whl/cpu
             WEAVE_SKIP_CUDA_BUILD=1 pip install --no-build-isolation .
             PYTHONPATH="$PWD" pytest -q -s tests/test_costmodel_holdout_gate.py --tb=short
