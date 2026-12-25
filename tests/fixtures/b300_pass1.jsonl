@@ -1,0 +1,34 @@
+{"test":"info","name":"NVIDIA B300","cc":"10.3","nsm":148,"ndev":4,"l2_MB":126.5,"smem_per_sm":233472}
+{"test":"copy","fan":1,"read_bytes":310378496,"write_bytes":310378496,"ms":0.1014,"GBps_rd_plus_wr":6121.38,"GBps_src_rows":3060.69}
+{"test":"copy","fan":2,"read_bytes":310378496,"write_bytes":620756992,"ms":0.1614,"GBps_rd_plus_wr":5769.98,"GBps_src_rows":1923.33}
+{"test":"copy","fan":3,"read_bytes":310378496,"write_bytes":931135488,"ms":0.2186,"GBps_rd_plus_wr":5680.43,"GBps_src_rows":1420.11}
+{"test":"info","name":"NVIDIA B300","cc":"10.3","nsm":148,"ndev":4,"l2_MB":126.5,"smem_per_sm":233472}
+{"test":"flag","rep":0,"rtt_ns":5086.8,"one_way_ns":2543.4}
+{"test":"flag","rep":1,"rtt_ns":5117.8,"one_way_ns":2558.9}
+{"test":"flag","rep":2,"rtt_ns":5085.2,"one_way_ns":2542.6}
+{"test":"info","name":"NVIDIA B300","cc":"10.3","nsm":148,"ndev":4,"l2_MB":126.5,"smem_per_sm":233472}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":1,"wps":8,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":1835008,"ms":0.0595,"GBps":30.83}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":1,"wps":16,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":58458112,"ms":0.8612,"GBps":67.88}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":2,"wps":8,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":54591488,"ms":0.7861,"GBps":69.45}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":2,"wps":16,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":89260032,"ms":0.6517,"GBps":136.96}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":4,"wps":8,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":111411200,"ms":0.8166,"GBps":136.43}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":4,"wps":16,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":219676672,"ms":0.8146,"GBps":269.67}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":8,"wps":8,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":192151552,"ms":0.7042,"GBps":272.88}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":8,"wps":16,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":396886016,"ms":0.7406,"GBps":535.87}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":16,"wps":8,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":347602944,"ms":0.6443,"GBps":539.54}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":16,"wps":16,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":748683264,"ms":0.7088,"GBps":1056.27}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":32,"wps":8,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":678428672,"ms":0.6377,"GBps":1063.93}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":32,"wps":16,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":1281359872,"ms":0.6200,"GBps":2066.71}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":64,"wps":8,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":1476395008,"ms":0.7105,"GBps":2078.07}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":64,"wps":16,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":2524971008,"ms":0.6546,"GBps":3857.51}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":96,"wps":8,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":2176843776,"ms":0.7221,"GBps":3014.69}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":96,"wps":16,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":3699376128,"ms":0.7007,"GBps":5279.51}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":128,"wps":8,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":2646605824,"ms":0.6865,"GBps":3855.24}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":128,"wps":16,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":4420796416,"ms":0.7064,"GBps":6258.21}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":148,"wps":8,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":3249274880,"ms":0.7446,"GBps":4363.55}
+{"test":"hbm_read","dev":0,"peer":0,"nsm":148,"wps":16,"U":8,"inflight_B_per_warp":4096,"footprint_MB":2048.0,"npeers":0,"bytes":5257035776,"ms":0.7962,"GBps":6602.99}
+{"test":"info","name":"NVIDIA B300","cc":"10.3","nsm":148,"ndev":4,"l2_MB":126.5,"smem_per_sm":233472}
+{"test":"lat","chain":"hbm_cold","target":"local","hops":20000,"ns_per_hop_first_pass":397.3,"ns_per_hop_second_pass":144.1}
+{"test":"lat","chain":"hbm_cold","target":"peer","hops":20000,"ns_per_hop_first_pass":1690.3,"ns_per_hop_second_pass":1539.1}
+{"test":"lat","chain":"l2_warm","target":"local","hops":2048,"ns_per_hop_first_pass":387.5,"ns_per_hop_second_pass":140.4}
+{"test":"lat","chain":"l2_warm","target":"peer","hops":2048,"ns_per_hop_first_pass":1679.6,"ns_per_hop_second_pass":1532.2}
