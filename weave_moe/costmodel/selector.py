@@ -1,8 +1,3 @@
-# ==============================================================================
-# Cost Model 运行时选参入口（weave_moe/costmodel/selector.py）
-# - 根据真实路由直方图和跨卡数据量，调用统一 4 步公式选出最快核配置
-# - 优先走纯 C++ 选参核，结果与 Python 参考实现逐 bit 一致
-# ==============================================================================
 """Cross-rank-consistent runtime variant selector (cost-model only, no thresholds/cold-start).
 
 Invariants: every eager call exchanges lockstep identity before using a decision; CUDA-graph
