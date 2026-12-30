@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Build the unified policy-wired EP16 kernel into a gfx942 P.co.
 
-All repository paths are relative to this file, so cloning weave.git on
-an MI308X ROCm host is sufficient.  The only external dependency is the aiter_meta CK
-tree (1100+ files), supplied through WEAVE_AITER_SITE; it is deliberately not
-vendored so the git repository stays lightweight.
+Resolve packaged sources relative to this file. Real builds also need ROCm,
+the AITER CK tree (WEAVE_AITER_SITE), and the target fabric headers.
+Set WEAVE_BUILD_DIR to redirect build and receipt directories to a writable
+location when using a read-only installation.
 """
 import os
 
@@ -40,25 +40,28 @@ if _ARGS.champion == "dual_cta":
     raise SystemExit(subprocess.call(
         [sys.executable, str(_dual_cta), *(["--dry-run"] if DRY_RUN else []), *_REST]))
 
-R = pathlib.Path(__file__).resolve().parent          # .../amd/ep16
-AMD = R.parent                                       # .../amd
-REPO = AMD.parents[4]                                # weave repository root
-CLANG = os.environ.get("WEAVE_CLANG", str(pathlib.Path(os.environ.get("ROCM_PATH", "/opt/rocm")) / "lib/llvm/bin/clang"))
-LLD = os.environ.get("WEAVE_LLD", str(pathlib.Path(os.environ.get("ROCM_PATH", "/opt/rocm")) / "lib/llvm/bin/ld.lld"))
+EP16 = pathlib.Path(__file__).resolve().parent
+GFX942 = EP16.parent
+AMD = GFX942.parent
+INCLUDE = AMD.parent
+ROCM = pathlib.Path(os.environ.get("ROCM_PATH", "/opt/rocm"))
+R = pathlib.Path(os.environ.get("WEAVE_BUILD_DIR", EP16)).expanduser().resolve()
+CLANG = os.environ.get("WEAVE_CLANG", str(ROCM / "lib/llvm/bin/clang"))
+LLD = os.environ.get("WEAVE_LLD", str(ROCM / "lib/llvm/bin/ld.lld"))
 PY = os.environ.get("WEAVE_PY", sys.executable)
 # SNAP / V3225 are consumed with the pathlib "/" operator below (e.g.
 # SNAP / "overlay_gemm2"), so they must be Path objects, not str.  The previous
 # str(...) default caused "TypeError: unsupported operand type(s) for /:
 # 'str' and 'str'" on the gfx942 EP16 build when WEAVE_SNAP_DIR was unset.
-SNAP = pathlib.Path(os.environ.get("WEAVE_SNAP_DIR", str(AMD / "third_party_overlay")))
-V3225 = pathlib.Path(os.environ.get("WEAVE_V3225_DIR", str(AMD / "third_party_overlay")))
+SNAP = pathlib.Path(os.environ.get("WEAVE_SNAP_DIR", AMD / "common/third_party_overlay"))
+V3225 = pathlib.Path(os.environ.get("WEAVE_V3225_DIR", AMD / "common/third_party_overlay"))
 PS = os.environ.get("WEAVE_PY_SITE", sysconfig.get_paths()["purelib"])
 SITE = os.environ.get("WEAVE_AITER_SITE", str(pathlib.Path(PS) / "aiter_meta"))
 PY_INC = os.environ.get("WEAVE_PY_INC", sysconfig.get_path("include"))
-SRC = AMD / "megamoe_amd.hip"
+SRC = GFX942 / "megamoe_amd.hip"
 
 if not DRY_RUN:
-    (R / "compiler_work").mkdir(exist_ok=True)
+    (R / "compiler_work").mkdir(parents=True, exist_ok=True)
 os.environ.update(
     TMPDIR=str(R / "compiler_work"),
     TMP=str(R / "compiler_work"),
@@ -66,8 +69,8 @@ os.environ.update(
 )
 
 inc = [
-    f"-I{AMD}", f"-I{AMD / 'ep16'}", f"-I{AMD / 'include'}",
-    f"-I{REPO / 'weave_moe' / 'include'}",
+    f"-I{GFX942}", f"-I{EP16}", f"-I{AMD / 'common'}",
+    f"-I{INCLUDE}", f"-I{INCLUDE / 'nv'}",
     f"-I{SNAP / 'overlay_gemm2'}", f"-I{SNAP}", f"-I{V3225}",
     f"-I{SITE}/3rdparty/ck_helper",
     f"-I{SITE}/3rdparty/composable_kernel/include",
@@ -77,9 +80,9 @@ inc = [
     "-isystem", f"{PS}/torch/include",
     "-isystem", f"{PS}/torch/include/torch/csrc/api/include",
     "-isystem", f"{PS}/torch/include/THH",
-    "-isystem", "/opt/rocm/include",
+    "-isystem", str(ROCM / "include"),
     "-isystem", PY_INC,
-    "-I/opt/rocm/include/hip",
+    f"-I{ROCM / 'include/hip'}",
 ]
 
 
@@ -301,6 +304,7 @@ for name, fi in fi_variants:
                 key, value = tok[2:].split("=", 1)
                 defines[key] = value
         print(json.dumps({"variant": name, "fi": fi, "preset": ablation_preset,
+                          "tu": str(SRC), "include_dirs": [s[2:] for s in inc if s.startswith("-I")],
                           "scatter_mode": scatter_env, "defines": defines}, indent=2))
         continue
     run(cmd, out / "logs/clang.log")

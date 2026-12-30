@@ -32,10 +32,11 @@ import sys
 import sysconfig
 from typing import Dict, List, Optional, Tuple
 
-DUAL_CTA = pathlib.Path(__file__).resolve().parent          # .../amd/ep16/dual_cta
-EP16 = DUAL_CTA.parent                                      # .../amd/ep16
-AMD = EP16.parent                                      # .../amd
-REPO_INCLUDE = AMD.parents[2]                           # .../weave_moe/include
+DUAL_CTA = pathlib.Path(__file__).resolve().parent
+EP16 = DUAL_CTA.parent
+GFX942 = EP16.parent
+AMD = GFX942.parent
+REPO_INCLUDE = AMD.parent
 TREE = DUAL_CTA / "kernel"
 SRC = TREE / "megamoe_amd.hip"
 PRESET_PATH = DUAL_CTA / "dual_cta_preset.json"
@@ -51,9 +52,17 @@ def tool_paths() -> Dict[str, pathlib.Path]:
         "clang": pathlib.Path(os.environ.get("WEAVE_CLANG", str(rocm / "lib/llvm/bin/clang"))),
         "lld": pathlib.Path(os.environ.get("WEAVE_LLD", str(rocm / "lib/llvm/bin/ld.lld"))),
         "py": pathlib.Path(os.environ.get("WEAVE_PY", sys.executable)),
-        "snap": pathlib.Path(os.environ.get("WEAVE_SNAP_DIR", str(AMD / "third_party_overlay"))),
-        "v3225": pathlib.Path(os.environ.get("WEAVE_V3225_DIR", str(AMD / "third_party_overlay"))),
+        "rocm": rocm,
+        "snap": pathlib.Path(os.environ.get("WEAVE_SNAP_DIR", AMD / "common/third_party_overlay")),
+        "v3225": pathlib.Path(os.environ.get("WEAVE_V3225_DIR", AMD / "common/third_party_overlay")),
     }
+
+
+def local_include_dirs() -> List[pathlib.Path]:
+    """Use the same search order for the HIP compiler and the frozen source manifest."""
+    t = tool_paths()
+    return [TREE, TREE / "include", REPO_INCLUDE, REPO_INCLUDE / "nv",
+            t["snap"] / "overlay_gemm2", t["snap"], t["v3225"], GFX942, AMD / "common"]
 
 
 def include_dirs() -> List[str]:
@@ -62,8 +71,7 @@ def include_dirs() -> List[str]:
     site = os.environ.get("WEAVE_AITER_SITE", str(pathlib.Path(ps) / "aiter_meta"))
     py_inc = os.environ.get("WEAVE_PY_INC", sysconfig.get_path("include"))
     return [
-        f"-I{TREE}", f"-I{TREE / 'include'}", f"-I{REPO_INCLUDE}",
-        f"-I{t['snap'] / 'overlay_gemm2'}", f"-I{t['snap']}", f"-I{t['v3225']}",
+        *(f"-I{p}" for p in local_include_dirs()),
         f"-I{site}/3rdparty/ck_helper",
         f"-I{site}/3rdparty/composable_kernel/include",
         f"-I{site}/3rdparty/composable_kernel/library/include",
@@ -72,10 +80,9 @@ def include_dirs() -> List[str]:
         "-isystem", f"{ps}/torch/include",
         "-isystem", f"{ps}/torch/include/torch/csrc/api/include",
         "-isystem", f"{ps}/torch/include/THH",
-        "-isystem", "/opt/rocm/include",
+        "-isystem", str(t["rocm"] / "include"),
         "-isystem", py_inc,
-        "-I/opt/rocm/include/hip",
-        f"-I{AMD / 'include'}",
+        f"-I{t['rocm'] / 'include/hip'}",
     ]
 
 
@@ -264,9 +271,7 @@ _INC_RX = re.compile(r'^\s*#\s*include\s*[<"]([^>"]+)[>"]', re.M)
 
 
 def include_closure() -> Tuple[Dict[str, pathlib.Path], List[str]]:
-    t = tool_paths()
-    dirs = [TREE, TREE / "include", REPO_INCLUDE,
-            t["snap"] / "overlay_gemm2", t["snap"], t["v3225"], AMD / "include"]
+    dirs = local_include_dirs()
     seen: Dict[pathlib.Path, bool] = {SRC.resolve(): True}
     external = set()
     stack = [SRC]
@@ -276,10 +281,12 @@ def include_closure() -> Tuple[Dict[str, pathlib.Path], List[str]]:
             hit = next((c.resolve() for c in [f.parent / name, *[d / name for d in dirs]] if c.is_file()), None)
             if hit is None:
                 external.add(name)
+            elif not hit.is_relative_to(REPO_INCLUDE):
+                raise SystemExit(f"EP16 source outside frozen include tree: {hit}")
             elif hit not in seen:
                 seen[hit] = True
                 stack.append(hit)
-    rel = {pathlib.Path(os.path.relpath(p, AMD.resolve())).as_posix(): p for p in seen}
+    rel = {p.relative_to(REPO_INCLUDE).as_posix(): p for p in seen}
     return dict(sorted(rel.items())), sorted(external)
 
 
@@ -291,6 +298,8 @@ def verify_manifest(preset: Dict) -> List[str]:
     closure, external = include_closure()
     man = preset["source_manifest"]
     errs = []
+    if preset.get("manifest_root") != "weave_moe/include":
+        errs.append("unexpected EP16 manifest root")
     for rel in sorted(set(closure) | set(man)):
         if rel not in closure:
             errs.append(f"manifest file not in live closure: {rel}")
@@ -348,7 +357,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="WeaveProfiler level (0=production, 2=V4 Full-Duplex; defaults to WEAVE_PROFILER_LEVEL or 0)")
     ap.add_argument("--ignore-env", action="store_true",
                     help="ignore public WEAVE_* env vars and build the exact DUAL_CTA champion preset")
-    ap.add_argument("--out-dir", default=None, help="build directory (default ep16/dual_cta/build/dual_cta_fi<fi>)")
+    ap.add_argument("--out-dir", default=None, help="build directory (defaults under WEAVE_BUILD_DIR or ep16/dual_cta)")
     args, _ = ap.parse_known_args(argv)
 
     preset = load_preset()
@@ -360,7 +369,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     else:
         fi = _choice("WEAVE_PROFILER_LEVEL", (0, 2), 0, ignore_env=False)
     knobs = resolve_dual_cta_knobs(preset, ignore_env=args.ignore_env)
-    out = pathlib.Path(args.out_dir) if args.out_dir else DUAL_CTA / "build" / f"dual_cta_fi{fi}"
+    root = pathlib.Path(os.environ.get("WEAVE_BUILD_DIR", DUAL_CTA)).expanduser()
+    out = pathlib.Path(args.out_dir) if args.out_dir else root / "build" / f"dual_cta_fi{fi}"
     cmd = clang_cmd(out, preset, fi=fi, knobs=knobs)
     if args.dry_run:
         closure, external = include_closure()
