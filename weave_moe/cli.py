@@ -24,6 +24,7 @@ from ._cli_explain import (
     _explain_via_op_profile as _explain_via_op_profile,
     _is_synthetic_routing as _is_synthetic_routing,
     _load_routing_arg as _load_routing_arg,
+    _resolve_hw_ep,
     _synthetic_routing_vec as _synthetic_routing_vec,
 )
 from .costmodel import calibrate as _calib
@@ -99,13 +100,16 @@ def _cmd_select(argv: Sequence[str]) -> int:
     ap.add_argument("--hidden-size", "--hidden", dest="hidden_size", type=int, default=None)
     ap.add_argument("--intermediate-size", "--intermediate-hidden", dest="intermediate_size", type=int, default=None)
     ap.add_argument("--precision", default="auto")
-    ap.add_argument("--ep", type=int, default=4)
+    ap.add_argument("--ep", type=int, help="EP size (default: --hw-id suffix, otherwise 4)")
     ap.add_argument("--tokens", type=int, default=4096, help="global token count S_global")
     ap.add_argument("--routing", default="uniform", help="uniform | concentrated")
     ap.add_argument("--profile", default=None, help="explicit path to an op__*.json profile")
     ap.add_argument("--hw-id", default=None, help="explicit hw_id override for offline lookup")
     ap.add_argument("--kernel-base", default=None, help="kernel base (v1 | v2) for hwmodel lookup")
     args = ap.parse_args(argv)
+    _resolve_hw_ep(args)
+    if args.ep is None:
+        args.ep = 4
 
     startup = _cfg.get_startup_env()
     if args.profile:
@@ -145,12 +149,7 @@ def _cmd_select(argv: Sequence[str]) -> int:
             profile_path = str(p)
         else:
             # Clean V5 hardware-model profile path (no legacy op__ calibration needed).
-            kb = args.kernel_base
-            if kb is None:
-                if fam == "blackwell" and mma == "fp8xfp4":
-                    kb = "v2"
-                elif fam == "hopper" and ep in (2, 4):
-                    kb = "v1"
+            kb = args.kernel_base or _fp.default_kernel_base(fam, mma)
             doc = _cm.load_deploy_doc(hw_id, mma, override_dir=startup.costmodel_dir,
                                       kernel_base=kb)
             doc_path = _cm.deploy_doc_path(hw_id, mma, override_dir=startup.costmodel_dir,
@@ -165,8 +164,7 @@ def _cmd_select(argv: Sequence[str]) -> int:
             if hw is None or not (0 < ep <= 64) or E % ep:
                 raise SystemExit(f"Cannot build selector table for hw_id={hw_id!r}, ep={ep}")
             hp = _cm.HwParams.from_dict(doc)
-            dims = dict(E=E, K=K, H=H, I=I, mma_type=mma, ep=ep,
-                        kernel_base=str(doc.get("kernel_base", "v1") or "v1"))
+            dims = dict(E=E, K=K, H=H, I=I, mma_type=mma, ep=ep, kernel_base=kb)
             variants = _cm.filter_legal_variants(_cm.variants_from_doc(doc), dims, hw.family)
             if not variants:
                 raise SystemExit(f"No legal variants for hw_id={hw_id!r}, mma={mma}")
@@ -181,6 +179,7 @@ def _cmd_select(argv: Sequence[str]) -> int:
             idx, us, margin = _cm.select_hw_table_vec(table, vec, E, ep, scale=1.0)
             result = {
                 "profile": str(doc_path),
+                "kernel_base": kb,
                 "hw_id": hw_id,
                 "shape": {"E": E, "K": K, "H": H, "I": I, "ep": ep, "mma_type": mma},
                 "tokens": args.tokens,

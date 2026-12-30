@@ -67,7 +67,9 @@ from ._explain_helpers import (  # noqa: F401
 from ._explain_build import build_explanation  # noqa: F401
 from ..mega.config import WeaveConfig, get_startup_env
 from ..mega.features import reduce_routing_vec  # noqa: F401
-from ..mega.fingerprint import HardwareFingerprint, normalize_device_name  # noqa: F401
+from ..mega.fingerprint import (  # noqa: F401
+    HardwareFingerprint, default_kernel_base, default_mma_type, normalize_device_name,
+)
 
 
 def explain_selection(sym_buffer: Any = None, num_tokens: Any = None,
@@ -156,18 +158,11 @@ def explain_selection(sym_buffer: Any = None, num_tokens: Any = None,
     hw = _fingerprint_from_l0(_read_json(l0_path), ep)
     if hw.hw_id != hw_id:
         raise SystemExit(f"L0 profile {l0_path} fingerprints as {hw.hw_id!r}, not {hw_id!r}")
-    # The default base is platform-specific: only B300 FP8xFP4 runs the v2 inference
-    # base.  Forcing v2 on H20 / MI308X explained a kernel that never launches there.
-    if kernel_base:
-        kb = kernel_base
-    elif hw.family == "cdna3" or hw.cc_major == 9:
-        kb = "v1"
-    else:
-        kb = "v2"
-    # Likewise the default precision: H20 and MI308X only implement fp8xfp8, so an
-    # fp8xfp4 default enumerated an empty candidate plan for them.
-    default_mma = "fp8xfp8" if (hw.family == "cdna3" or hw.cc_major == 9) else "fp8xfp4"
-    mma = precision or mma_type or default_mma
+    from ..mega.precision import canonical_precision
+    requested = mma_type if precision in (None, "", "auto") else precision
+    mma = (default_mma_type(hw.family) if requested in (None, "auto")
+           else canonical_precision(requested))
+    kb = kernel_base or default_kernel_base(hw.family, mma)
     S = int(tokens if tokens is not None else (num_global_tokens or 0))
     vec, S2, form = _routing_vec(routing, E, ep, K, S or None)
     S = S or S2

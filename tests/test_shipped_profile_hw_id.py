@@ -84,6 +84,87 @@ def _skewed_topk(num_tokens: int, num_experts: int, num_topk: int):
 
 
 class ShippedProfileHwIdTests(unittest.TestCase):
+    def test_offline_commands_resolve_the_same_deployment(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+
+        from weave_moe import cli
+        from weave_moe.costmodel import explain
+        from weave_moe.mega import config
+
+        def preview(*argv):
+            stream = StringIO()
+            with redirect_stdout(stream):
+                self.assertEqual(cli.main(list(argv)), 0)
+            return json.loads(stream.getvalue())
+
+        cases = [
+            ("sm90_nvidia_h20_78sm_ep8", "auto", "fp8xfp8", "v1"),
+            ("sm90_nvidia_h20_78sm_ep4", "fp8", "fp8xfp8", "v1"),
+            ("sm100_nvidia_b200_152sm_ep4", "auto", "fp8xfp4", "v2"),
+            ("sm103_nvidia_b300_148sm_ep4", "auto", "fp8xfp4", "v2"),
+            ("sm103_nvidia_b300_148sm_ep4", "fp4xfp4", "fp4xfp4", "v1"),
+            ("sm103_nvidia_b300_148sm_ep4", "bf16", "bf16", "v1"),
+            ("gfx942_amd_instinct_mi308x_80cu_ep8", "auto", "fp8xfp8", "v1"),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            env = config.StartupEnv(costmodel_dir=tmp, costmodel_lag=1)
+            for hw_id, request, mma, base in cases:
+                args = ["--hw-id", hw_id, "--model", "qwen3.5-397b", "--precision", request,
+                        "--tokens", "1024", "--routing", "uniform"]
+                with (
+                    self.subTest(hw_id=hw_id, precision=request),
+                    patch.object(config, "get_startup_env", return_value=env),
+                    patch.object(explain, "get_startup_env", return_value=env),
+                ):
+                    selected = preview("select", *args)
+                    explained = preview("explain", *args, "--json")
+                    ep = int(hw_id.rsplit("_ep", 1)[1])
+                    self.assertEqual(selected["shape"]["ep"], ep)
+                    self.assertEqual(explained["hardware"]["ep"], ep)
+                    self.assertEqual(selected["shape"]["mma_type"], mma)
+                    self.assertEqual(selected["kernel_base"], base)
+                    self.assertEqual(explained["decision"]["kernel_base"], base)
+                    expected = cm.deploy_doc_path(hw_id, mma, kernel_base=base)
+                    self.assertEqual(Path(selected["profile"]), expected)
+                    self.assertEqual(Path(explained["decision"]["profile_path"]), expected)
+
+    def test_offline_auto_precision_preserves_explicit_mma(self):
+        from unittest.mock import patch
+
+        from weave_moe.costmodel import explain
+        from weave_moe.mega import config
+
+        with tempfile.TemporaryDirectory() as tmp:
+            env = config.StartupEnv(costmodel_dir=tmp, costmodel_lag=1)
+            with patch.object(explain, "get_startup_env", return_value=env):
+                ex = explain.explain_selection(
+                    model="qwen3.5-397b", tokens=1024, ep=4, hw_id="sm103_nvidia_b300_148sm_ep4",
+                    precision="auto", mma_type="bf16")
+            decision = json.loads(ex.to_json())["decision"]
+            self.assertEqual(decision["kernel_base"], "v1")
+            self.assertIn("__bf16", decision["profile_path"])
+
+    def test_hw_id_supplies_fallback_ep_for_explicit_profile(self):
+        from argparse import Namespace
+
+        from weave_moe._cli_explain import _resolve_hw_ep
+
+        args = Namespace(profile="explicit.json", hw_id=H20.hw_id, ep=None)
+        _resolve_hw_ep(args)
+        self.assertEqual(args.ep, 8)
+        args.ep = 4
+        with self.assertRaisesRegex(SystemExit, "--ep.*--hw-id"):
+            _resolve_hw_ep(args)
+
+    def test_offline_commands_reject_conflicting_ep(self):
+        from weave_moe import cli
+
+        for command in ("select", "explain"):
+            with self.subTest(command=command), self.assertRaisesRegex(SystemExit, "--ep.*--hw-id"):
+                cli.main([command, "--hw-id", H20.hw_id, "--ep", "4", "--model", "qwen3.5-397b"])
+
     def test_every_shipped_profile_hw_id_is_canonical(self):
         checked = 0
         for p, _doc, fields in shipped_costmodel_docs():
