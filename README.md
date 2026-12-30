@@ -33,6 +33,26 @@ python -c "import weave_moe; print(weave_moe.__version__, weave_moe._HAS_CUDA_EX
 weave-moe info
 ```
 
+## Offline routing replay
+
+From the source checkout, run the CPU tests with `pytest` installed. The optional
+JSON report lists missing measurements by model, shape, routing key and selected
+variant. Look up each key in `tests/fixtures/costmodel_holdout_v5.json` under
+`routing_vectors`. Several models share the same routing vector.
+
+```bash
+WEAVE_HOLDOUT_REPORT=../weave-holdout.json python -m pytest -qs tests/test_costmodel_holdout_gate.py
+```
+
+| Historical samples | Selected variant measured | Missing latency | Compiled default retained |
+|---|---:|---:|---:|
+| B300 EP2 and EP4 | 309 | 9 | 18 |
+| H20 EP8 | 197 | 1 | 0 |
+| MI308X EP8 | 54 | 0 | 0 |
+
+The 18 fallback cases belong to the legacy B300 EP4 FP8×FP4 v1 profile.
+The replay uses stored timings and does not launch GPU kernels. It has no B200 samples.
+
 ## Status
 
 This repository is under active refactoring and three-platform hardware verification. Clean, scoped pull requests and refreshed benchmark receipts will be published incrementally for review.
