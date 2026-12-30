@@ -167,7 +167,7 @@ def select_sb_table_vec(table: SbTable, cpu_vec: Any, num_experts: int, world: i
         if not hasattr(t, "is_cpu"):
             try:
                 import torch
-                t = torch.tensor(list(cpu_vec), dtype=torch.int32)
+                t = torch.tensor(list(cpu_vec), dtype=torch.int32, device="cpu")
             except (ImportError, AttributeError):
                 t = None
         if t is not None and getattr(t, "is_cpu", False):
