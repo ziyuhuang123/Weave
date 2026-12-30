@@ -187,7 +187,7 @@ def _parse_gemm_bm_store(val: str) -> Tuple[int, int]:
 
 def static_legal(env: Mapping[str, str], family: str, ep: Optional[int] = None,
                  row_bytes: int = 0, mma_type: str = "",
-                 num_experts: int = 0) -> Optional[str]:
+                 num_experts: int = 0, intermediate_hidden: int = 0) -> Optional[str]:
     """Python mirror of cheap host DG_HOST_ASSERT checks.
 
     Returns a reason string when ``env`` is rejected up front, else ``None``.
@@ -202,6 +202,25 @@ def static_legal(env: Mapping[str, str], family: str, ep: Optional[int] = None,
     scatter_warps = int(env.get("WEAVE_SCATTER_WARPS", "0") or 0)
     mma = _canon_mma_simple(mma_type)
     if family == "blackwell" and mma == "fp8xfp4":
+        # plan_v2.hpp uses one K tile for both GEMMs. Empty tuple fields
+        # are positional ("16::256" sets BK, not STORE_BLOCK_M).
+        block_k = 0
+        for key in ("WEAVE_GEMM1_CONFIG", "WEAVE_GEMM2_CONFIG"):
+            parts = str(env.get(key, "")).split(":")
+            if len(parts) < 3 or not parts[2]:
+                continue
+            try:
+                bk = int(parts[2])
+            except ValueError:
+                return f"{key} requires an integer BLOCK_K"
+            if bk not in (0, 128, 256):
+                return f"{key} has unsupported BLOCK_K={bk}"
+            if block_k and bk and block_k != bk:
+                return "fp8xfp4 requires matching BLOCK_K for both GEMMs"
+            block_k = bk or block_k
+        # FP8 dispatch uses one byte per hidden element. Zero means unknown.
+        if block_k and (row_bytes % block_k or intermediate_hidden % block_k):
+            return f"BLOCK_K={block_k} must divide hidden={row_bytes} and intermediate_hidden={intermediate_hidden}"
         if owner not in (None, "0", "epilogue_only"):
             return "v2 fp8xfp4 scatter is epilogue-owned; comm_only has no queue"
         if staging not in (None, "1", "smem"):
