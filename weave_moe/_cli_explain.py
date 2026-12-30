@@ -57,6 +57,18 @@ def _is_synthetic_routing(val: Optional[str]) -> bool:
     return val in ("uniform", "auto") or val.startswith("zipf") or val.startswith("hot:")
 
 
+def _resolve_hw_ep(args: argparse.Namespace) -> None:
+    """Keep the preview world size consistent with an explicit hardware fingerprint."""
+    if args.profile or not args.hw_id:
+        return
+    _, sep, suffix = args.hw_id.rpartition("_ep")
+    if sep and suffix.isdecimal():
+        ep = int(suffix)
+        if ep <= 0 or (args.ep is not None and args.ep != ep):
+            raise SystemExit(f"--ep {args.ep} is inconsistent with --hw-id {args.hw_id!r}")
+        args.ep = ep
+
+
 def _explain_via_op_profile(args: argparse.Namespace) -> Optional[int]:
     """Legacy OpProfile explain path; returns None when synthetic routing may fall back
     to the hardware-model path because no legacy op__ profile exists."""
@@ -169,6 +181,7 @@ def _cmd_explain(argv: Sequence[str]) -> int:
     ap.add_argument("--json", action="store_true", help="print the full JSON object instead of the summary")
     ap.add_argument("--out", default=None, help="also write the JSON object to this path")
     args = ap.parse_args(argv)
+    _resolve_hw_ep(args)
 
     explicit_op_mode = bool(
         args.profile

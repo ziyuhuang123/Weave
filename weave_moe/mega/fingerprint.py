@@ -85,6 +85,11 @@ def default_mma_type(family: Optional[str]) -> str:
     return "fp8xfp8" if family in ("hopper", "cdna3") else "fp8xfp4"
 
 
+def default_kernel_base(family: Optional[str], mma_type: str) -> str:
+    """Match the base carried by a freshly allocated buffer for offline previews."""
+    return "v2" if family == "blackwell" and mma_type == "fp8xfp4" else "v1"
+
+
 @dataclass(frozen=True)
 class HardwareFingerprint:
     cc_major: int
