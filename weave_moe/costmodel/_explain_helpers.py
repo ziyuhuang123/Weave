@@ -264,7 +264,7 @@ def _cpp_parity(table: Any, vec: Sequence[int], E: int, W: int,
         out["pass"], out["reason"] = False, "compiled selector unavailable (CPU-only build)"
         return out
     import torch
-    t = torch.tensor(list(vec), dtype=torch.int32)
+    t = torch.tensor(list(vec), dtype=torch.int32, device="cpu")
     def_bm = -1 if default_block_m is None else int(default_block_m)
     args = (t, E, W, list(table.bms), table.params_buf, table.meta_buf, table.adtab_buf,
             table.num_variants, table.default_idx, def_bm, float(guard_residual))

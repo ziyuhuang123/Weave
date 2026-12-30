@@ -39,6 +39,37 @@ ROUTING_REPLAY_DIGEST = {
 
 
 # --------------------------------------------------------------------------- helpers
+def test_selector_routing_lists_stay_on_host(monkeypatch):
+    """The native selector takes a host pointer even in a CUDA default-device scope."""
+    import torch
+    import weave_moe
+    from weave_moe.costmodel import _explain_helpers, _model_sb_select, model
+
+    class NativeEntryReached(Exception):
+        pass
+
+    def native(t, *args):
+        assert t.is_cpu and t.is_contiguous() and t.dtype == torch.int32
+        assert t.tolist() == [2, 3, 0, 0]
+        raise NativeEntryReached
+
+    table = types.SimpleNamespace(bms=[32], params_buf=None, meta_buf=None, adtab_buf=None,
+                                  num_variants=1, default_idx=0, guards=[], curve_meta=None,
+                                  gparams=None, gints=None)
+    monkeypatch.setattr(model, "has_cpp_hw_selector", lambda: True)
+    monkeypatch.setattr(model, "_CPP_HW_VEC", native)
+    monkeypatch.setattr(weave_moe, "_C", types.SimpleNamespace(select_sbmodel_from_vec=native))
+    vec = [2, 3, 0, 0]
+    with torch.device("meta"):
+        with pytest.raises(NativeEntryReached):
+            _explain_helpers._cpp_parity(table, vec, 2, 1, [], [], {}, None, None, None, 0, 1)
+        with pytest.raises(NativeEntryReached):
+            model.select_hw_table_vec(table, vec, 2, 1)
+        table.curve_buf = []
+        with pytest.raises(NativeEntryReached):
+            _model_sb_select.select_sb_table_vec(table, vec, 2, 1)
+
+
 def _plan(hwid: str, ep: int, kb: str, mma: str = "fp8xfp4"):
     from weave_moe.costmodel import explain as ex, model as cm
     from weave_moe.mega import planload as pl
