@@ -276,7 +276,7 @@ def full_compare_f64(actual: Any, expected: Any, rank: int, actual_path: Any, ex
                      rel_l2_gate: float = 0.02, max_row_gate: float = 0.05, save_arrays: bool = False) -> dict[str, Any]:
     """Full-tensor elementwise verification in FP64 with rel-L2, row and cosine gates."""
     import torch
-    import ep8_reference as reference_module
+    from ...include.amd.gfx942.ep8.support import ep8_reference as reference_module
     if actual.shape != expected.shape or actual.ndim != 2:
         raise ValueError("full output requires matching rank-local [tokens, hidden] tensors")
     if save_arrays:

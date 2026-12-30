@@ -10,6 +10,47 @@ from weave_moe.mega.config import WeaveConfig  # noqa: F401
 from weave_moe.costmodel.selector import Selection  # noqa: F401
 
 
+def test_calibration_reference_before_runtime_setup(monkeypatch):
+    """The first accuracy check runs before the runtime can register any support path."""
+    from weave_moe.include.amd.gfx942.ep8.support import actual_input_reference
+
+    torch = types.ModuleType("torch")
+    torch.distributed = types.ModuleType("torch.distributed")
+    monkeypatch.setitem(sys.modules, "torch", torch)
+    monkeypatch.setitem(sys.modules, "torch.distributed", torch.distributed)
+    monkeypatch.setitem(sys.modules, "actual_input_reference", None)
+    calls = []
+
+    def gather(sources, local, group):
+        assert group is workload.group
+        sources[:] = [local] * 8
+
+    def compute(**kwargs):
+        assert len(kwargs["sources"]) == 8
+        assert kwargs["sources"][0]["x_bf16"] is workload.x_bf16
+        calls.append(kwargs["spec"])
+        return [17, 29], None, None
+
+    class Rows:
+        def __getitem__(self, key):
+            return self
+
+        def cpu(self):
+            return self
+
+    torch.distributed.all_gather_object = gather
+    monkeypatch.setattr(actual_input_reference, "compute", compute)
+    workload = object.__new__(module.AMDEP8Workload)
+    workload.buffer = types.SimpleNamespace(
+        topk_idx=Rows(), topk_weights=Rows(), spec=object(), device="cpu")
+    workload.world, workload.rank, workload.tokens = 8, 0, 2
+    workload.group, workload.rccl_group = object(), object()
+    workload.expected_full, workload.natural, workload.x_bf16 = None, {}, object()
+    assert workload.reference_rows(1) == 29
+    assert workload.reference_rows(0) == 17
+    assert calls == [workload.buffer.spec]
+
+
 def test_timer_resolves_each_arm_once(monkeypatch) -> None:
     class Event:
         def record(self):

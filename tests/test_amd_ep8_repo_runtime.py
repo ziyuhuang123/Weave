@@ -37,12 +37,12 @@ def test_runtime_sources_are_built_from_repo() -> None:
         assert not (gfx / rel).exists(), f"legacy research script still shipped: {rel}"
 
 
-def test_balanced_route_and_cosine_gate(tmp_path: Path) -> None:
+def test_balanced_route_and_cosine_gate(tmp_path: Path, monkeypatch) -> None:
     if os.name == "nt":
         pytest.skip("the Windows host torch/MKL installation aborts during import")
     torch = pytest.importorskip("torch")
-    sys.path.insert(0, str(EP8))
-    sys.path.insert(0, str(EP8 / "support"))
+    monkeypatch.syspath_prepend(str(EP8))
+    monkeypatch.setitem(sys.modules, "ep8_reference", None)
     rt = _load("ep8_runtime_repo_test", ROOT / "weave_moe" / "backends" / "amd" / "ep8_runtime.py")
     routes = _load("make_route", EP8 / "make_route.py")
 
