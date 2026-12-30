@@ -31,6 +31,43 @@ MEGA_DIR = Path(__file__).resolve().parents[1] / "weave_moe" / "mega"
 NV_DIR = Path(__file__).resolve().parents[1] / "weave_moe" / "backends" / "nv"
 RECOMPUTE_N = load_mega()["periodic"].RECOMPUTE_N
 
+
+def test_hopper_calibration_forwards_phase_and_agreed_tokens(monkeypatch):
+    """Exercise the calibration caller and both public Python wrappers on the host."""
+    import pytest
+    import weave_moe
+    from weave_moe.backends import nv
+    from weave_moe.mega import agreement
+    from weave_moe.mega.workload import MoEWorkload
+
+    monkeypatch.delenv("WEAVE_VALIDATE_ROUTING", raising=False)
+    calls = []
+    native = types.SimpleNamespace(fp8_mega_moe=lambda *args, **kwargs: calls.append(kwargs))
+    monkeypatch.setattr(nv, "_C", native)
+    monkeypatch.setattr(nv, "to_cpp_config", lambda config: config)
+    monkeypatch.setattr(agreement, "agree_sm90_global_tokens", lambda *a, **kw: kw["num_tokens"] * 8)
+
+    buf = object.__new__(nv.SM90SymmBuffer)
+    buf.num_experts, buf.num_topk = 256, 8
+    buf.hidden, buf.intermediate_hidden = 2048, 512
+    buf.num_max_tokens_per_rank = 128
+    buf.group = types.SimpleNamespace(rank=lambda: 0)
+    buf.handle = types.SimpleNamespace(buffer_ptrs=[0] * 8)
+    buf.buffer = object()
+    assert buf.mma_type == "fp8xfp8"
+
+    work = object.__new__(MoEWorkload)
+    work.dg, work.family, work.buffer = weave_moe, "hopper", buf
+    work.y = types.SimpleNamespace(shape=(16, 2048))
+    work.l1, work.l2, work.clamp = object(), object(), None
+    work.launch()
+    work.launch(phase_only="l1")
+    work.launch(phase_only="l2")
+    with pytest.raises(ValueError, match="phase_only"):
+        work.launch(phase_only="misspelled")
+    assert [c["phase_only"] for c in calls] == ["", "l1", "l2"]
+    assert [c["num_global_tokens"] for c in calls] == [128] * 3
+
 # agreement.py does `from .. import _C`, so it needs a two-level stub: the parent
 # stands for weave_moe (and carries _C), the child for weave_moe.mega.
 _PARENT = "_weave_sm90_agreement_pkg"

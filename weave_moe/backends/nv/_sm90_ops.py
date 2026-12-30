@@ -16,6 +16,8 @@ dist = _nv.dist
 
 
 class SM90SymmBuffer:
+    mma_type = "fp8xfp8"
+
     def __init__(self, group: dist.ProcessGroup, num_experts: int,
                  num_max_tokens_per_rank: int, num_topk: int,
                  hidden: int, intermediate_hidden: int,
@@ -210,7 +212,8 @@ def fp8_mega_moe(y: torch.Tensor,
                  activation_clamp: Optional[float] = None,
                  fast_math: bool = True,
                  config: Optional[Union[WeaveConfig, dict]] = None,
-                 num_global_tokens: Optional[int] = None):
+                 num_global_tokens: Optional[int] = None,
+                 phase_only: str = ""):
     """SM90 (Hopper) FP8 MegaMoE implementation behind the facade entry point.
 
     See ``weave_moe.backends.nv.fp8_mega_moe`` for the full launch contract,
@@ -218,6 +221,8 @@ def fp8_mega_moe(y: torch.Tensor,
     """
     if not isinstance(sym_buffer, _nv.SM90SymmBuffer):
         raise ValueError('SM90 FP8 MegaMoE requires an SM90SymmBuffer')
+    if phase_only not in ("", "l1", "l2"):
+        raise ValueError("phase_only must be empty, 'l1' or 'l2'")
     cpp_cfg = _MISS
     if type(config) is WeaveConfig:
         # Per-buffer id-keyed cpp-config cache (hostpath-py): a quiet step reuses the
@@ -268,4 +273,5 @@ def fp8_mega_moe(y: torch.Tensor,
         fast_math,
         config=cpp_cfg,
         num_global_tokens=global_tokens,
+        phase_only=phase_only,
     )

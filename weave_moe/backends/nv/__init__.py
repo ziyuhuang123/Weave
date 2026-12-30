@@ -85,13 +85,17 @@ def fp8_mega_moe(y: torch.Tensor,
                  activation_clamp: Optional[float] = None,
                  fast_math: bool = True,
                  config: Optional[Union[WeaveConfig, dict]] = None,
-                 num_global_tokens: Optional[int] = None):
+                 num_global_tokens: Optional[int] = None,
+                 phase_only: str = ""):
     """SM90 (Hopper) MegaMoE entry point.
 
     Expects FP8 e4m3 weights and block-(128, 128) float scale factors. The
     weight SF layout matches the convention used by ``DeepSeekV4FlashFp8`` /
     DeepEP, so the same SF tensors can be physically shared between the
     DeepEP path and this kernel.
+
+    For split-kernel profiling, ``phase_only`` selects a single phase (``"l1"``
+    or ``"l2"``). Leave it empty for a complete forward pass.
 
     ``num_global_tokens`` is the token count summed over all ranks (the same value
     on every rank). The launch geometry is chosen from it so that every rank
@@ -108,7 +112,7 @@ def fp8_mega_moe(y: torch.Tensor,
     """
     return _sm90_fp8_mega_moe(
         y, l1_weights, l2_weights, sym_buffer, cumulative_local_expert_recv_stats,
-        recipe, activation, activation_clamp, fast_math, config, num_global_tokens)
+        recipe, activation, activation_clamp, fast_math, config, num_global_tokens, phase_only)
 
 
 # Every accepted WEAVE_PRECISION_MODE / mma_type spelling (superset of the historical tuple).
