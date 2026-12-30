@@ -37,6 +37,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -134,6 +135,54 @@ def dry_run(env: Dict[str, str], timeout: int = 120) -> Tuple[int, str]:
     proc = subprocess.run(["bash", "-s", "--", "knob_matrix_test", "0"], input=script,
                           capture_output=True, text=True, timeout=timeout, env=cleaned)
     return proc.returncode, (proc.stderr or "") + (proc.stdout or "")
+
+
+def test_ep16_packaged_paths_and_dual_cta_manifest(tmp_path):
+    build = tmp_path / "build"
+    rc, variants, output = ep16_dry_run({"WEAVE_BUILD_DIR": str(build)})
+    assert rc == 0 and variants, output
+    required = ("gda_mesh.hpp", "m16_packet_support.hpp",
+                "deep_gemm/scheduler/weave_knobs.cuh", "ep16/ep16_transport.hpp")
+    for variant in variants:
+        assert Path(variant["tu"]).is_file()
+        dirs = [Path(d) for d in variant["include_dirs"]]
+        assert all(any((d / rel).is_file() for d in dirs) for rel in required)
+    preset = EP16 / "dual_cta/dual_cta_preset.json"
+    manifest = json.loads(preset.read_text(encoding="utf-8"))["source_manifest"]
+    assert "nv/deep_gemm/scheduler/weave_knobs_defs.cuh" in manifest
+    env = {k: v for k, v in os.environ.items() if not k.startswith("WEAVE_")}
+    env["WEAVE_BUILD_DIR"] = str(build)
+    for fi in (0, 2):
+        proc = subprocess.run(
+            [sys.executable, str(EP16 / "build_port.py"), "--champion", "dual_cta",
+             "--dry-run", "--fi", str(fi), "--ignore-env"],
+            capture_output=True, text=True, timeout=60, env=env, cwd=tmp_path)
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        doc, _ = json.JSONDecoder().raw_decode(proc.stdout, proc.stdout.index("{"))
+        closure = doc["include_closure"]
+        assert doc["fi"] == fi and closure["manifest_ok"], closure
+        assert closure["files"] == len(manifest)
+    assert not build.exists()
+
+
+def test_dual_cta_source_manifest_rejects_drift(tmp_path):
+    include = ROOT / "weave_moe/include"
+    preset = EP16 / "dual_cta/dual_cta_preset.json"
+    manifest = json.loads(preset.read_text(encoding="utf-8"))["source_manifest"]
+    builder = preset.parent / "build_dual_cta.py"
+    for source in [builder, preset, *(include / key for key in manifest)]:
+        target = tmp_path / source.relative_to(include)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+    rel = "nv/deep_gemm/scheduler/weave_knobs_defs.cuh"
+    target = tmp_path / rel
+    target.write_bytes(target.read_bytes() + b"\n// drift\n")
+    env = {k: v for k, v in os.environ.items() if not k.startswith("WEAVE_")}
+    proc = subprocess.run(
+        [sys.executable, str(tmp_path / builder.relative_to(include)), "--dry-run", "--ignore-env"],
+        capture_output=True, text=True, timeout=60, env=env, cwd=tmp_path)
+    assert proc.returncode != 0, proc.stdout + proc.stderr
+    assert f"sha256 drift: {rel}" in proc.stdout
 
 
 def ep16_dry_run(env: Dict[str, str], timeout: int = 300) -> Tuple[int, List[dict], str]:
