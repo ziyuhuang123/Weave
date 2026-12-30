@@ -23,6 +23,16 @@ from _costmodel_helpers import (  # noqa: E402
 
 
 class CostModelTests(unittest.TestCase):
+    def test_preview_caps_skew_when_every_expert_is_selected(self):
+        from weave_moe._cli_explain import _synthetic_routing_vec
+
+        # Every token visits all eight experts. The two ranks own two and one
+        # tokens respectively, so the remote rows are exactly four and eight.
+        for kind in ("hot:1", "zipf:3", "uniform", "concentrated"):
+            with self.subTest(kind=kind):
+                vec = _synthetic_routing_vec(kind, 8, 8, 2, 3)
+                self.assertEqual(vec, [3] * 8 + [4, 8, 1, 2])
+
     def test_preview_histograms_conserve_global_assignments(self):
         from weave_moe._cli_explain import _synthetic_routing_vec
 
