@@ -33,6 +33,24 @@ python -c "import weave_moe; print(weave_moe.__version__, weave_moe._HAS_CUDA_EX
 weave-moe info
 ```
 
+## 离线路由回放
+
+在源码目录中安装 `pytest` 后运行以下命令。可选的 JSON 报告按模型、形状、路由键和选中配置列出待补测项。
+每项还包含实际加载的配置文件名、配置参数（`env`）、专家计数（`hist`）、各卡收到的远端行数（`r_in`）及去重后的远端 token 数（`u_in`）。
+计时前请用原始工作负载核对这些数据。多个模型可能共用同一路由键，仅凭统计量无法恢复逐 token 的专家分配。
+
+```bash
+WEAVE_HOLDOUT_REPORT=../weave-holdout.json python -m pytest -qs tests/test_costmodel_holdout_gate.py
+```
+
+| 历史样本 | 选中配置有实测 | 选中配置缺计时 | 保留编译默认值 |
+|---|---:|---:|---:|
+| B300 EP2、EP4 | 309 | 9 | 18 |
+| H20 EP8 | 197 | 1 | 0 |
+| MI308X EP8 | 54 | 0 | 0 |
+
+18 组回退均来自 B300 EP4 旧版 FP8×FP4 v1 配置。这组测试只回放历史计时，不启动 GPU 内核，也不含 B200 样本。
+
 ## 当前状态
 
 本仓库正在进行代码整理与三平台真机验证，后续各项改动与更新后的实测数据将拆分为清晰的小 PR 陆续提交审核。

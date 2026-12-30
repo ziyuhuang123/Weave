@@ -212,26 +212,54 @@ def test_holdout_reports_coverage_unmeasured_and_worst_profile_degradation(capsy
         f"exceeds +{MAX_MEDIAN_REGRET_DELTA * 100:.1f} pp")
 
 
+_FALLBACK_REASONS = {
+    "hwmodel": "hwmodel_distrust: LOO-distrusted shape keeps compiled_default",
+    "compiled_default": "no_hwmodel_plan: no deployed hwmodel plan or legal variants",
+    "disabled": "costmodel_disabled: cost model disabled",
+    "manual": "manual_override: manual arm selection without hwmodel plan",
+}
+
+
+def _maybe_write_holdout_manifest(
+    fixture_schema: str, counts: Dict[str, int],
+    per_platform: Dict[str, Dict[str, int]], per_profile: Dict[str, Dict[str, int]],
+    unmeasured: List[Dict[str, Any]], fallbacks: List[Dict[str, Any]],
+) -> None:
+    """Write reproducible opt-in JSON manifest when WEAVE_HOLDOUT_REPORT is set."""
+    import os
+
+    report_env = os.environ.get("WEAVE_HOLDOUT_REPORT", "").strip()
+    if not report_env:
+        return
+    manifest = {
+        "schema": "weave_holdout_remeasurement_manifest/v1",
+        "fixture": FIXTURE.relative_to(ROOT).as_posix(),
+        "fixture_schema": fixture_schema,
+        "breakdown": {
+            "total": sum(counts.values()), **counts,
+            "per_platform": {k: dict(per_platform[k]) for k in sorted(per_platform)},
+            "per_profile": {k: dict(per_profile[k]) for k in sorted(per_profile)},
+        },
+        "unmeasured": unmeasured,
+        "fallbacks": fallbacks,
+    }
+    out_path = Path(report_env).expanduser()
+    out_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
 def test_holdout_full_production_selection_classifies_measured_unmeasured_fallback(
         capsys, tmp_path):
-    """ASTRA R6 §5.2: run the FULL production selector first, then classify the pick.
+    """Classify picks from the production selector across all legal variants.
 
-    The median-regret gate above filters candidates to the measured arms *before*
-    selecting, so it never sees a production pick that lands on an unmeasured arm.  This
-    replay drives the runtime's own ``selector._plan(buffer, mma_type)`` (which resolves
-    the base-specific hwmodel document, not a manually loaded generic one) followed by
-    ``periodic._select_vec`` over EVERY legal candidate, and classifies each pick
-    explicitly into ``(measured, unmeasured, fallback)``.  The R8 gate pins the exact
-    production classification: 325 measured / 245 unmeasured / 18 fallback.
+    Let the runtime choose before checking for a matching latency in the fixture.
+    Set WEAVE_HOLDOUT_REPORT to a JSON file path to export the measurement gaps
+    and the shapes for which the selector retained the compiled default.
     """
     import types
     import warnings
 
-    from weave_moe.costmodel import model as cm
-    from weave_moe.costmodel import selector as selector_mod
-    from weave_moe.costmodel import explain as explain_mod
-    from weave_moe.mega import config as cfgmod
-    from weave_moe.mega import periodic as pe
+    from weave_moe.costmodel import explain as explain_mod, model as cm, selector as selector_mod
+    from weave_moe.mega import config as cfgmod, periodic as pe
     from weave_moe.mega.fingerprint import HardwareFingerprint
 
     doc = _load_fixture()
@@ -239,7 +267,9 @@ def test_holdout_full_production_selection_classifies_measured_unmeasured_fallba
     vectors = doc["routing_vectors"]
     counts = {"measured": 0, "unmeasured": 0, "fallback": 0}
     per_platform: Dict[str, Dict[str, int]] = {}
-    unmeasured_picks: List[Tuple[str, str]] = []
+    per_profile: Dict[str, Dict[str, int]] = {}
+    unmeasured_records: List[Dict[str, Any]] = []
+    fallback_groups: Dict[Tuple[Any, ...], List[str]] = {}
     empty_dir = str(tmp_path / "empty_costmodel")
     (tmp_path / "empty_costmodel").mkdir()
     env = cfgmod.StartupEnv(costmodel_enabled=True, costmodel_file=None,
@@ -248,7 +278,7 @@ def test_holdout_full_production_selection_classifies_measured_unmeasured_fallba
 
     def _selector_for(profile: str):
         if profile not in selectors:
-            docp, hw, _hp, kb, ep = _profile_ctx(pctx, profile)
+            docp, _hw, _hp, _kb, ep = _profile_ctx(pctx, profile)
             l0_path = cm.resolve_hw_profile_path(docp["hw_id"], override_dir=empty_dir)
             l0_doc = json.loads(l0_path.read_text(encoding="utf-8"))
             fp = explain_mod._fingerprint_from_l0(l0_doc, ep)
@@ -261,12 +291,13 @@ def test_holdout_full_production_selection_classifies_measured_unmeasured_fallba
         _docp, _hw, _hp, kb, ep = _profile_ctx(pctx, c["profile"])
         plat = _platform_of(c["profile"])
         bucket = per_platform.setdefault(plat, {"measured": 0, "unmeasured": 0, "fallback": 0})
+        prof_bucket = per_profile.setdefault(
+            c["profile"], {"measured": 0, "unmeasured": 0, "fallback": 0})
         vec = vectors[c["routing_key"]]
-        E, W = c["E"], ep
-        global_tokens = float(sum(vec[:E]) // max(1, c["K"]))
+        E, K, H, I = int(c["E"]), int(c["K"]), int(c["H"]), int(c["I"])
+        global_tokens = float(sum(vec[:E]) // max(1, K))
         buf = types.SimpleNamespace(
-            num_experts=int(c["E"]), num_topk=int(c["K"]),
-            hidden=int(c["H"]), intermediate_hidden=int(c["I"]),
+            num_experts=E, num_topk=K, hidden=H, intermediate_hidden=I,
             num_shared_experts=0, mma_type=c["mma_type"], kernel_base=kb,
             group=types.SimpleNamespace(size=lambda ep=ep: ep),
             topk_idx=types.SimpleNamespace(is_cuda=False, device=None),
@@ -275,21 +306,47 @@ def test_holdout_full_production_selection_classifies_measured_unmeasured_fallba
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             source, _digest, loaded = sel._plan(buf, c["mma_type"])
-        # A LOO-distrusted shape (or an empty legal plan) keeps compiled_default with no
-        # plan: that is the production fallback, not a measured/unmeasured arm pick.
+        # LOO-distrusted shape (source="hwmodel") or missing/empty plan keeps compiled_default.
         if loaded is None:
-            assert source in ("hwmodel", "compiled_default", "disabled", "manual"), source
-            counts["fallback"] += 1
-            bucket["fallback"] += 1
+            assert source in _FALLBACK_REASONS, source
+            for b in (counts, bucket, prof_bucket):
+                b["fallback"] += 1
+            fkey = (c["profile"], plat, E, K, H, I, c["mma_type"], kb, int(ep), source)
+            fallback_groups.setdefault(fkey, []).append(c["routing_key"])
             continue
-        _idx, _pred, name = pe._select_vec(loaded, vec, E, W, global_tokens, 0, scale=1.0)
-        if name in c["measured"]:
-            counts["measured"] += 1
-            bucket["measured"] += 1
-        else:
-            counts["unmeasured"] += 1
-            bucket["unmeasured"] += 1
-            unmeasured_picks.append((c["profile"], c["routing_key"], name))
+        idx, _pred, name = pe._select_vec(loaded, vec, E, ep, global_tokens, 0, scale=1.0)
+        kind = "measured" if name in c["measured"] else "unmeasured"
+        for b in (counts, bucket, prof_bucket):
+            b[kind] += 1
+        if kind == "unmeasured":
+            # The runtime can choose a versioned deployment file even when
+            # the historical fixture uses an unversioned profile alias.
+            variant = loaded.hwmodel["variants"][idx]
+            assert variant.name == name
+            assert len(vec) == E + 2 * ep and sum(vec[:E]) == c["S"] * K
+            unmeasured_records.append({
+                "profile": c["profile"], "platform": plat, "model": c["model"],
+                "hw_id": c["hw_id"], "tokens": c["S"],
+                "shape": {"E": E, "K": K, "H": H, "I": I},
+                "precision": c["mma_type"], "base": kb, "ep": int(ep),
+                "routing_key": c["routing_key"], "selected_variant": name,
+                "profile_file": Path(loaded.path).name, "env": dict(variant.env),
+                "routing": c["routing"], "hist": vec[:E],
+                "r_in": vec[E:E + ep], "u_in": vec[E + ep:],
+            })
+
+    unmeasured_records.sort(key=lambda r: (
+        r["profile"], r["shape"]["E"], r["shape"]["K"], r["shape"]["H"], r["shape"]["I"],
+        r["precision"], r["base"], r["ep"], r["tokens"], r["routing_key"], r["selected_variant"]))
+    fallback_records = [
+        {"profile": prof, "platform": plat, "shape": {"E": e, "K": k, "H": h, "I": i},
+         "precision": prec, "base": f_kb, "ep": f_ep, "source": src,
+         "why": _FALLBACK_REASONS[src], "cases": len(rkeys), "routing_keys": sorted(rkeys)}
+        for (prof, plat, e, k, h, i, prec, f_kb, f_ep, src), rkeys
+        in sorted(fallback_groups.items())
+    ]
+    _maybe_write_holdout_manifest(
+        doc["schema"], counts, per_platform, per_profile, unmeasured_records, fallback_records)
 
     total = sum(counts.values())
     lines = ["holdout full-production selection report (measured / unmeasured / fallback):",
@@ -300,28 +357,54 @@ def test_holdout_full_production_selection_classifies_measured_unmeasured_fallba
     for plat, b in sorted(per_platform.items()):
         lines.append(f"  {plat:<8s} measured={b['measured']:4d} unmeasured={b['unmeasured']:4d} "
                      f"fallback={b['fallback']:4d}")
-    if unmeasured_picks:
+    if unmeasured_records:
         lines.append("  unmeasured picks (require re-measurement before a performance GO):")
-        for prof, rkey, name in unmeasured_picks[:20]:
-            lines.append(f"    {prof} [{rkey}]: {name}")
+        for rec in unmeasured_records[:20]:
+            lines.append(f"    {rec['profile']} {rec['model']} [{rec['routing_key']}]: {rec['selected_variant']}")
+    if fallback_records:
+        lines.append("  fallback shapes (kept compiled_default):")
+        for r in fallback_records:
+            s = r["shape"]
+            lines.append(f"    {r['profile']} ({s['E']},{s['K']},{s['H']},{s['I']} "
+                         f"{r['precision']} {r['base']} ep{r['ep']}) x{r['cases']}: {r['why']}")
     with capsys.disabled():
         print("\n".join(lines))
 
     assert total == len(doc["cases"]) == 588
-    # Astra R29 (MI308X kBatch=v_head physics fix) & R30 (vendor-neutral GemmCurve L2-clean
-    # i_hot + measured knots + shared-t0 WLS, B300 v2 non-CI 6-model refit + bm240+dw8+rp1536
-    # verification candidate): EP2 and MI308X both have 0 unmeasured picks, and all 9 EP4
-    # unmeasured picks are the exact 9 legal rp1536/rp3072 (routing_key, arm) cells on legacy
-    # SMEM-only (256,8,3072,1024) (3 bm128+rp3072, 1 bm192+dw8+rp1536, 5 bm240+dw8+rp1536).
+    assert len(unmeasured_records) == counts["unmeasured"]
+    for rec in unmeasured_records:
+        assert rec["hist"] + rec["r_in"] + rec["u_in"] == vectors[rec["routing_key"]]
+        path = ROOT / "weave_moe" / "costmodel" / "profiles" / rec["profile_file"]
+        shipped = json.loads(path.read_text(encoding="utf-8"))
+        matching = [v["env"] for v in shipped["variants"] if v["name"] == rec["selected_variant"]]
+        assert matching == [rec["env"]], rec["selected_variant"]
+    assert sum(rec["cases"] for rec in fallback_records) == counts["fallback"]
+    # Exact production gate: 0 unmeasured on B300 EP2 and MI308X; 9 rp1536/rp3072 cells on
+    # B300 EP4 v2 (256,8,3072,1024); 1 cell (h32+comm) on H20 EP8.
     assert counts == {"measured": 560, "unmeasured": 10, "fallback": 18}, counts
     assert per_platform == {
         "B300": {"measured": 309, "unmeasured": 9, "fallback": 18},
         "H20": {"measured": 197, "unmeasured": 1, "fallback": 0},
         "MI308X": {"measured": 54, "unmeasured": 0, "fallback": 0},
     }, per_platform
-    ep2_unmeas = [(rk, nm) for prof, rk, nm in unmeasured_picks if prof == "b300_ep2_fp8"]
-    assert ep2_unmeas == [], f"b300_ep2_fp8 must have 0 unmeasured picks: {ep2_unmeas}"
-    ep4_unmeas = sorted((rk, nm) for prof, rk, nm in unmeasured_picks if prof == "b300_ep4_fp8_v2")
+
+    # Different models share routing keys. A change in shape must be visible
+    # even if the same number of picks still lack a measured latency.
+    assert {(r["profile"], r["model"], r["shape"]["H"], r["shape"]["I"])
+            for r in unmeasured_records} == {
+        ("b300_ep4_fp8_v2", "qwen3.5-122b-a10b", 3072, 1024),
+        ("h20_ep8", "qwen3.5-397b", 4096, 1024),
+    }
+    assert [(r["profile"], r["source"], r["shape"], r["cases"]) for r in fallback_records] == [
+        ("b300_ep4_fp8_v1", "hwmodel", {"E": 128, "K": 4, "H": 6144, "I": 3072}, 9),
+        ("b300_ep4_fp8_v1", "hwmodel", {"E": 512, "K": 10, "H": 4096, "I": 1024}, 9),
+    ]
+
+    def missing_picks(profile):
+        return sorted((r["routing_key"], r["selected_variant"])
+                      for r in unmeasured_records if r["profile"] == profile)
+
+    ep4_unmeas = missing_picks("b300_ep4_fp8_v2")
     assert ep4_unmeas == sorted([
         ("r:256:8:4:2048:zipf:0.7:20261126", "bm128+rp3072"),
         ("r:256:8:4:2048:zipf:1.2:20261126", "bm128+rp3072"),
@@ -333,8 +416,8 @@ def test_holdout_full_production_selection_classifies_measured_unmeasured_fallba
         ("r:256:8:4:12288:zipf:1.2:20261126", "bm240+dw8+rp1536"),
         ("r:256:8:4:12288:zipf:2.0:20261126", "bm240+dw8+rp1536"),
     ]), ep4_unmeas
-    mi_unmeas = [(rk, nm) for prof, rk, nm in unmeasured_picks if prof.startswith("mi308x_")]
-    assert mi_unmeas == [], f"mi308x_ep8 must have 0 unmeasured picks: {mi_unmeas}"
+    h20_unmeas = missing_picks("h20_ep8")
+    assert h20_unmeas == [("r:512:10:8:1024:concentrated:20261126", "h32+comm")], h20_unmeas
 
 
 def test_holdout_replay_guard_aware_supplementary():
