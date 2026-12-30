@@ -159,7 +159,7 @@ def explain_selection(sym_buffer: Any = None, num_tokens: Any = None,
     if hw.hw_id != hw_id:
         raise SystemExit(f"L0 profile {l0_path} fingerprints as {hw.hw_id!r}, not {hw_id!r}")
     from ..mega.precision import canonical_precision
-    requested = precision or mma_type
+    requested = mma_type if precision in (None, "", "auto") else precision
     mma = (default_mma_type(hw.family) if requested in (None, "auto")
            else canonical_precision(requested))
     kb = kernel_base or default_kernel_base(hw.family, mma)

@@ -130,6 +130,34 @@ class ShippedProfileHwIdTests(unittest.TestCase):
                     self.assertEqual(Path(selected["profile"]), expected)
                     self.assertEqual(Path(explained["decision"]["profile_path"]), expected)
 
+    def test_offline_auto_precision_preserves_explicit_mma(self):
+        from unittest.mock import patch
+
+        from weave_moe.costmodel import explain
+        from weave_moe.mega import config
+
+        with tempfile.TemporaryDirectory() as tmp:
+            env = config.StartupEnv(costmodel_dir=tmp, costmodel_lag=1)
+            with patch.object(explain, "get_startup_env", return_value=env):
+                ex = explain.explain_selection(
+                    model="qwen3.5-397b", tokens=1024, ep=4, hw_id="sm103_nvidia_b300_148sm_ep4",
+                    precision="auto", mma_type="bf16")
+            decision = json.loads(ex.to_json())["decision"]
+            self.assertEqual(decision["kernel_base"], "v1")
+            self.assertIn("__bf16", decision["profile_path"])
+
+    def test_hw_id_supplies_fallback_ep_for_explicit_profile(self):
+        from argparse import Namespace
+
+        from weave_moe._cli_explain import _resolve_hw_ep
+
+        args = Namespace(profile="explicit.json", hw_id=H20.hw_id, ep=None)
+        _resolve_hw_ep(args)
+        self.assertEqual(args.ep, 8)
+        args.ep = 4
+        with self.assertRaisesRegex(SystemExit, "--ep.*--hw-id"):
+            _resolve_hw_ep(args)
+
     def test_offline_commands_reject_conflicting_ep(self):
         from weave_moe import cli
 

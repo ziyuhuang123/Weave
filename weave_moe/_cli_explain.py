@@ -59,7 +59,7 @@ def _is_synthetic_routing(val: Optional[str]) -> bool:
 
 def _resolve_hw_ep(args: argparse.Namespace) -> None:
     """Keep the preview world size consistent with an explicit hardware fingerprint."""
-    if args.profile or not args.hw_id:
+    if not args.hw_id:
         return
     _, sep, suffix = args.hw_id.rpartition("_ep")
     if sep and suffix.isdecimal():
