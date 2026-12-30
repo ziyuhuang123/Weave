@@ -77,6 +77,7 @@ def _parse_amdhsa_kernel_blocks(text: str) -> tuple[bool, list[dict]]:
         priv: list[int] = []
         spill: list[int] = []
         lds: list[int] = []
+        registers: dict[str, list[int]] = {"vgpr": [], "sgpr": []}
         parse_ok = True
         # Require horizontal whitespace before any inline YAML `#` comment so a
         # token like `foo.kd#other` cannot be silently truncated into `foo.kd`.
@@ -113,6 +114,9 @@ def _parse_amdhsa_kernel_blocks(text: str) -> tuple[bool, list[dict]]:
                     lds.append(int(mm.group(1)))
                 else:
                     parse_ok = False
+            elif reg := re.match(r"^\.(vgpr|sgpr)_count\s*:", entry):
+                mm = re.match(r"^\.(?:vgpr|sgpr)_count" + _int_re, entry)
+                registers[reg.group(1)].append(int(mm.group(1)) if mm else -1)
 
         # Reject unparseable, duplicate, or conflicting kernel-level .name / .symbol identities.
         name = names[0] if len(names) == 1 else ""
@@ -127,6 +131,7 @@ def _parse_amdhsa_kernel_blocks(text: str) -> tuple[bool, list[dict]]:
             "private": priv,
             "vgpr_spill": spill,
             "lds": lds,
+            **registers,
         })
     return True, kernels
 

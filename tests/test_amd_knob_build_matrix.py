@@ -285,5 +285,50 @@ def main() -> int:
     return 0 if (ok and not failed) else 1
 
 
+def test_ep16_gate_binds_resources_and_instructions_to_one_entry():
+    import runpy
+    from unittest.mock import patch
+
+    with patch.dict(os.environ):
+        builder = runpy.run_path(str(EP16 / "dual_cta/build_dual_cta.py"))
+    audit, gate = builder["audit_stage_ep16"], builder["_strict_isa_gate"]
+    target = "stage_ep16_turbo_overlap"
+    body = (f"{target}: ; entry\n\tds_read_b32 v0, v0 offset:32767\n"
+            "\ts_barrier ; scratch_store_dword\n\ts_endpgm\n"
+            f"\t.section .rodata\n\t.amdhsa_kernel {target}\n\t.end_amdhsa_kernel\n"
+            f"\t.text\n.Lfunc_end1:\n\t.size {target}, .Lfunc_end1-{target}\n")
+    header = "amdhsa.kernels:\n"
+    meta = (f"  - .name:           {target}\n"
+            f"    .symbol:         {target}.kd\n"
+            "    .vgpr_count:     128\n"
+            "    .sgpr_count:     80\n"
+            "    .vgpr_spill_count: 0\n"
+            "    .private_segment_fixed_size: 0\n"
+            "    .group_segment_fixed_size: 0\n")
+    helper = meta.replace(target, "helper").replace("128", "32")
+    bad = meta.replace("128", "257").replace(".vgpr_spill_count: 0", ".vgpr_spill_count: 2")
+    good = audit(body + header + helper.replace("spill_count: 0", "spill_count: 3") + meta)
+    assert gate(good) and good["vgpr_count"] == 128 and good["s_barrier"] == 1
+    masked = audit(body + header + helper + bad)
+    assert masked["vgpr_count"] == 257 and masked["vgpr_spill_count"] == 2
+    assert not gate(masked)
+    base = body + header + meta
+    invalid = {
+        "missing body": header + meta,
+        "truncated body": body.split(".Lfunc_end")[0] + header + meta,
+        "wrong entry": "prefix_" + base,
+        "duplicate label": body + base,
+        "duplicate metadata": base + meta,
+        "duplicate resource": base + "    .vgpr_count: 32\n",
+        "mismatched symbol": base.replace(target + ".kd", "helper.kd"),
+        "missing field": base.replace(".private_segment_fixed_size", ".unrelated"),
+        "hex LDS offset": base.replace("32767", "0x8000"),
+        "large LDS offset": base.replace("32767", "32768"),
+        "scratch store": base.replace("ds_read_b32 v0, v0 offset:32767", "scratch_store_dword v0, v1, off"),
+    }
+    for reason, text in invalid.items():
+        assert not gate(audit(text)), reason
+
+
 if __name__ == "__main__":
     sys.exit(main())
