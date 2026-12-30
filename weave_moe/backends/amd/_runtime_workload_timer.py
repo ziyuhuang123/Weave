@@ -106,8 +106,10 @@ class AMDEP8Workload:
 
     def reference_rows(self, rows):
         import torch.distributed as dist
-        from actual_input_reference import compute as compute_reference
         if self.expected_full is None:
+            # Calibration asks for the reference before the lazy HIP runtime exists.
+            from ...include.amd.gfx942.ep8.support.actual_input_reference import compute as compute_reference
+
             local = {key: value for key, value in (
                 ("x_bf16", self.x_bf16), ("topk_ids", self.buffer.topk_idx[:self.tokens].cpu()),
                 ("topk_weights", self.buffer.topk_weights[:self.tokens].cpu()))}
