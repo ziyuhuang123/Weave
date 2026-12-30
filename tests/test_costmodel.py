@@ -23,6 +23,56 @@ from _costmodel_helpers import (  # noqa: E402
 
 
 class CostModelTests(unittest.TestCase):
+    def test_preview_histograms_conserve_global_assignments(self):
+        from weave_moe._cli_explain import _synthetic_routing_vec
+
+        for kind in ("uniform", "zipf:2", "hot:0.7", "concentrated"):
+            for ep, k, tokens in [(4, 8, 24), (4, 6, 9), (8, 8, 1), (1, 8, 31), (4, 8, 0)]:
+                with self.subTest(kind=kind, ep=ep, tokens=tokens):
+                    vec = _synthetic_routing_vec(kind, 256, k, ep, tokens)
+                    hist, remote, unique = vec[:256], vec[256:256 + ep], vec[256 + ep:]
+                    self.assertEqual(len(vec), 256 + 2 * ep)
+                    self.assertEqual(sum(hist), tokens * k)
+                    self.assertTrue(all(0 <= n <= tokens for n in hist))
+                    for r, u in zip(remote, unique):
+                        self.assertTrue(0 <= u <= r <= u * k)
+                    if ep == 1:
+                        self.assertEqual(remote + unique, [0, 0])
+
+    def test_concentrated_preview_counts_all_senders_and_two_destinations(self):
+        from weave_moe._cli_explain import _synthetic_routing_vec
+
+        vec = _synthetic_routing_vec("concentrated", 512, 10, 8, 1024)
+        self.assertEqual(vec[:512], [20] * 512)
+        self.assertEqual(vec[512:520], [1120] * 8)
+        self.assertEqual(vec[520:], [224] * 8)
+        for kind in ("hot:-1", "hot:1.1", "zipf:nan", "zipf:-0.5", "unknown"):
+            with self.assertRaises(SystemExit):
+                _synthetic_routing_vec(kind, 512, 10, 8, 1024)
+
+    def test_concentrated_preview_with_bundled_profiles(self):
+        import json
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        from weave_moe import cli
+
+        for hw_id in ("sm100_nvidia_b200_152sm_ep4", "sm103_nvidia_b300_148sm_ep4",
+                      "sm90_nvidia_h20_78sm_ep8", "gfx942_amd_instinct_mi308x_80cu_ep8"):
+            ep = int(hw_id[-1])
+            args = ["--model", "qwen3.5-397b", "--routing", "concentrated", "--tokens", "1024",
+                    "--ep", str(ep), "--hw-id", hw_id]
+            for command in ("select", "explain"):
+                stream = StringIO()
+                with self.subTest(hw=hw_id, command=command), redirect_stdout(stream):
+                    opts = ["--json"] if command == "explain" else []
+                    self.assertEqual(cli.main([command, *args, *opts]), 0)
+                    out = json.loads(stream.getvalue())
+                    if command == "explain":
+                        self.assertEqual(out["routing"]["rows_total"], 10240)
+                    else:
+                        self.assertTrue(out["selected_variant"])
+
     def test_grid_topk(self):
         topk, s = cm.grid_topk(num_experts=16, num_topk=4, world=4, active_per_rank=3,
                                rows_per_expert=16)

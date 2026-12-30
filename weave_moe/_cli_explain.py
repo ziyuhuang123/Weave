@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 from typing import Any, List, Optional, Sequence
 
@@ -13,48 +14,80 @@ from .mega import fingerprint as _fp
 from .mega import precision as _precision
 
 
+def _split_rows(rows: int, weights: List[float], tokens: int) -> List[int]:
+    """Largest-remainder apportionment. Each token may visit an expert at most once."""
+    counts = [0] * len(weights)
+    active = list(range(len(weights)))
+    while rows > 0:
+        total = sum(weights[i] for i in active)
+        quota = {i: rows * weights[i] / total if total else rows / len(active) for i in active}
+        capped = {i for i in active if quota[i] >= tokens}
+        if not capped:
+            for i in active:
+                counts[i] = int(quota[i])
+            order = sorted(active, key=lambda i: quota[i] - counts[i], reverse=True)
+            remainder = rows - sum(counts[j] for j in active)
+            for i in order[:remainder]:
+                counts[i] += 1
+            break
+        for i in capped:
+            counts[i] = tokens
+        rows -= len(capped) * tokens
+        active = [i for i in active if i not in capped]
+    return counts
+
+
 def _synthetic_routing_vec(kind: str, num_experts: int, num_topk: int, world: int,
                            tokens: int) -> List[int]:
-    """Build the ``[hist(E), r_in(world), u_in(world)]`` vector the runtime selector sees.
+    """Estimate the all-reduced [hist(E), remote rows(W), unique remote tokens(W)] on CPU."""
+    if world < 1 or num_experts % world or not 1 <= num_topk <= num_experts or tokens < 0:
+        raise SystemExit("routing requires EP > 0, E divisible by EP, 1 <= K <= E and tokens >= 0")
+    epr = num_experts // world
+    weights = [1.0] * epr
+    # The uniform draw is without replacement. Skew previews change only the
+    # distribution within each rank, keeping the same balanced rank traffic.
+    hit_p = 1 - math.prod(max(0, num_experts - epr - i) / (num_experts - i) for i in range(num_topk))
+    if kind == "concentrated":
+        # The workload generator alternates K assignments between two ranks.
+        destinations = min(world, num_topk, 2)
+        if num_topk > destinations * epr:
+            raise SystemExit("concentrated routing needs enough distinct experts on at most two ranks")
+        hit_p = destinations / world
+    elif kind not in ("", "uniform", "auto"):
+        name, sep, value = kind.partition(":")
+        try:
+            param = float(value) if sep else 1.0
+        except ValueError:
+            raise SystemExit(f"invalid --routing {kind!r}") from None
+        if name == "zipf" and math.isfinite(param) and param >= 0:
+            weights = [(e + 1) ** -param for e in range(epr)]
+        elif name == "hot" and sep and 0 <= param <= 1:
+            hot = min(epr, num_topk)
+            rest = (1 - param) / max(1, epr - hot)
+            weights = [param / hot] * hot + [rest] * (epr - hot)
+        else:
+            raise SystemExit(f"invalid --routing {kind!r}")
 
-    ``hist`` holds each rank's *local* routed-row count, so every rank segment is
-    scaled to ``tokens_per_rank * K`` rows.  Preview-only: no torch, no GPU, and no
-    dependency on the workload routing generator, so ``weave-moe explain`` runs
-    inside a clean CPU venv.
-    """
-    rows_per_rank = max(0, int(tokens) * num_topk // max(1, world))
-    epr = max(1, num_experts // world)
-    # the skew is over a rank's *own* epr experts; every rank sees the same shape
-    if kind in ("", "uniform", "auto"):
-        w = [1.0] * epr
-    elif kind.startswith("zipf"):
-        a = float(kind.split(":", 1)[1]) if ":" in kind else 1.0
-        w = [1.0 / ((e + 1) ** a) for e in range(epr)]
-    elif kind.startswith("hot"):
-        # hot:SHARE => the first K local experts take SHARE of all routed rows
-        share = float(kind.split(":", 1)[1]) if ":" in kind else 0.5
-        hot = max(1, min(epr, num_topk))
-        rest = (1.0 - share) / float(max(1, epr - hot))
-        w = [share / hot if e < hot else rest for e in range(epr)]
-    else:
-        raise SystemExit(f"unknown --routing {kind!r} (use uniform, zipf:<a> or hot:<share>)")
-    total = sum(w)
-    local = [int(round(x / total * rows_per_rank)) for x in w] if total else [0] * epr
-    local[0] += rows_per_rank - sum(local)
-    hist = local * max(1, world)
-    # every rank receives rows destined to its own experts from the other W-1 ranks
-    per_dest = rows_per_rank // max(1, world) if world > 1 else 0
-    r_in = [per_dest] * world
-    tokens_per_rank = max(0, int(tokens) // max(1, world))
-    hit_p = 1.0 - (1.0 - 1.0 / world) ** num_topk if world > 1 else 0.0
-    u_in = [min(per_dest, int(round(tokens_per_rank * hit_p)))] * world
+    rows, extra = divmod(tokens * num_topk, world)
+    local, tail = divmod(tokens, world)
+    hist, r_in, u_in = [], [], []
+    for rank in range(world):
+        n = rows + (rank < extra)
+        counts = _split_rows(n, weights, tokens)
+        hist.extend(counts)
+        # Count traffic from all other sources, including uneven token splits.
+        remote = tokens - local - (rank < tail)
+        incoming = round(n * remote / tokens) if tokens else 0
+        r_in.append(incoming)
+        lower = max(max(counts) - (tokens - remote), math.ceil(incoming / min(epr, num_topk)))
+        u_in.append(min(incoming, remote, max(lower, round(remote * hit_p))))
     return hist + r_in + u_in
 
 
 def _is_synthetic_routing(val: Optional[str]) -> bool:
     if not val:
         return False
-    return val in ("uniform", "auto") or val.startswith("zipf") or val.startswith("hot:")
+    return val in ("uniform", "auto", "concentrated", "zipf") or val.startswith(("zipf:", "hot:"))
 
 
 def _explain_via_op_profile(args: argparse.Namespace) -> Optional[int]:
@@ -148,7 +181,7 @@ def _cmd_explain(argv: Sequence[str]) -> int:
     ap.add_argument("--intermediate-size", "--intermediate-hidden", dest="intermediate_size", type=int, default=None)
     ap.add_argument("--tokens", type=int, default=None, help="global token count S")
     ap.add_argument("--routing", default=None,
-                    help="routing file (.pt / JSON) or synthetic spec (uniform | zipf:<a> | hot:<share>)")
+                    help="routing file (.pt / JSON) or uniform | concentrated | zipf:<a> | hot:<share>")
     ap.add_argument("--offset", type=int, default=0, help="row offset into the routing file")
     ap.add_argument("--ep", type=int, default=None)
     ap.add_argument("--hw-id", default=None, help="hardware id (default: query the local GPU)")

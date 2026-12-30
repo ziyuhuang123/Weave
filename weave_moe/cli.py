@@ -101,7 +101,7 @@ def _cmd_select(argv: Sequence[str]) -> int:
     ap.add_argument("--precision", default="auto")
     ap.add_argument("--ep", type=int, default=4)
     ap.add_argument("--tokens", type=int, default=4096, help="global token count S_global")
-    ap.add_argument("--routing", default="uniform", help="uniform | concentrated")
+    ap.add_argument("--routing", default="uniform", help="uniform | concentrated | zipf:<a> | hot:<share>")
     ap.add_argument("--profile", default=None, help="explicit path to an op__*.json profile")
     ap.add_argument("--hw-id", default=None, help="explicit hw_id override for offline lookup")
     ap.add_argument("--kernel-base", default=None, help="kernel base (v1 | v2) for hwmodel lookup")
@@ -171,13 +171,7 @@ def _cmd_select(argv: Sequence[str]) -> int:
             if not variants:
                 raise SystemExit(f"No legal variants for hw_id={hw_id!r}, mma={mma}")
             table = _cm.pack_hw_table(hp, hw, variants, dims)
-            vec = _synthetic_routing_vec(
-                "concentrated" if args.routing == "concentrated" else args.routing,
-                E, K, ep, args.tokens)
-            # accept uniform/zipf/hot specs via _synthetic_routing_vec
-            if args.routing not in ("uniform", "auto", "concentrated") and not (
-                    args.routing.startswith("zipf") or args.routing.startswith("hot:")):
-                raise SystemExit(f"unknown --routing {args.routing!r}")
+            vec = _synthetic_routing_vec(args.routing, E, K, ep, args.tokens)
             idx, us, margin = _cm.select_hw_table_vec(table, vec, E, ep, scale=1.0)
             result = {
                 "profile": str(doc_path),
@@ -196,21 +190,11 @@ def _cmd_select(argv: Sequence[str]) -> int:
             print(json.dumps(result, indent=2))
             return 0
 
-    bms = prof.block_ms()
-    if args.routing == "concentrated":
-        epr = max(1, E // ep)
-        rows_per_rank = max(1, (args.tokens * K + ep - 1) // ep)
-        hot = max(1, min(epr, K))
-        base, rem = divmod(rows_per_rank, hot)
-        hist = [base + (1 if i < rem else 0) for i in range(hot)] + [0] * (epr - hot)
-        r_in = int(round(rows_per_rank * (ep - 1) / float(ep))) if ep > 1 else 0
-        u_in = min(r_in, max(1, args.tokens // ep)) if ep > 1 else 0
-        feat = _cm.features_from_hists([hist], bms)[0]
-        feat["r_in"] = r_in
-        feat["u_in"] = u_in
-        feats = [dict(feat, k_tiles=dict(feat["k_tiles"])) for _ in range(ep)]
-    else:
-        feats = _cm.balanced_expected_features(ep, E, K, args.tokens, bms)
+    vec = _synthetic_routing_vec(args.routing, E, K, ep, args.tokens)
+    feats = _cm.features_from_hists(_cm.rank_histograms_from_global(vec[:E], ep), prof.block_ms())
+    for rank, feat in enumerate(feats):
+        feat["r_in"] = vec[E + rank]
+        feat["u_in"] = vec[E + ep + rank]
 
     env, preds = _cm.select_features(prof, feats)
     result = {
