@@ -1,5 +1,5 @@
 // Compile-only instantiation of the v2_inference fp8xfp4 MegaMoE kernel body.
-// Template argument order mirrors the JIT string in csrc/apis/sm100_fp8_fp4_mega_moe.cpp
+// Template argument order mirrors the JIT string in csrc/nv/apis/sm100_mega_moe/plan_build.hpp
 // (build_v2_plan). Defaults mirror get_config_v2 for Qwen3.8 EP2 decode bs=1:
 // E=512 K=10 H=8192 I=2048, BLOCK_M=16, STORE_BM=8, BLOCK_K=128, 4 dispatch warps.
 // Override any knob with -D, e.g. -DT_PULL_CHAIN=1 -DT_SCHED_SCAN=0 -DT_BM=240.
@@ -7,7 +7,9 @@
 //   nvcc -std=c++20 --gpu-architecture=sm_103a -O3 --expt-relaxed-constexpr \
 //     --expt-extended-lambda --ptxas-options=--verbose,--warn-on-local-memory-usage -cubin \
 //     -I weave_moe/include/nv -I third-party/cutlass/include \
-//     tests/compile_sm100_fp8_fp4_v2_instantiate.cu -o /tmp/v2inst.cubin
+//     tests/fixtures/compile_sm100_fp8_fp4_v2_instantiate.cu -o /tmp/v2inst.cubin
+// Run the EP4 compile matrix on a host with CUDA and the pinned CUTLASS checkout:
+//   WEAVE_RUN_NVCC_TESTS=1 python -m pytest tests/test_astra_r4_regressions.py -k blackwell_cubin
 #ifndef T_MAX_TOKENS
 #define T_MAX_TOKENS 16
 #endif

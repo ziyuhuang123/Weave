@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import struct
 import sys
 import threading
@@ -218,6 +219,39 @@ def test_sm100_instantiate_probe_uses_the_real_impls_path():
     assert "#include <deep_gemm/impls/sm100_fp8_fp4_mega_moe_inference.cuh>" in src
     assert (ROOT / "weave_moe/include/nv/deep_gemm/impls"
             / "sm100_fp8_fp4_mega_moe_inference.cuh").is_file()
+
+
+@pytest.mark.skipif(os.environ.get("WEAVE_RUN_NVCC_TESTS") != "1",
+                    reason="opt in with WEAVE_RUN_NVCC_TESTS=1 on a CUDA build host")
+@pytest.mark.parametrize("arch,sms", [("sm_100a", 152), ("sm_103a", 148)])
+@pytest.mark.parametrize("intermediate,bk", [(640, 128), (768, 256), (640, 256)])
+def test_blackwell_cubin(tmp_path, arch, sms, intermediate, bk):
+    """Compile the packaged V2 device template without a GPU or the host extension."""
+    import subprocess
+
+    cutlass = Path(os.environ.get("CUTLASS_PATH", ROOT / "third-party/cutlass"))
+    cubin = tmp_path / "v2.cubin"
+    cmd = [
+        os.environ.get("NVCC", "nvcc"), "-std=c++20", "-O3", "-cubin", f"-arch={arch}",
+        "--expt-relaxed-constexpr", "--expt-extended-lambda",
+        "-I", str(ROOT / "weave_moe/include/nv"), "-I", str(cutlass / "include"),
+        "-DT_HIDDEN=4096", "-DT_NUM_RANKS=4", f"-DT_NUM_SMS={sms}",
+        f"-DT_INTER={intermediate}", f"-DT_BK={bk}", f"-DT_STAGES={1024 // bk}",
+    ]
+    if sys.platform == "win32":
+        cmd.append("-Xcompiler=/Zc:preprocessor,/utf-8")
+    cmd.extend([str(ROOT / "tests/fixtures/compile_sm100_fp8_fp4_v2_instantiate.cu"),
+                "-o", str(cubin)])
+    result = subprocess.run(cmd, cwd=tmp_path, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            encoding="utf-8", errors="replace", timeout=300)
+    if intermediate % bk:
+        assert result.returncode != 0 and "Invalid shape" in result.stdout, result.stdout
+        return
+    assert result.returncode == 0, result.stdout
+    data = cubin.read_bytes()
+    assert data.startswith(b"\x7fELF")
+    # A valid but empty device binary would not exercise the template body.
+    assert b".text._ZN9deep_gemm37sm100_fp8_fp4_mega_moe_inference_implI" in data
 
 
 # ------------------------------------------------------------- A4: build config conflict
