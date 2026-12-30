@@ -181,7 +181,8 @@ def resolve_dual_cta_knobs(preset: Dict, *, ignore_env: bool = False) -> Dict[st
     adapt_bm = _choice("WEAVE_ADAPT_BM", (0, 1), int(defs["WEAVE_ADAPT_BM"]), ignore_env)
     bm_l1 = _choice("WEAVE_BLOCK_M_L1", (0, 16, 32, 64, 128), int(defs["WEAVE_BLOCK_M_L1"]), ignore_env)
     bm_l2 = _choice("WEAVE_BLOCK_M_L2", (0, 16, 32, 64, 128), int(defs["WEAVE_BLOCK_M_L2"]), ignore_env)
-    # 14-knob surface compatibility: WEAVE_GEMM1_CONFIG / WEAVE_GEMM2_CONFIG (0=auto -> ADAPT_BM=1; explicit 16/32/64/128 -> fixed BM)
+    # WEAVE_GEMM1_CONFIG / WEAVE_GEMM2_CONFIG use 0 for automatic BM
+    # and an explicit 16, 32, 64 or 128 for fixed BM.
     g1_cfg = _env("WEAVE_GEMM1_CONFIG") if not ignore_env else None
     g2_cfg = _env("WEAVE_GEMM2_CONFIG") if not ignore_env else None
     if g1_cfg is not None or g2_cfg is not None:
@@ -313,31 +314,64 @@ def run(cmd: List[str], log: pathlib.Path, env: Dict[str, str], timeout: int = 1
 
 
 def audit_stage_ep16(stage_s_text: str) -> Dict[str, int]:
-    i_m = stage_s_text.find(".name:           stage_ep16_turbo_overlap")
-    if i_m < 0:
-        i_m = stage_s_text.find("stage_ep16_turbo_overlap.kd")
-    meta = stage_s_text[max(0, i_m - 400):i_m + 800] if i_m >= 0 else ""
+    """Bind compiler resources and instructions to the same EP16 entry."""
+    import runpy
 
-    def mget(k: str) -> int:
-        mm = re.search(rf"\.{k}:\s+(\d+)", meta)
-        return int(mm.group(1)) if mm else -1
+    target = "stage_ep16_turbo_overlap"
+    # This builder also runs as a standalone script from a packaged include tree.
+    parser = runpy.run_path(str(EP16.parents[1] / "tools" / "audit_isa.py"))
+    _, blocks = parser["_parse_amdhsa_kernel_blocks"](stage_s_text)
+    hits = [k for k in blocks if k["name"] == target or k["symbol"] in (target, target + ".kd")]
+    block = hits[0] if len(hits) == 1 and hits[0]["identity_ok"] else {}
 
-    idx_s = stage_s_text.find("stage_ep16_turbo_overlap:")
-    idx_e = stage_s_text.find("\n.Lfunc_end", idx_s) if idx_s >= 0 else -1
-    if idx_e < 0 and idx_s >= 0:
-        idx_e = stage_s_text.find("\t.size\tstage_ep16_turbo_overlap", idx_s)
-    body = stage_s_text[idx_s:idx_e] if (idx_s >= 0 and idx_e > idx_s) else ""
-    hi_lds = [int(x) for x in re.findall(r"ds_(?:read|write)[^\n]*offset:(\d+)", body) if int(x) >= 32768]
-    return {
-        "vgpr_count": mget("vgpr_count"),
-        "sgpr_count": mget("sgpr_count"),
-        "vgpr_spill_count": mget("vgpr_spill_count"),
-        "private_segment_fixed_size": mget("private_segment_fixed_size"),
-        "group_segment_fixed_size": mget("group_segment_fixed_size"),
-        "scratch_ops": len(re.findall(r"\bscratch_(?:load|store)", body)),
-        "hi_lds_offsets_ge_32768": len(hi_lds),
-        "s_barrier": len(re.findall(r"\bs_barrier\b", body)),
+    def metric(key: str) -> int:
+        values = block.get(key, [])
+        return values[0] if len(values) == 1 else -1
+
+    # A missing or truncated function must not look like zero scratch accesses.
+    result = {
+        "vgpr_count": metric("vgpr"),
+        "sgpr_count": metric("sgpr"),
+        "vgpr_spill_count": metric("vgpr_spill"),
+        "private_segment_fixed_size": metric("private"),
+        "group_segment_fixed_size": metric("lds"),
+        "scratch_ops": -1, "hi_lds_offsets_ge_32768": -1, "s_barrier": -1,
     }
+    lines = [line.split(";", 1)[0].split("//", 1)[0].strip() for line in stage_s_text.splitlines()]
+    starts = [i for i, line in enumerate(lines) if line == target + ":"]
+    if len(starts) != 1:
+        return result
+    instructions = []
+    for line in lines[starts[0] + 1:]:
+        if re.fullmatch(r"\.Lfunc_end\d+:", line) or re.match(rf"^\.size\s+{target}\s*,", line):
+            break
+        # LLVM may put the kernel descriptor in .rodata before .Lfunc_end.
+        # Do not cross a different entry, even if this one lost its end label.
+        if re.match(r"^\.(?:globl|global|type|size|amdgpu_metadata)\b", line):
+            return result
+        if re.match(r"^(?!\.L)[A-Za-z_.$][\w.$]*\s*:", line):
+            return result
+        code = re.sub(r"^(?:(?:\.L[\w.$]+|\d+):\s*)+", "", line)
+        if code and not code.startswith("."):
+            instructions.append(code)
+    else:
+        return result
+    if not instructions:
+        return result
+    result["scratch_ops"] = sum(bool(re.match(r"scratch_(?:load|store)", s)) for s in instructions)
+    result["s_barrier"] = sum(bool(re.match(r"s_barrier\b", s)) for s in instructions)
+    offsets = (v for op in instructions if re.match(r"ds_(?:read|write)", op)
+               for v in re.findall(r"\boffset\s*:\s*(0[xX][a-fA-F0-9]+|\d+)\b", op))
+    result["hi_lds_offsets_ge_32768"] = sum(
+        int(v, 16 if v.lower().startswith("0x") else 10) >= 32768 for v in offsets)
+    return result
+
+
+def _strict_isa_gate(gate: Dict[str, int]) -> bool:
+    return (0 < gate["vgpr_count"] <= 256
+            and all(gate[k] == 0 for k in ("vgpr_spill_count", "private_segment_fixed_size",
+                                            "group_segment_fixed_size", "scratch_ops",
+                                            "hi_lds_offsets_ge_32768")))
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -400,12 +434,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     run([str(t["lld"]), "-flavor", "gnu", "--no-undefined", "-shared", "-o", str(out / "P.co"),
          str(out / "stage.o")], out / "logs/link.log", env)
     gate = audit_stage_ep16(txt)
-    strict = (gate["vgpr_spill_count"] == 0
-              and gate["private_segment_fixed_size"] == 0
-              and gate["scratch_ops"] == 0
-              and gate["group_segment_fixed_size"] == 0
-              and gate["hi_lds_offsets_ge_32768"] == 0
-              and 0 < gate["vgpr_count"] <= 256)
+    strict = _strict_isa_gate(gate)
     sha = hashlib.sha256((out / "P.co").read_bytes()).hexdigest()
     receipt = {"variant": preset["arm"], "fi": fi, "co": str(out / "P.co"), "sha256": sha,
                "strict_isa_gate": strict, "gate": gate, "knobs": knobs}
