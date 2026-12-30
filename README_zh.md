@@ -36,7 +36,8 @@ weave-moe info
 ## 离线路由回放
 
 在源码目录中安装 `pytest` 后运行以下命令。可选的 JSON 报告按模型、形状、路由键和选中配置列出待补测项。
-可用路由键查找 `tests/fixtures/costmodel_holdout_v5.json` 中的 `routing_vectors`。多个模型会共用同一路由向量。
+每项还包含实际加载的配置文件名、配置参数（`env`）、专家计数（`hist`）、各卡收到的远端行数（`r_in`）及去重后的远端 token 数（`u_in`）。
+计时前请用原始工作负载核对这些数据。多个模型可能共用同一路由键，仅凭统计量无法恢复逐 token 的专家分配。
 
 ```bash
 WEAVE_HOLDOUT_REPORT=../weave-holdout.json python -m pytest -qs tests/test_costmodel_holdout_gate.py

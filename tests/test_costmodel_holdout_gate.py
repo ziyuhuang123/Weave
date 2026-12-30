@@ -314,17 +314,25 @@ def test_holdout_full_production_selection_classifies_measured_unmeasured_fallba
             fkey = (c["profile"], plat, E, K, H, I, c["mma_type"], kb, int(ep), source)
             fallback_groups.setdefault(fkey, []).append(c["routing_key"])
             continue
-        _idx, _pred, name = pe._select_vec(loaded, vec, E, ep, global_tokens, 0, scale=1.0)
+        idx, _pred, name = pe._select_vec(loaded, vec, E, ep, global_tokens, 0, scale=1.0)
         kind = "measured" if name in c["measured"] else "unmeasured"
         for b in (counts, bucket, prof_bucket):
             b[kind] += 1
         if kind == "unmeasured":
+            # The runtime can choose a versioned deployment file even when
+            # the historical fixture uses an unversioned profile alias.
+            variant = loaded.hwmodel["variants"][idx]
+            assert variant.name == name
+            assert len(vec) == E + 2 * ep and sum(vec[:E]) == c["S"] * K
             unmeasured_records.append({
                 "profile": c["profile"], "platform": plat, "model": c["model"],
                 "hw_id": c["hw_id"], "tokens": c["S"],
                 "shape": {"E": E, "K": K, "H": H, "I": I},
                 "precision": c["mma_type"], "base": kb, "ep": int(ep),
                 "routing_key": c["routing_key"], "selected_variant": name,
+                "profile_file": Path(loaded.path).name, "env": dict(variant.env),
+                "routing": c["routing"], "hist": vec[:E],
+                "r_in": vec[E:E + ep], "u_in": vec[E + ep:],
             })
 
     unmeasured_records.sort(key=lambda r: (
@@ -364,6 +372,12 @@ def test_holdout_full_production_selection_classifies_measured_unmeasured_fallba
 
     assert total == len(doc["cases"]) == 588
     assert len(unmeasured_records) == counts["unmeasured"]
+    for rec in unmeasured_records:
+        assert rec["hist"] + rec["r_in"] + rec["u_in"] == vectors[rec["routing_key"]]
+        path = ROOT / "weave_moe" / "costmodel" / "profiles" / rec["profile_file"]
+        shipped = json.loads(path.read_text(encoding="utf-8"))
+        matching = [v["env"] for v in shipped["variants"] if v["name"] == rec["selected_variant"]]
+        assert matching == [rec["env"]], rec["selected_variant"]
     assert sum(rec["cases"] for rec in fallback_records) == counts["fallback"]
     # Exact production gate: 0 unmeasured on B300 EP2 and MI308X; 9 rp1536/rp3072 cells on
     # B300 EP4 v2 (256,8,3072,1024); 1 cell (h32+comm) on H20 EP8.

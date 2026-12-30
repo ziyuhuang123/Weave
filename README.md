@@ -37,8 +37,11 @@ weave-moe info
 
 From the source checkout, run the CPU tests with `pytest` installed. The optional
 JSON report lists missing measurements by model, shape, routing key and selected
-variant. Look up each key in `tests/fixtures/costmodel_holdout_v5.json` under
-`routing_vectors`. Several models share the same routing vector.
+variant. Each missing pick includes the deployed profile filename, its exact
+knob overrides (`env`), expert counts (`hist`), incoming remote rows (`r_in`)
+and unique incoming remote tokens (`u_in`). Match these counts against the
+original workload before timing. Several models share a routing key, and
+the counts alone cannot reconstruct token-to-expert assignments.
 
 ```bash
 WEAVE_HOLDOUT_REPORT=../weave-holdout.json python -m pytest -qs tests/test_costmodel_holdout_gate.py
