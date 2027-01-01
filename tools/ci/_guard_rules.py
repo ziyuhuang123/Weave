@@ -23,6 +23,7 @@ ROOT_IGNORED_DIRS = {".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".ru
                      "build", "dist", ".eggs", "node_modules", ".venv", "venv"}
 
 KEEP_TESTS = {
+    "test_amd_ep8_clear.py",
     "test_costmodel_golden_0bit.py", "test_costmodel_holdout_gate.py", "test_costmodel.py",
     "test_hwmodel.py", "test_hwmodel_sb_contract.py", "test_schb_physics.py",
     "test_cross_ep_scheme_b.py", "test_shipped_profile_hw_id.py",

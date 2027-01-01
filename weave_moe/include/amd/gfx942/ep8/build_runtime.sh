@@ -24,7 +24,7 @@ mkdir -p "$OUT_ROOT/runtime" "$OUT_ROOT/support"
 LAUNCHER_TMP="$OUT_ROOT/runtime/frozen_host_launcher.so.$$.tmp"
 IPC_TMP="$OUT_ROOT/support/libep8_ipc_driver.so.$$.tmp"
 trap 'rm -f "$LAUNCHER_TMP" "$IPC_TMP"' EXIT
-"$HIPCC" -O3 -std=c++17 -fPIC -shared \
+"$HIPCC" -O3 -std=c++17 -fPIC -shared -x hip --offload-arch=gfx942 \
   "$CSRC_AMD/host_launcher.cpp" -o "$LAUNCHER_TMP"
 mv -f "$LAUNCHER_TMP" "$OUT_ROOT/runtime/frozen_host_launcher.so"
 "$HIPCC" -O3 -std=c++17 -fPIC -shared \

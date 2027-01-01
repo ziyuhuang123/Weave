@@ -95,20 +95,104 @@ extern "C" int megakernel_launch(
     return 0;
 }
 
-// Clear a batch of contiguous device regions in one C call via hipMemsetAsync,
-// avoiding both per-tensor Python/pybind dispatch and ROCm multi-tensor compute
-// kernel launch overhead on the steady-state per-step sync-state reset path.
+namespace {
+
+constexpr int kInlineZeroRegions = 17;
+constexpr unsigned kZeroGrid = 80;
+constexpr unsigned kZeroBlock = 256;
+
+struct ZeroRegionsArgs {
+    uint64_t ptrs[kInlineZeroRegions];
+    size_t sizes[kInlineZeroRegions];
+    int count;
+};
+
+static_assert(sizeof(uint4) == 16, "uint4 must be 16B");
+
+__global__ void zero_regions_kernel(ZeroRegionsArgs args) {
+    const size_t tid =
+        static_cast<size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    const size_t stride =
+        static_cast<size_t>(gridDim.x) * blockDim.x;
+    const uint4 zero{};
+
+    for (int r = 0; r < args.count; ++r) {
+        const size_t nbytes = args.sizes[r];
+        if (nbytes == 0) continue;
+
+        const uintptr_t addr = static_cast<uintptr_t>(args.ptrs[r]);
+        char* const base = reinterpret_cast<char*>(addr);
+
+        // Preserve general memset semantics for unaligned bases and byte tails.
+        const size_t aligned_head =
+            (16u - static_cast<size_t>(addr & 15u)) & 15u;
+        const size_t head = aligned_head < nbytes ? aligned_head : nbytes;
+        for (size_t i = tid; i < head; i += stride)
+            base[i] = 0;
+
+        const size_t nvec = (nbytes - head) / sizeof(uint4);
+        uint4* const body = reinterpret_cast<uint4*>(base + head);
+        for (size_t i = tid; i < nvec; i += stride)
+            body[i] = zero;
+
+        const size_t tail = head + nvec * sizeof(uint4);
+        for (size_t i = tid; i < nbytes - tail; i += stride)
+            base[tail + i] = 0;
+    }
+}
+
+}  // namespace
+
+// Clear the production 17-region batch with one stream-ordered kernel. Larger
+// batches retain the generic hipMemsetAsync fallback.
 extern "C" int megakernel_zero_regions(
     const uint64_t* ptrs, const size_t* sizes, int count,
     void* stream, char* err, size_t err_cap) {
     if (count < 0 || (count > 0 && (!ptrs || !sizes)))
         return fail(err, err_cap, "zero_regions: invalid arg");
+    if (count == 0) return 0;
+
     hipStream_t st = reinterpret_cast<hipStream_t>(stream);
-    for (int i = 0; i < count; ++i) {
-        if (sizes[i] == 0) continue;
-        hipError_t e = hipMemsetAsync(reinterpret_cast<void*>(ptrs[i]), 0, sizes[i], st);
-        if (e != hipSuccess) return fail(err, err_cap, "hipMemsetAsync", e);
+    // Overlapping slices may not be cleared by concurrent writers. Use the
+    // original stream-ordered memsets for arbitrary external batches.
+    bool fuse = count > 1 && count <= kInlineZeroRegions;
+    for (int i = 0; i < count && fuse; ++i) {
+        if (!sizes[i]) continue;
+        if (!ptrs[i] || sizes[i] > UINT64_MAX - ptrs[i])
+            return fail(err, err_cap, "zero_regions: invalid range");
+        for (int j = 0; j < i; ++j) {
+            if (sizes[j] && ptrs[i] < ptrs[j] + sizes[j] && ptrs[j] < ptrs[i] + sizes[i]) {
+                fuse = false;
+                break;
+            }
+        }
     }
+    if (!fuse) {
+        for (int i = 0; i < count; ++i) {
+            if (sizes[i] == 0) continue;
+            hipError_t e = hipMemsetAsync(
+                reinterpret_cast<void*>(ptrs[i]), 0, sizes[i], st);
+            if (e != hipSuccess)
+                return fail(err, err_cap, "hipMemsetAsync", e);
+        }
+        return 0;
+    }
+
+    // Passed to the kernel by value: HIP copies the launch arguments before
+    // returning, so no host pointer/array is retained after this call.
+    ZeroRegionsArgs args{};
+    args.count = count;
+    for (int i = 0; i < count; ++i) {
+        args.ptrs[i] = ptrs[i];
+        args.sizes[i] = sizes[i];
+    }
+
+    hipLaunchKernelGGL(
+        zero_regions_kernel,
+        dim3(kZeroGrid), dim3(kZeroBlock), 0, st, args);
+    hipError_t e = hipGetLastError();
+    if (e != hipSuccess)
+        return fail(err, err_cap, "zero_regions_kernel launch", e);
     return 0;
 }
 
