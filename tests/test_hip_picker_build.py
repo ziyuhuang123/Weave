@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import os
 import shutil
@@ -11,6 +12,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
+    "csrc/amd/host_fast_native.cpp",
+    "csrc/common/host_fast.hpp",
     "csrc/amd/routing_pick.hip",
     "csrc/amd/routing_pick_native.cpp",
     "csrc/common/routing_cost_core.hpp",
@@ -36,12 +39,13 @@ def make_tree(tmp_path):
     return tmp_path
 
 
-def run_setup(tree, *args, enabled="1", hipcc=None, target="auto"):
+def run_setup(tree, *args, enabled="1", hostfast="0", hipcc=None, target="auto"):
     env = os.environ.copy()
     env.pop("PYTHONPATH", None)
     env["WEAVE_USE_LOCAL_VERSION"] = "0"
     env.update(
         WEAVE_BUILD_HIP_PICKER=enabled,
+        WEAVE_BUILD_HIP_HOSTFAST=hostfast,
         WEAVE_SKIP_CUDA_BUILD="0" if target == "cuda" else "1",
         DG_SKIP_CUDA_BUILD="0",
         WEAVE_BUILD_CUDA_PICKER="0",
@@ -153,5 +157,130 @@ def test_real_import_and_cdll(tmp_path):
             "assert lib.weave_launch_pick_tiered_ep8_gfx942",
         ],
         cwd=tree,
+        check=True,
+    )
+
+
+def make_hostfast_tree(tmp_path):
+    tree = make_tree(tmp_path)
+    for rel in ("weave_moe/mega/hostfast.py",):
+        dst = tree / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / rel, dst)
+    mega = tree / "weave_moe/mega"
+    (mega / "__init__.py").write_text("", encoding="utf-8")
+    (mega / "periodic.py").write_text("", encoding="utf-8")
+    (mega / "config.py").write_text(
+        "COMPILED_DEFAULT_CONFIG = None\n", encoding="utf-8"
+    )
+    return tree
+
+
+def test_hostfast_without_hip_picker_fails(tmp_path):
+    with pytest.raises(subprocess.CalledProcessError) as err:
+        run_setup(
+            make_hostfast_tree(tmp_path),
+            "build_ext",
+            enabled="0",
+            hostfast="1",
+        )
+    assert (
+        "WEAVE_BUILD_HIP_HOSTFAST=1 requires WEAVE_BUILD_HIP_PICKER=1"
+        in err.value.stderr
+    )
+
+
+@pytest.mark.parametrize("stub,installed", [(True, True), (False, True), (True, False)])
+def test_hostfast_import_is_amd_specific(tmp_path, stub, installed):
+    tree = make_hostfast_tree(tmp_path)
+    (tree / "weave_moe/_C.py").write_text(
+        f"_weave_rocm_stub = {stub}\n", encoding="utf-8"
+    )
+    exports = ("step", "sync", "sync_record", "sync_scalars", "pull", "clear_side", "drop")
+    if installed:
+        (tree / "weave_moe/_hip_hostfast.py").write_text(
+            "".join(f"weave_hostfast_{name} = lambda *args: -1\n" for name in exports),
+            encoding="utf-8",
+        )
+    env = os.environ.copy()
+    env.pop("PYTHONPATH", None)
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import weave_moe.mega.hostfast as hf; "
+            + ("from weave_moe import _hip_hostfast as native; "
+               "assert hf._step is native.weave_hostfast_step"
+               if stub and installed else "assert hf._step is None"),
+        ],
+        cwd=tree,
+        env=env,
+        check=True,
+    )
+
+
+def test_hostfast_header_requirement_is_limited_to_binary_builds(tmp_path):
+    tree = make_tree(tmp_path)
+    # torch.py is poisoned and has no bundled headers.
+    run_setup(tree, "egg_info", hostfast="1")
+    with pytest.raises(subprocess.CalledProcessError) as err:
+        run_setup(tree, "build_ext", hostfast="1")
+    assert "requires torch's pybind11 headers" in err.value.stderr
+
+
+def test_reject_stale_hip_hostfast(tmp_path):
+    tree = make_tree(tmp_path)
+    stage = tree / "staging"
+    stale = stage / "weave_moe/_hip_hostfast.so"
+    stale.parent.mkdir(parents=True)
+    stale.write_bytes(b"existing")
+    with pytest.raises(subprocess.CalledProcessError) as err:
+        run_setup(tree, "build_py", "--build-lib", str(stage))
+    assert "stale _hip_hostfast extension" in err.value.stderr
+    assert stale.read_bytes() == b"existing"
+
+
+@pytest.mark.skipif(
+    not sys.platform.startswith("linux") or not shutil.which("g++"),
+    reason="requires a Linux C++ toolchain",
+)
+def test_hip_hostfast_wheel_and_import(tmp_path):
+    spec = importlib.util.find_spec("torch")
+    if not spec or not spec.origin:
+        pytest.skip("requires torch headers")
+    headers = Path(spec.origin).parent / "include"
+    if not (headers / "pybind11/pybind11.h").is_file():
+        pytest.skip("requires pybind11 headers")
+    tree = make_tree(tmp_path)
+    # Preserve the poisoned torch.py to catch accidental imports in setup.
+    (tree / "include").symlink_to(headers, target_is_directory=True)
+    fake = tree / "hipcc"
+    fake.write_text(
+        f"#!{sys.executable}\n"
+        "import pathlib, sys\n"
+        "assert not any('host_fast_native.cpp' in x for x in sys.argv)\n"
+        "pathlib.Path(sys.argv[sys.argv.index('-o') + 1]).write_bytes(b'fake')\n",
+        encoding="utf-8",
+    )
+    fake.chmod(0o755)
+    run_setup(tree, "bdist_wheel", "--dist-dir", "dist", hipcc=fake, hostfast="1")
+    stage = tree / "stage"
+    with zipfile.ZipFile(next((tree / "dist").glob("*.whl"))) as zf:
+        assert any("_hip_routing_native" in name for name in zf.namelist())
+        assert any("_hip_hostfast" in name for name in zf.namelist())
+        zf.extractall(stage)
+    env = os.environ.copy()
+    env.pop("PYTHONPATH", None)
+    subprocess.run(
+        [
+            sys.executable, "-c",
+            "import sys; from weave_moe import _hip_hostfast as m; "
+            "assert 'torch' not in sys.modules; "
+            "m.weave_hostfast_reset(); "
+            "assert m.weave_hostfast_step(7, 1, 16, 128, 16, 1) == -1; "
+            "m.weave_hostfast_drop(7)",
+        ],
+        cwd=stage,
+        env=env,
         check=True,
     )

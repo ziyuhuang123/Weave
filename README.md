@@ -26,6 +26,20 @@ For CPU-only development (cost model, selector, CLI, and unit tests):
 WEAVE_SKIP_CUDA_BUILD=1 pip install --no-build-isolation .
 ```
 
+For an experimental gfx942 EP8 build, install ROCm PyTorch, hipcc and a
+C++17 compiler first. From a clean checkout, build the HIP routing picker
+and its optional host-side cache together.
+
+```bash
+WEAVE_TARGET=rocm WEAVE_SKIP_CUDA_BUILD=1 WEAVE_BUILD_HIP_PICKER=1 \
+  WEAVE_BUILD_HIP_HOSTFAST=1 pip install --no-build-isolation .
+```
+
+The cache uses PyTorch's bundled pybind11 headers. A ROCm installation
+with this extension can reuse a selection between updates. Leave
+`WEAVE_BUILD_HIP_HOSTFAST` unset for the ordinary Python bookkeeping path.
+Enable the HIP picker separately with `WEAVE_HIP_PICKER=1` before import.
+
 ## Quick Verification
 
 ```bash

@@ -10,7 +10,7 @@ exactly as it is in ``selector.py`` / ``periodic.py`` / ``features.py``.  This
 module only accelerates the *quiet* step: the call where the full Python path
 would re-serve a cached variant with no side effect.  It mirrors the scalar
 bookkeeping (forward-step counter, forward boundary, token bin, decode bucket,
-last result) in C++ (``csrc/apis/host_fast.hpp``) so a quiet step costs one
+last result) in C++ (``csrc/common/host_fast.hpp``) so a quiet step costs one
 pybind call.
 
 Decision equivalence is enforced by construction:
@@ -24,7 +24,7 @@ Decision equivalence is enforced by construction:
     (``sync_after_select`` / ``sync_after_record``).  The mirror is a cache, not
     a source of truth: a stale or missing entry only ever forces the slow path.
 
-No compiled extension (CPU-only hosts, ROCm stub) -> every hook is a no-op and
+No compiled extension (CPU-only hosts, ordinary ROCm builds) -> every hook is a no-op and
 the selector behaves exactly as before.
 """
 from __future__ import annotations
@@ -42,7 +42,15 @@ try:
 except (ImportError, ValueError):
     _C = None
 
-if _C is None or getattr(_C, "_weave_rocm_stub", False):
+# Select a single extension for all hooks. Each owns its own state table.
+# The HIP module is host-only and shipped solely by an opt-in build.
+if _C is not None and getattr(_C, "_weave_rocm_stub", False):
+    try:
+        from .. import _hip_hostfast as _C
+    except ImportError:
+        _C = None
+
+if _C is None:
     _step = _sync = _sync_record = _sync_scalars = _pull = _clear_side = _drop = None
 else:
     _step = getattr(_C, "weave_hostfast_step", None)
