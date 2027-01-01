@@ -57,6 +57,45 @@ class ProductionIncludeOrder(unittest.TestCase):
                          f"{' '.join(cmd)}\n{proc.stdout}\n{proc.stderr}")
         return proc
 
+    def test_hardware_lut_uses_nearest_even_in_all_host_rounding_modes(self):
+        program = r'''
+#include <cfenv>
+#include <cstdio>
+#include "csrc/common/routing_cost_core.hpp"
+
+int main() {
+    double p[kHwCoeffStride] = {};
+    int32_t m[kHwMetaStride] = {0, 0, kHwFlagAdaptive, 0, 16, 1, 1, 4, kHwAdLutLen, 16};
+    int32_t bms[1] = {16};
+    double lut[kHwAdLutLen * kHwTileLutLen] = {};
+    for (int i = 0; i < kHwAdLutLen * kHwTileLutLen; ++i) lut[i] = i + 1;
+    // Two tiles, four work items, four SMs. T_hot is the selected entry.
+    for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
+        if (std::fesetround(mode) != 0) return 1;
+        for (int pad = 32; pad <= 512; ++pad) {
+            for (int rows = 1; rows <= pad; ++rows) {
+                int64_t r[9] = {1, rows, 2, 0, 0, 0, 0, pad, 2};
+                const auto round_half = [](int n) { return n / 2 + (n % 4 == 3); };
+                const int slot = round_half(pad) - kHwAdLutLo;
+                const int expected = slot * kHwTileLutLen + std::max(1, round_half(rows));
+                const auto got = weave_eval_hw_row_terms(p, m, lut, bms, 1, r, nullptr, 0);
+                if (got.T_hot != expected) {
+                    std::printf("mode=%d pad=%d rows=%d expected=%d got=%g\n",
+                                mode, pad, rows, expected, got.T_hot);
+                    return 2;
+                }
+            }
+        }
+    }
+}
+'''
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            exe = tmp / "rounding"
+            self._compile(tmp, program, "rounding.cpp", ("-frounding-math", "-o", str(exe)))
+            proc = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
     def test_exception_before_core_syntax_only(self):
         """The exact production sequence: exception.hpp BEFORE routing_cost_core.hpp."""
         with tempfile.TemporaryDirectory() as d:
