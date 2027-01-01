@@ -18,6 +18,7 @@ import json
 import sys
 import types
 from collections import OrderedDict
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -348,23 +349,27 @@ def test_missing_profile_is_not_cached_as_a_permanent_answer(ep8, monkeypatch, t
     assert rt.registry.profile_calls == 1
 
 
-def test_fast_prepare_state_hits_and_invalidates_safely(ep8, monkeypatch, tmp_path):
-    """Steady-state fast prepare skips validation/resolve but catches shape/version/inference changes."""
-    from dataclasses import dataclass
+@dataclass(frozen=True)
+class _FastSelection:
+    source: str = "compiled_default"
+    variant: object = None
+    profile_path: object = None
+    config: object = None
 
-    @dataclass(frozen=True)
-    class _FrozenSel:
-        source: str = "compiled_default"
-        variant: object = None
-        profile_path: object = None
-        config: object = None
 
-    rt, y, l1, l2, _co, _artifact = _runtime(ep8, monkeypatch, tmp_path)
+def _fast_runtime(ep8, monkeypatch, tmp_path):
+    rt, y, l1, l2, _co, artifact = _runtime(ep8, monkeypatch, tmp_path)
     rt._published = {}
     rt._published_prebuilt = {}
     rt._fast_entry_cache = {}
     rt._lockstep_verify = False
-    sel = _FrozenSel(config=_Config("default"))
+    return rt, y, l1, l2, artifact
+
+
+def test_fast_prepare_state_hits_and_invalidates_safely(ep8, monkeypatch, tmp_path):
+    """Steady-state fast prepare skips validation/resolve but catches shape/version/inference changes."""
+    rt, y, l1, l2, _artifact = _fast_runtime(ep8, monkeypatch, tmp_path)
+    sel = _FastSelection(config=_Config("default"))
 
     rt.prepare(y, l1, l2, sel)
     assert rt._fast_prepare_state is not None
@@ -403,4 +408,48 @@ def test_fast_prepare_state_hits_and_invalidates_safely(ep8, monkeypatch, tmp_pa
     l1[0].is_inference = lambda: True
     monkeypatch.setattr(rt, "_content_fingerprint", staticmethod(lambda _t: "fp"))
     rt.prepare(y2, l1, l2, sel)
+    assert rt._fast_prepare_state is None
+
+
+def test_prebuilt_detour_restores_live_context_and_kernarg(ep8, monkeypatch, tmp_path):
+    rt, y, l1, l2, artifact = _fast_runtime(ep8, monkeypatch, tmp_path)
+    alloc = rt.bench.allocate_ep8_general
+
+    def allocate(**kwargs):
+        ctx = alloc(**kwargs)
+        ctx["full_kernarg"] = bytearray(800)
+        return ctx
+
+    uploads = []
+    set_kernarg = rt.pool.set_kernarg
+
+    def record(entry, kernarg):
+        uploads.append(kernarg)
+        set_kernarg(entry, kernarg)
+
+    monkeypatch.setattr(rt.bench, "allocate_ep8_general", allocate)
+    monkeypatch.setattr(rt.pool, "set_kernarg", record)
+    sel = _FastSelection(config=_Config("default"))
+    y_b = _Tensor((8, 2048), y.dtype, y.device, 5555)
+    rt.prepare(y, l1, l2, sel)
+    assert rt._fast_prepare_state is not None
+    ctx_a, key_a = rt._ctx, rt._ctx_key
+    rt.prepare(y_b, l1, l2, sel, artifact=dict(artifact))
+    ctx_b = rt._ctx
+    assert ctx_b is not ctx_a and ctx_b["final_output"] is y_b
+    assert uploads[-1] is ctx_b["full_kernarg"]
+    rt.prepare(y, l1, l2, sel)
+    assert rt._ctx is not ctx_b and rt._ctx_key == key_a
+    assert rt._ctx["final_output"] is y
+    assert rt._last_kernarg_state[2] is rt._ctx["full_kernarg"]
+    assert uploads[-1] is rt._ctx["full_kernarg"]
+
+
+def test_validation_error_invalidates_fast_prepare_state(ep8, monkeypatch, tmp_path):
+    rt, y, l1, l2, artifact = _fast_runtime(ep8, monkeypatch, tmp_path)
+    sel = _FastSelection(config=_Config("default"))
+    rt.prepare(y, l1, l2, sel)
+    bad_y = _Tensor((8, 2048), "f32", y.device, 6666)
+    with pytest.raises(RuntimeError, match="launch rejected"):
+        rt.prepare(bad_y, l1, l2, sel, artifact=dict(artifact))
     assert rt._fast_prepare_state is None
