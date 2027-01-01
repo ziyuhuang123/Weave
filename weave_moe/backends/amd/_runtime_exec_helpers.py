@@ -6,6 +6,20 @@ from typing import Any, Dict, List, Optional, Tuple
 
 
 class _RuntimeExec:
+    @staticmethod
+    def _same_hwmodel_plan(previous, current) -> bool:
+        # Periodic sampling creates a fresh Selection for age/step/prediction
+        # changes. The resolved hardware plan still owns the very same frozen
+        # config. Leave manual/environment and artifact-backed plans alone.
+        from weave_moe.costmodel.selector import Selection
+        from weave_moe.mega.config import WeaveConfig
+
+        return (type(previous) is Selection and type(current) is Selection
+                and current.source == previous.source == "hwmodel"
+                and current.config is previous.config and type(current.config) is WeaveConfig
+                and current.variant == previous.variant
+                and current.profile_path == previous.profile_path)
+
     def _resolve(self, selection, local_tokens: Optional[int] = None,
                  local_error: Optional[str] = None, *,
                  uneven_layout: Optional[Tuple[int, int]] = None) -> Dict[str, Any]:
@@ -199,7 +213,7 @@ class _RuntimeExec:
              f_l2w, f_l2w_ptr, f_l2w_ver, f_l2s, f_l2s_ptr, f_l2s_ver,
              f_buf_ptrs, f_wgen, f_agen) = fs
             buf = self.buffer
-            if (selection is f_sel
+            if ((selection is f_sel or self._same_hwmodel_plan(f_sel, selection))
                     and self._weight_generation == f_wgen
                     and self._artifact_generation == f_agen
                     and isinstance(l1_weights, (tuple, list)) and len(l1_weights) == 2
@@ -220,6 +234,7 @@ class _RuntimeExec:
                         and not f_l2w.is_inference() and not f_l2s.is_inference()
                         and int(f_l1w._version) == f_l1w_ver and int(f_l1s._version) == f_l1s_ver
                         and int(f_l2w._version) == f_l2w_ver and int(f_l2s._version) == f_l2s_ver))):
+                self._selection = selection
                 self._run_zero_sync()
                 return self._artifact
         # The snapshot describes the live entry, context and kernarg together.
