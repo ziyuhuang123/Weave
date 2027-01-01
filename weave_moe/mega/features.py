@@ -312,6 +312,7 @@ class BatchedFeaturePipeline:
         self._staged_band: Optional[int] = None
         self._staged_flag: Dict[int, int] = {}
         self._slot_views: Dict[int, Any] = {}
+        self._fixed_slots: Dict[int, Any] = {}
 
     def _refresh_cpu_view(self) -> None:
         """Cache a zero-copy int32 memoryview over ``self._cpu`` for cheap host scans."""
@@ -384,6 +385,9 @@ class BatchedFeaturePipeline:
 
     def _all_reduce_sum(self, r_buf, group) -> None:
         _pipeline.all_reduce_sum(self, r_buf, group)
+        if self._fixed_slots:
+            from . import _fixed_routing
+            _fixed_routing.after_all_reduce(self, r_buf)
 
     def _is_gloo_group(self, group) -> bool:
         return _pipeline.is_gloo_group(self, group)

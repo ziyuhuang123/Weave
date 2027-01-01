@@ -155,7 +155,7 @@ def synthetic(self, loaded, global_tokens: int, E: int, K: int, W: int,
 
 def evaluate(self, st: _Site, loaded, num_global_tokens: Optional[int],
              E: int, K: int, W: int, age: int, live_vec: Any = None,
-             cap: int = 0) -> Result:
+             cap: int = 0, fixed=None) -> Result:
     """Pick the variant for this step's token count from the site's current sample.
 
     ``live_vec`` is the sample still in the host buffer; it spares a copy when no scaling is needed.
@@ -191,7 +191,15 @@ def evaluate(self, st: _Site, loaded, num_global_tokens: Optional[int],
             res = (cfg, "measured" if cfg is not None else "measured_default", name,
                    pred, age, st.used if st.used >= 0 else None)
         else:
-            idx, pred, name = module._select_vec(loaded, vec, E, W, tokens, cap, scale=scale)
+            picked = None
+            if (fixed is not None and same and live_vec is not None
+                    and not measured.active(loaded)):
+                from . import _fixed_routing
+                picked = _fixed_routing.select(fixed, st, loaded, tokens, cap)
+            if picked is None:
+                idx, pred, name = module._select_vec(loaded, vec, E, W, tokens, cap, scale=scale)
+            else:
+                idx, pred, name = picked
             hwm = getattr(loaded, "hwmodel", None)
             if hwm is not None and st.vec_plan is loaded:
                 st.vec_table = hwm.get("table")

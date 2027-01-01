@@ -103,7 +103,7 @@ class RuntimeSelector:
         self._manual_plan = self._env.manual_config.cache_key()
         self._lockstep_verify = agreement.lockstep_verify_enabled()
         self._buffer_sites: "weakref.WeakKeyDictionary[Any, _BufferState]" = weakref.WeakKeyDictionary()
-        self._periodic = PeriodicEngine()
+        self._periodic = PeriodicEngine(cuda_picker=getattr(self._env, "cuda_picker", False))
         self._hf_bufs: "weakref.WeakKeyDictionary[Any, Any]" = weakref.WeakKeyDictionary()
         self._clear_gen = 0
 

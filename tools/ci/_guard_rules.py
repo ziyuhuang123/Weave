@@ -68,7 +68,7 @@ KEEP_TESTS = {
     "test_runtime_selector_guards.py",
     "test_runtime_selector_hostfast.py",
     "test_runtime_selector_invariants.py",
-    "test_runtime_selector_periodic.py",
+    "test_runtime_selector_periodic.py", "test_periodic_cuda_picker.py",
     "test_runtime_selector_profiles.py",
     "test_runtime_selector_tables.py",
     "test_unified_v5_artifacts.py",
