@@ -38,7 +38,8 @@ WEAVE_TARGET=rocm WEAVE_SKIP_CUDA_BUILD=1 WEAVE_BUILD_HIP_PICKER=1 \
 The cache uses PyTorch's bundled pybind11 headers. A ROCm installation
 with this extension can reuse a selection between updates. Leave
 `WEAVE_BUILD_HIP_HOSTFAST` unset for the ordinary Python bookkeeping path.
-Enable the HIP picker separately with `WEAVE_HIP_PICKER=1` before import.
+The packaged picker needs the HIP pipeline in [#601](https://github.com/ziyuhuang123/Weave/pull/601)
+for automatic selection. With both changes installed, set `WEAVE_HIP_PICKER=1` before import.
 
 ## Quick Verification
 
