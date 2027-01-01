@@ -523,6 +523,46 @@ def _hopper_mixed_dedup_case():
     return hp, hw, candidates[0], dims
 
 
+def test_hopper_overlay_is_opt_in_and_never_replaces_a_profile(tmp_path):
+    from weave_moe.costmodel.hopper_profile import calibrated_profile, export_profile
+
+    hw_id = "sm90_nvidia_h20_78sm_ep8"
+    original = hm.load_deploy_doc(hw_id, "fp8xfp8", kernel_base="v1")
+    directory = tmp_path / "h20"
+    path = export_profile(directory)
+    actual = hm.load_deploy_doc(hw_id, "fp8xfp8", override_dir=str(directory), kernel_base="v1")
+    assert actual == calibrated_profile()
+    assert actual["variants"][:len(original["variants"])] == original["variants"]
+    assert len(actual["variants"]) == len(original["variants"]) + 10
+    assert actual["guard_residual"] == original["guard_residual"]
+    for term in ("t_fused_us", "t_split_us"):
+        assert actual["t0"] + actual[term] == pytest.approx(original["t0"] + original[term])
+    assert hm.load_deploy_doc(hw_id, "fp8xfp8", kernel_base="v1") == original
+    path.write_bytes(b"operator profile")
+    with pytest.raises(FileExistsError):
+        export_profile(directory)
+    assert path.read_bytes() == b"operator profile"
+
+
+def test_hopper_overlay_packed_and_direct_prices_agree():
+    from weave_moe.costmodel.hopper_profile import calibrated_profile
+
+    doc = calibrated_profile()
+    _, hw, _, dims = _hopper_mixed_dedup_case()
+    dims["kernel_base"] = "v1"
+    hp = hm.HwParams.from_dict(doc)
+    legal = hm.filter_legal_variants(hm.variants_from_doc(doc), dims, hp.family)
+    table = hm.pack_hw_table(hp, hw, legal, dims)
+    assert "h32x64+comm+dw8+dd0" in table.names
+    assert len(set(table.names)) == len(table.names)
+    for counts in ([32] * 256, [64, 0] * 128, [96, 32, 0, 0] * 64):
+        vec = counts + [896] * 16
+        idx, time, name = hm.select_from_vec(vec, 256, 8, hp, hw, legal, dims)
+        other, predicted, _ = hm.select_hw_table_vec(table, vec, 256, 8)
+        assert (idx, name) == (other, table.names[other])
+        assert time == pytest.approx(predicted, rel=1e-12, abs=1e-12)
+
+
 def test_dispatch_setup_mixed_hopper_w8_dedup_and_nonnegative():
     import dataclasses
     from weave_moe.costmodel._model_rank_coeffs import rank_coeffs
