@@ -193,12 +193,18 @@ class HwParams:
             d["default_comp_factor"] = self.default_comp_factor
         if self.default_comp_low != 1.0:
             d["default_comp_low"] = self.default_comp_low
+        if "route_a_swap_ab" in self.raw_doc:
+            d["route_a_swap_ab"] = self.raw_doc["route_a_swap_ab"]
         return d
 
     @staticmethod
     def from_dict(d: Dict[str, Any]) -> "HwParams":
         keys = HwParams.__dataclass_fields__.keys()
         src = dict(d)
+        # Profile-level analytical geometry. Never reinterpret existing
+        # profiles or accept a truthy string as a calibration choice.
+        if "route_a_swap_ab" in src and type(src["route_a_swap_ab"]) is not bool:
+            raise ValueError("route_a_swap_ab must be a boolean")
         if "gemm_bench" in src and "sb_bench" not in src:
             src["sb_bench"] = src["gemm_bench"]
         if "rho_0" in src and "rho0" not in src:

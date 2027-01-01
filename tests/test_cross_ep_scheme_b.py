@@ -387,3 +387,139 @@ def test_cdna3_kbatch_head_rows_boundaries_and_fitter_parity():
     assert c0["head_rows"] == 0.0
     assert c8["head_rows"] == pytest.approx(float(8 * hw.num_sms))
 
+
+def test_route_a_swap_ab_uses_umma_n_granularity_not_m_atom():
+    import pytest
+
+    H, I, num_sms = 256, 128, 8
+    n1, n2 = gc.task_counts(H, I)
+    k_avg = (n1 * H + n2 * I) / (n1 + n2)
+    p_peak = 1000.0
+    p_cluster = p_peak * 1e12 * gc.CLUSTER_SIZE / num_sms
+
+    # Exercise narrow and non-power-of-two heights through the full M atom.
+    for bm, legacy_util in ((16, 16 / 256), (128, 128 / 256),
+                            (240, 240 / 256), (256, 1.0)):
+        cfg = dict(BM=bm, BN=128, BK=128, MAIN_STAGES=6,
+                   EPI_M=32, EPI_STAGES=2)
+        args = (H, I, cfg, num_sms, p_peak, 4000.0, 4000.0,
+                0.53125, 1.03125, 2.0)
+        legacy = gc.route_a_tau_us(*args)
+
+        swapped_cfg = dict(cfg, UMMA_N_GRANULARITY=16)
+        swapped_args = (H, I, swapped_cfg, num_sms, p_peak, 4000.0, 4000.0,
+                        0.53125, 1.03125, 2.0)
+        swapped = gc.route_a_tau_us(*swapped_args)
+
+        assert legacy["util"] == pytest.approx(legacy_util)
+        assert swapped["util"] == 1.0
+
+        expected_floor = bm * gc.CLUSTER_N * 2.0 * k_avg / p_cluster * 1e6
+        assert swapped["t_tc_us"] == pytest.approx(expected_floor, rel=1e-12)
+        assert swapped["t_tc_us"] == pytest.approx(
+            legacy["t_tc_us"] * legacy_util, rel=1e-12
+        )
+
+        # Memory and epilogue terms are independent of the tensor-core quantum.
+        for key in ("t_mem_us", "b_eff_gbps", "epi_serial_us", "clusters"):
+            assert swapped[key] == legacy[key]
+
+
+def test_scheme_b_measured_hit_is_exact_and_only_miss_uses_swap_ab_floor():
+    cfg = dict(BM=128, BN=128, BK=128, MAIN_STAGES=6,
+               EPI_M=32, EPI_STAGES=2)
+    curve = gc.GemmCurve(dict(
+        schema=gc.SCHEMA,
+        hw_id="synthetic",
+        H=256,
+        I=128,
+        precision="fp8xfp4",
+        num_sms=8,
+        clusters=4,
+        l2_bytes=0,
+        curves={"measured": {"cfg": cfg, "tau_task_us": 7.25}},
+    ))
+    kwargs = dict(p_peak_tflops=1000.0, b_mem_gbps=4000.0,
+                  b_epi_gbps=4000.0, b_w=0.53125, b_a=1.03125, b_o=2.0)
+
+    plain_hit = curve.tau(cfg, **kwargs)
+    marked_hit = curve.tau(dict(cfg, UMMA_N_GRANULARITY=16), **kwargs)
+    assert plain_hit.source == marked_hit.source == "scheme_b_measured"
+    assert plain_hit.tau_us == marked_hit.tau_us == 7.25
+
+    # A nonzero, unmatched MAIN_STAGES cannot use partial measured lookup.
+    miss = curve.tau(dict(cfg, MAIN_STAGES=5, UMMA_N_GRANULARITY=16), **kwargs)
+    assert miss.source == "route_a_first_principles"
+    assert miss.detail["util"] == 1.0
+
+    legacy_miss = curve.tau(dict(cfg, MAIN_STAGES=5), **kwargs)
+    assert legacy_miss.source == "route_a_first_principles"
+    assert legacy_miss.detail["util"] == 0.5
+
+
+def test_tau_us_marks_only_the_v2_fp8fp4_compiled_abi(monkeypatch):
+    from types import SimpleNamespace
+    from weave_moe.costmodel import _model_hw_curve as mhc
+
+    class CaptureCurve:
+        def tau(self, cfg, **kwargs):
+            self.cfg = dict(cfg)
+            return gc.TauEntry(
+                1.0, "route_a_first_principles", dict(cfg), {}
+            )
+
+    monkeypatch.setattr(mhc, "_comm_warps", lambda *args: 0)
+    hp = SimpleNamespace(
+        raw_doc={"route_a_swap_ab": True},
+        hw_id="sm100_test",
+        precision="fp8xfp4",
+        p_peak=1000.0,
+        b_mem=4000.0,
+        b_epi=4000.0,
+        tc_dw_eff=1.0,
+        _eff_for=lambda *args: 1.0,
+    )
+    variant = cm.Variant(
+        "bm128", {"WEAVE_GEMM1_CONFIG": "128:32:128:6:2"}, 128
+    )
+
+    for kernel_base, mma_type, expected in (
+        ("v2", "fp8xfp4", 16),
+        ("v1", "fp8xfp4", None),
+        ("v2_sgl", "fp8xfp4", None),
+        ("v2", "fp8xfp8", None),
+    ):
+        dims = dict(E=8, K=2, ep=1, H=256, I=128,
+                    kernel_base=kernel_base, mma_type=mma_type)
+        curve = CaptureCurve()
+        tau, source = mhc._tau_us(
+            variant, 128, dims, hp, None, curve
+        )
+        assert tau == 1.0
+        assert source == "route_a_first_principles"
+        if expected is None:
+            assert "UMMA_N_GRANULARITY" not in curve.cfg
+        else:
+            assert curve.cfg["UMMA_N_GRANULARITY"] == expected
+
+    dims.update(kernel_base="v2", mma_type="fp8xfp4")
+    for hw_id, doc in (("sm100_test", {}), ("sm100_test", {"route_a_swap_ab": False}),
+                       ("other", {"route_a_swap_ab": True})):
+        hp.hw_id, hp.raw_doc = hw_id, doc
+        curve = CaptureCurve()
+        mhc._tau_us(variant, 128, dims, hp, None, curve)
+        assert "UMMA_N_GRANULARITY" not in curve.cfg
+
+
+def test_swapped_geometry_is_explicit_per_calibrated_profile():
+    import pytest
+
+    p = PROFILES / "hwmodel__sm100_nvidia_b200_152sm_ep4__fp8xfp4.json"
+    legacy = json.loads(p.read_bytes())
+    assert "route_a_swap_ab" not in cm.HwParams.from_dict(legacy).to_dict()
+    for flag in (True, False):
+        hp = cm.HwParams.from_dict(dict(legacy, route_a_swap_ab=flag))
+        assert cm.HwParams.from_dict(hp.to_dict()).raw_doc["route_a_swap_ab"] is flag
+    for bad in ("false", 1, None):
+        with pytest.raises(ValueError, match="route_a_swap_ab"):
+            cm.HwParams.from_dict(dict(legacy, route_a_swap_ab=bad))
