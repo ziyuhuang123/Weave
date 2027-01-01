@@ -108,16 +108,21 @@ class _RuntimeSetup:
             return False
 
     def _profile_probe(self, profile_path: str, variant: str) -> bool:
-        """Cache the profile answer until its mtime or size changes."""
+        """Refresh both the artifact probe and its target when a profile changes."""
         key = (profile_path, variant)
         try:
             stat = Path(profile_path).stat()
         except OSError:
+            self._profile_probe_cache.pop(key, None)
+            self._artifact_cache.pop(("profile", *key), None)
             return False
-        stamp = (stat.st_mtime_ns, stat.st_size)
+        stamp = (stat.st_mtime_ns, stat.st_size, stat.st_dev, stat.st_ino)
         cached = self._profile_probe_cache.get(key)
         if cached is not None and cached[0] == stamp:
             return cached[1]
+        # A new profile can point at B while A is still on disk with the
+        # same SHA and stat. Rechecking only the previous .co would accept A.
+        self._artifact_cache.pop(("profile", *key), None)
         has = self._profile_has_variant_artifact(profile_path, variant)
         self._profile_probe_cache[key] = (stamp, has)
         return has
@@ -347,9 +352,13 @@ class _RuntimeSetup:
         return self._weight_generation
 
     def invalidate_artifact_cache(self) -> int:
-        """Drop resolved code objects; exchange the generation so all ranks rebuild."""
+        """Call on every rank after replacing production profiles or code objects."""
         self._artifact_generation += 1
         self._artifact_cache.clear()
+        if getattr(self, "_profile_probe_cache", None) is not None:
+            self._profile_probe_cache.clear()
+        if getattr(self, "_profile_path_cache", None) is not None:
+            self._profile_path_cache.clear()
         self._entry_cache.clear()
         if getattr(self, "_published", None) is not None:
             self._published.clear()
