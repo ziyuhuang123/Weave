@@ -104,7 +104,8 @@ def _curve_for(dims: Dict[str, Any], hp: HwParams, hw: HwProfile):
     if ROUTE_A_ONLY:
         return gc.route_a_curve(key[0], key[1], key[2], key[3],
                                 hp.num_sms, hp.l2_capacity(hw))
-    local = hp._measured_curve
+    # Runtime-only state must not change the frozen HwParams schema.
+    local = getattr(hp, "_measured_curve", None)
     if local is not None and (local.hw_id, local.H, local.I, local.precision) == key:
         return local
     cached = _CURVE_CACHE.get(key)

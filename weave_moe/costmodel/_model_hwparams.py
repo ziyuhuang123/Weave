@@ -73,8 +73,6 @@ class HwParams:
     head_bytes: float = 0.0
     default_comp_factor: float = 1.0
     default_comp_low: float = 1.0
-    # One cold-loaded plan owns this snapshot. It is never part of the profile schema.
-    _measured_curve: Any = field(default=None, init=False, repr=False, compare=False)
     raw_doc: Dict[str, Any] = field(default_factory=dict, repr=False, compare=False)
 
     def __post_init__(self) -> None:
@@ -205,7 +203,7 @@ class HwParams:
             src["sb_bench"] = src["gemm_bench"]
         if "rho_0" in src and "rho0" not in src:
             src["rho0"] = src["rho_0"]
-        kw = {k: src[k] for k in keys if k in src and k != "raw_doc" and HwParams.__dataclass_fields__[k].init}
+        kw = {k: src[k] for k in keys if k in src and k != "raw_doc"}
         kw["raw_doc"] = dict(d)
         return HwParams(**kw)
 

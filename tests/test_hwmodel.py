@@ -45,6 +45,7 @@ def test_measured_override_is_bound_to_one_plan_and_its_digest(tmp_path):
     file.write_text(json.dumps(doc))
     first = load()
     assert curve(first).doc == doc
+    assert "_measured_curve" not in first.hwmodel["hp"].__dataclass_fields__
     assert first.digest != original.digest
     file.write_text(json.dumps(dict(doc, measurement="new")))
     second = load()
