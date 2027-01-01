@@ -94,6 +94,9 @@ class _RuntimeSetup:
         self._profile_probe_cache = {}
         self._profile_path_cache: Dict[str, str] = {}
         self._barrier_token = None
+        # PyTorch exposes the RCCL backend as "nccl" on HIP. Other process
+        # groups need the existing host barrier and cannot reduce a HIP tensor.
+        self._stream_reset = str(dist.get_backend(self.group)).lower() == "nccl"
         self.last_artifact = None
 
     @staticmethod
