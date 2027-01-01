@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import sysconfig
 import tempfile
 from pathlib import Path
 
@@ -30,6 +31,7 @@ def _env_flag(*names: str) -> bool:
 
 # Either spelling counts: an explicit WEAVE_SKIP_CUDA_BUILD=0 must not mask a
 # DG_SKIP_CUDA_BUILD=1 that the caller also set.
+WEAVE_BUILD_HIP_PICKER = _env_flag("WEAVE_BUILD_HIP_PICKER")
 WEAVE_SKIP_CUDA_BUILD = _env_flag("WEAVE_SKIP_CUDA_BUILD", "DG_SKIP_CUDA_BUILD")
 WEAVE_TARGET = (os.getenv("WEAVE_TARGET", "auto").strip().lower() or "auto")
 WEAVE_USE_LOCAL_VERSION = os.getenv("WEAVE_USE_LOCAL_VERSION", "0").strip().lower() in ("1", "true", "yes")
@@ -174,6 +176,42 @@ def _is_binary_build_cmd() -> bool:
     )
 
 
+_HIP_PICKER_NAME = "weave_moe._hip_routing_native"
+_HIP_PICKER_SOURCES = (
+    "csrc/amd/routing_pick.hip",
+    "csrc/amd/routing_pick_native.cpp",
+)
+_HIP_PICKER_DEPENDS = (
+    "csrc/common/routing_cost_core.hpp",
+    "csrc/common/routing_plan.hpp",
+    "csrc/common/routing_cost_legacy.hpp",
+    "csrc/common/routing_cost_hw_eval.hpp",
+    "csrc/common/routing_cost_sb_eval.hpp",
+)
+
+
+def _make_hip_picker_extension():
+    missing = [
+        rel
+        for rel in (*_HIP_PICKER_SOURCES, *_HIP_PICKER_DEPENDS)
+        if not (Path(current_dir) / rel).is_file()
+    ]
+    if missing:
+        raise RuntimeError(
+            "weave-moe: WEAVE_BUILD_HIP_PICKER=1 but required files are missing: "
+            + ", ".join(missing)
+        )
+    return setuptools.Extension(
+        name=_HIP_PICKER_NAME,
+        sources=list(_HIP_PICKER_SOURCES),
+        depends=list(_HIP_PICKER_DEPENDS),
+        include_dirs=[sysconfig.get_path("include")],
+        language="c++",
+        # Deliberately no libraries/library_dirs: hipcc supplies its normal ROCm
+        # runtime, and Python symbols resolve when the extension is imported.
+    )
+
+
 def get_ext_modules():
     target = _resolved_target()
     # The conflict check must run for EVERY command (sdist/egg_info included), not only
@@ -186,6 +224,11 @@ def get_ext_modules():
         )
     if not _is_binary_build_cmd():
         return []
+    if WEAVE_BUILD_HIP_PICKER:
+        if target == "cuda" or (target == "auto" and not WEAVE_SKIP_CUDA_BUILD
+                                and _torch_flavour() == "cuda"):
+            raise RuntimeError("the HIP picker requires an AMD build")
+        return [_make_hip_picker_extension()]
     if not _should_build_cuda_ext():
         if not WEAVE_SKIP_CUDA_BUILD and target == "auto" and _torch_flavour() not in ("cuda", "rocm"):
             raise RuntimeError(
@@ -343,6 +386,30 @@ def _select_preferred_cxx() -> str:
 
 
 class CustomBuildExt(build_ext):
+    def build_extension(self, ext):
+        if ext.name != _HIP_PICKER_NAME:
+            return super().build_extension(ext)
+
+        output = Path(self.get_ext_fullpath(ext.name)).resolve()
+        output.parent.mkdir(parents=True, exist_ok=True)
+
+        command = [
+            os.environ.get("HIPCC") or "hipcc",
+            "-x", "hip",
+            "-shared",
+            "-std=c++17",
+            "--offload-arch=gfx942",
+            "-ffp-contract=off",
+            "-fno-fast-math",
+            "-fPIC", "-O3",
+            *(f"-I{path}" for path in ext.include_dirs),
+            *(str(Path(current_dir) / source) for source in ext.sources),
+        ]
+        with tempfile.TemporaryDirectory(dir=output.parent) as stage:
+            staged = Path(stage) / output.name
+            subprocess.run([*command, "-o", str(staged)], cwd=current_dir, check=True)
+            os.replace(staged, output)
+
     def build_extensions(self):
         preferred_cxx = _select_preferred_cxx()
         if preferred_cxx:
@@ -368,6 +435,15 @@ class CustomBuildExt(build_ext):
 
 class CustomBuildPy(build_py):
     def run(self):
+        # A reused build_lib can silently put the previous backend in a wheel.
+        # Avoid deleting anything in a user-supplied build directory.
+        package = Path(self.build_lib) / "weave_moe"
+        if package.resolve() != (Path(current_dir) / "weave_moe").resolve():
+            conflict = "_C" if WEAVE_BUILD_HIP_PICKER else "_hip_routing_native"
+            if any(package.glob(conflict + ".*so")):
+                raise RuntimeError(
+                    f"stale {conflict} extension in {package}, use a fresh build directory"
+                )
         build_py.run(self)
         self.prepare_includes()
         self.prepare_hwprobe_sources()
