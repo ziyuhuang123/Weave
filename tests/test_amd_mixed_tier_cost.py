@@ -1,6 +1,8 @@
 """Warm measurements of adaptive GEMM tiles with mixed heights."""
 import math
 
+import pytest
+
 from weave_moe.costmodel import _model_amd_eval as amd
 
 
@@ -37,7 +39,8 @@ def _floor_anchors():
 
 def _corr(points):
     return amd._big_tier_corr(
-        {"points": points}, GK, NB, C, E16, E32, E64, ALPHA
+        {"points": points}, GK, NB, C, E16, E32, E64, ALPHA,
+        mixed_tier_cost="residual_v1",
     )
 
 
@@ -76,3 +79,32 @@ def test_nonpositive_big_residuals_are_skipped():
         _floor_anchors()
         + [zero, negative, _point({"64": 1, "128": 1}, RATIO)]
     ) == RATIO
+
+
+@pytest.mark.parametrize("stage", ["g1", "g2"])
+def test_only_new_curve_documents_opt_in_to_the_residual_fit(stage):
+    hp = amd.HwParams(
+        hw_id="synthetic", precision="fp8xfp8", family="cdna3", num_sms=2,
+        b_mem=800.0, b_epi=800.0, t_hoff=0.0, t0=0.0, alpha_wave=ALPHA,
+    )
+    points = _floor_anchors() + [_point({"64": 1, "128": 1}, ratio=0.75)]
+    for p in points:
+        p["gemm2_us"] = p[GK]
+    curve = {"curves": {
+        "a16": {"te1": E16, "te2": E16},
+        "a32": {"te1": E32, "te2": E32},
+        "a64": {"te1": E64, "te2": E64},
+        "auto": {"points": points, "n_blk1": 1, "n_blk2": 1},
+    }}
+
+    def warm(doc):
+        rates = amd._curve_tile_times(doc, "auto", stage, True, 64, 256, 128, hp, 1.0)
+        return [te for _, te in rates]
+
+    # At one full wave the measured work beyond the floor is 8 + 12 us.
+    # Treating all 20 us as large-tile work saturates the legacy ratio at 1.
+    assert warm(curve) == [E16, E32, E64, 32.0, 64.0]
+    assert warm(dict(curve, mixed_tier_cost="legacy")) == warm(curve)
+    assert warm(dict(curve, mixed_tier_cost="residual_v1")) == [E16, E32, E64, 24.0, 48.0]
+    with pytest.raises(ValueError, match="mixed_tier_cost"):
+        warm(dict(curve, mixed_tier_cost="unknown"))
