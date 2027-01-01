@@ -28,7 +28,7 @@ KEEP_TESTS = {
     "test_cross_ep_scheme_b.py", "test_shipped_profile_hw_id.py",
     "test_unified_v5_contracts.py", "test_gemmcurve_r30_contracts.py",
     "test_cost_core_include_order.py",
-    "test_routing_fallback.py",
+    "test_routing_fallback.py", "test_features_triton.py",
     "test_runtime_selector.py", "test_sm90_global_token_agreement.py",
     "test_weave_moe_site_config.py", "test_entry_overhead_contracts.py",
     "test_hostopt_capture_hint.py", "test_weave_knobs_surface.py",
