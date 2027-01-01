@@ -112,7 +112,8 @@ def _cpp_default_block_m(mma: str, kb: str, E: int, K: int, W: int,
 class PeriodicEngine:
     """Per-process periodic batched selector engine (weak-keyed by buffer, GC-safe)."""
 
-    def __init__(self):
+    def __init__(self, *, cuda_picker=False):
+        self._cuda_picker = cuda_picker
         self._bufs: "weakref.WeakKeyDictionary[Any, _Buf]" = weakref.WeakKeyDictionary()
         self._clear_gen = 0
 
@@ -261,6 +262,10 @@ class PeriodicEngine:
                     if b.pipeline is not None:
                         b.pipeline.wait_if_side_inflight()
                     b.pending_sites[site] = step
+                    if self._cuda_picker and num_global_tokens is not None and not measured.active(loaded):
+                        b.pending_fixed[site] = (loaded, num_global_tokens)
+                    elif self._cuda_picker:
+                        b.pending_fixed.pop(site, None)
                 else:
                     if b.pipeline is None:
                         b.pipeline = _new_pipeline(sym_buffer, lag)
@@ -363,6 +368,9 @@ class PeriodicEngine:
                 and abs(int(num_tokens) - st.sampled_local_tokens) > 0.2 * st.sampled_local_tokens):
             _HINT_WARNED = True
             warnings.warn(_MISSING_HINT_WARNING, RuntimeWarning, stacklevel=3)
+        if self._cuda_picker and defer_sample and lag > 0 and cpu_vec is not None:
+            return self._evaluate(st, loaded, num_global_tokens, E, K, W, age,
+                                  cpu_vec, cap, fixed=b.pipeline)
         return self._evaluate(st, loaded, num_global_tokens, E, K, W, age, cpu_vec, cap)
 
     def record_sample(self, sym_buffer, site: Any, num_tokens: int) -> None:
@@ -372,6 +380,7 @@ class PeriodicEngine:
         if b is None or not b.pending_sites:
             return
         rec_step = b.pending_sites.pop(site, None)
+        hint = b.pending_fixed.pop(site, None) if self._cuda_picker else None
         if rec_step is None:
             return
         st = b.sites.get(site)
@@ -382,6 +391,9 @@ class PeriodicEngine:
         staged = b.pipeline.extract(st.idx, sym_buffer, num_tokens, tag=st.tag)
         b.extracted_step = rec_step
         if staged:
+            if hint is not None:
+                from . import _fixed_routing
+                _fixed_routing.register(b.pipeline, hint[0], st.idx, rec_step, hint[1], b.cap)
             st.sampled = rec_step
             st.sampled_local_tokens = int(num_tokens)
         b.extracted_in_step += 1

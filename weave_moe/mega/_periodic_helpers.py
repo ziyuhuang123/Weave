@@ -166,6 +166,27 @@ def _sparse_uniform_vec(global_tokens: int, E: int, K: int, W: int
     return hist, r_in, u_in
 
 
+def _fixed_reference(loaded, E, W, global_tokens, cap):
+    """Use exactly the same packed table and residual guard on both processors."""
+    from ..costmodel import model as _hm
+    hwm = loaded.hwmodel
+    table = hwm.get("table")
+    if table is None:
+        table = _hm.pack_hw_table(hwm["hp"], hwm["hw"], hwm["variants"], hwm["dims"])
+        hwm["table"] = table
+    # With no explicit empty-env default (SM100 dynamic BLOCK_M), the residual guard
+    # references the host heuristic's own BLOCK_M, exactly like the costmodel path.
+    def_bm = None
+    if table.default_idx < 0:
+        m = loaded.profile.model
+        K = int(m.get("K", 1))
+        from .periodic import _cpp_default_block_m
+        def_bm = _cpp_default_block_m(str(m.get("mma_type", "")).strip().lower(),
+                                      str(m.get("kernel_base", "v1")), E, K, W,
+                                      global_tokens, cap)
+    return table, def_bm
+
+
 def _select_vec(loaded, vec, E: int, W: int, global_tokens: float, cap: int = 0,
                 scale: float = 1.0) -> Tuple[int, float, str]:
     """Dispatch one selection: per-model costmodel coeff table, or the hardware model.
@@ -176,20 +197,7 @@ def _select_vec(loaded, vec, E: int, W: int, global_tokens: float, cap: int = 0,
     hwm = getattr(loaded, "hwmodel", None)
     if hwm is not None:
         from ..costmodel import model as _hm
-        table = hwm.get("table")
-        if table is None:
-            table = _hm.pack_hw_table(hwm["hp"], hwm["hw"], hwm["variants"], hwm["dims"])
-            hwm["table"] = table
-        # With no explicit empty-env default (SM100 dynamic BLOCK_M), the residual guard
-        # references the host heuristic's own BLOCK_M, exactly like the costmodel path.
-        def_bm = None
-        if table.default_idx < 0:
-            m = loaded.profile.model
-            K = int(m.get("K", 1))
-            from .periodic import _cpp_default_block_m
-            def_bm = _cpp_default_block_m(str(m.get("mma_type", "")).strip().lower(),
-                                          str(m.get("kernel_base", "v1")), E, K, W,
-                                          global_tokens, cap)
+        table, def_bm = _fixed_reference(loaded, E, W, global_tokens, cap)
         idx, pred, _ = _hm.select_hw_table_vec(table, vec, E, W, default_block_m=def_bm,
                                                guard_residual=hwm["guard_residual"], scale=scale)
         return idx, pred, table.names[idx]
@@ -379,5 +387,6 @@ class _Buf:
     flushed_for_step: int = -1
     step_pending: bool = False
     pending_sites: Dict[Any, int] = field(default_factory=dict)
+    pending_fixed: Dict[Any, Tuple[Any, int]] = field(default_factory=dict)
     slot_gen: int = -1   # pipeline flush generation the cached purity verdict belongs to
     slots_pure: bool = True
