@@ -9,6 +9,12 @@ from typing import Any
 from ._ep8_weights_ref import ALIGN_BYTES, ModelSpec, align_up
 
 
+def _output_packets(extension, prefix, ov1, packet):
+    # Native DispatchExtension, CkExtension and Ov1Extension are frozen records
+    # of scalars. No tensor or past output storage belongs in this cache.
+    return extension, prefix, ov1, packet, {ov1.final_output: (ov1, packet)}
+
+
 def _rebind_ep8_output(ctx: dict[str, Any], output: Any, abi: Any) -> bool:
     """Update only the destination of a nonempty EP8 cell, keeping scratch alive."""
     if not ctx or not ctx.get("t_local") or ctx.get("ov1_full") is None:
@@ -23,12 +29,33 @@ def _rebind_ep8_output(ctx: dict[str, Any], output: Any, abi: Any) -> bool:
         return False
 
     output_ptr = int(output.data_ptr())
-    ov1 = replace(ctx["ov1_full"], final_output=output_ptr)
-    kernarg = ctx["extension"].pack_with_ck() + ov1.pack()
+    # Only a native arena seeds this cache. If any owner has been replaced,
+    # rebuild both parts and leave the cache disabled for that context.
+    cache = ctx.get("output_packets")
+    if cache is not None and (ctx["extension"] is not cache[0]
+                              or ctx["ov1_full"] is not cache[2]
+                              or ctx["full_kernarg"] is not cache[3]):
+        cache = None
+    hit = None if cache is None else cache[4].get(output_ptr)
+    if hit is None:
+        ov1 = replace(ctx["ov1_full"], final_output=output_ptr)
+        prefix = ctx["extension"].pack_with_ck() if cache is None else cache[1]
+        kernarg = prefix + ov1.pack()
+    else:
+        ov1, kernarg = hit
     if len(kernarg) != len(ctx["full_kernarg"]):
         raise RuntimeError("EP8 output rebind changed the kernarg size")
 
     # Commit only after packing succeeds; zero_full closes over `clear`.
+    if cache is not None:
+        packets = cache[4]
+        if hit is None:
+            if len(packets) >= 4:
+                del packets[next(iter(packets))]
+            packets[output_ptr] = (ov1, kernarg)
+        ctx["output_packets"] = (cache[0], cache[1], ov1, kernarg, packets)
+    elif "output_packets" in ctx:
+        ctx["output_packets"] = None
     for i in slots:
         clear[i] = output
     ctx["common_ov1"]["final_output"] = output_ptr
@@ -36,7 +63,7 @@ def _rebind_ep8_output(ctx: dict[str, Any], output: Any, abi: Any) -> bool:
         final_output=output,
         output_storage=output,
         ov1_full=ov1,
-        full_kernarg=kernarg,  # Fresh immutable bytes invalidate _last_kernarg_state.
+        full_kernarg=kernarg,  # The live context key also includes the output pointer.
     )
     return True
 
@@ -389,7 +416,9 @@ def allocate_ep8_general(*, torch: Any, dist: Any, abi: Any, ep8_overlap_abi: An
         n2_blocks=n2_blocks, block_m=block_m,
         comm_chunk_rows=1, role_config=args.role_config)
     ov1_full = ep8_overlap_abi.Ov1Extension(mode=0, **common_ov1)
-    full_kernarg = extension.pack_with_ck() + ov1_full.pack()
+    dispatch_packet = extension.pack_with_ck()
+    full_kernarg = dispatch_packet + ov1_full.pack()
+
     if len(full_kernarg) != 800:
         raise RuntimeError(f"kernarg bytes={len(full_kernarg)} != 800")
     stream_handle = int(torch.cuda.current_stream().cuda_stream)
@@ -467,4 +496,6 @@ def allocate_ep8_general(*, torch: Any, dist: Any, abi: Any, ep8_overlap_abi: An
         if owns_views and views is not None:
             views.close()
 
-    return locals()
+    arena = locals()
+    arena["output_packets"] = _output_packets(extension, dispatch_packet, ov1_full, full_kernarg)
+    return arena
