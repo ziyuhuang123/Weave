@@ -35,6 +35,7 @@ class StartupEnv:
     costmodel_sync: bool = False
     costmodel_force_hwmodel: bool = False
     cuda_picker: bool = False
+    hip_picker: bool = False
 
     @property
     def effective_lag(self) -> int:
@@ -75,6 +76,7 @@ def capture_startup_env(environ: Optional[Mapping[str, str]] = None) -> StartupE
         costmodel_lag=cm_lag,
         costmodel_sync=cm_sync,
         costmodel_force_hwmodel=cm_force_hw,
+        hip_picker=str(env.get("WEAVE_HIP_PICKER", "0")).strip().lower() in _ON_STRS,
         cuda_picker=str(env.get("WEAVE_CUDA_PICKER", "0")).strip().lower() in _ON_STRS,
     )
 

@@ -1,7 +1,8 @@
-"""Opt-in asynchronous fixed-table routing on the feature pipeline's side stream.
+"""Opt-in asynchronous packed-table routing on the feature pipeline's side stream.
 
 Build with WEAVE_BUILD_CUDA_PICKER=1 and set WEAVE_CUDA_PICKER=1 before import.
-Only deferred, unscaled, native CUDA samples participate. No extra collective or
+For gfx942 EP8, use WEAVE_BUILD_HIP_PICKER=1 and WEAVE_HIP_PICKER=1.
+Only deferred, unscaled samples participate. No extra collective or
 host wait. CPU decisions retain precedence for rescaling and measured plans.
 """
 from __future__ import annotations
@@ -58,36 +59,55 @@ def _request_buffers(pipe):
     return idx_gpu, scores_gpu, idx_cpu, scores_cpu
 
 
-def register(pipe, loaded, idx, step, tokens, cap):
+def register(pipe, loaded, idx, step, tokens, cap, *, cuda=True, hip=False):
     """Called only after a successful deferred extract, never before the MoE launch."""
     torch = pipe._torch
     if (pipe.world not in (4, 8) or not pipe.world <= pipe.num_experts <= 512
             or pipe.num_experts % pipe.world or not pipe._is_cuda or pipe._stream is None
-            or getattr(torch.version, "hip", None) or torch.cuda.is_current_stream_capturing()):
+            or torch.cuda.is_current_stream_capturing()):
         return
-    from .. import _C
-    factory = getattr(_C, "_FixedRoutingPicker", None)
     hwm = getattr(loaded, "hwmodel", None)
-    if factory is None or hwm is None or abi._CPP_HW_VEC is None:
+    if hwm is None:
         return
+    rocm = bool(getattr(torch.version, "hip", None))
+    if rocm:
+        if not hip or pipe.world != 8:
+            return
+    else:
+        if not cuda or abi._CPP_HW_VEC is None:
+            return
+        from .. import _C
+        factory = getattr(_C, "_FixedRoutingPicker", None)
+        if factory is None:
+            return
     guard = float(hwm.get("guard_residual", 0.0))
-    if not math.isfinite(guard) or guard < 0:
+    if not math.isfinite(guard) or guard < 0 or (rocm and guard > 1):
         return
     table, block = _fixed_reference(loaded, pipe.num_experts, pipe.world, tokens, cap)
     slots = pipe._fixed_slots
     slot = slots.get(idx)
     if (slot is None or slot.loaded is not loaded or slot.table is not table
             or slot.stream is not pipe._stream):
-        if not _supported(table, pipe, loaded):
+        if rocm:
+            from . import _hip_picker
+            if (table.layout != "tiered5" or table.world != 8
+                    or table.epr * 8 != pipe.num_experts or not 1 <= len(table.bms) <= 8
+                    or not 0 < table.num_variants <= 128 or table.num_variants != len(loaded.variant_list)
+                    or not _hip_picker.available(pipe)):
+                return
+        elif not _supported(table, pipe, loaded):
             return
         picker = next((s.picker for s in slots.values()
                        if s.table is table and s.stream is pipe._stream), None)
         if picker is None:
             # Upload once per immutable table, on its owning stream.
             with torch.cuda.stream(pipe._stream):
-                picker = factory(pipe._device.index, pipe.num_experts, pipe.world,
-                                 table.default_idx, list(table.bms), list(table.params_buf),
-                                 list(table.meta_buf), list(table.adtab_buf))
+                if rocm:
+                    picker = _hip_picker.HipPicker(pipe, table)
+                else:
+                    picker = factory(pipe._device.index, pipe.num_experts, pipe.world,
+                                     table.default_idx, list(table.bms), list(table.params_buf),
+                                     list(table.meta_buf), list(table.adtab_buf))
         slots[idx] = slot = _Slot(loaded, table, pipe._stream, picker, *_request_buffers(pipe))
     slot.step, slot.gen, slot.ready_gen = step, pipe._gen + 1, -1
     slot.tokens, slot.guard, slot.ref_bm = tokens, guard, -1 if block is None else block
