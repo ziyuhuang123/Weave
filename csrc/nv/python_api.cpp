@@ -21,7 +21,7 @@
 #include "apis/sm90_mega.hpp"
 #include "apis/mega_mhc.hpp"
 #include "apis/mega_gate.hpp"
-#include "apis/host_fast.hpp"
+#include "../common/host_fast.hpp"
 #include "jit/compile_only.hpp"
 
 #ifndef TORCH_EXTENSION_NAME

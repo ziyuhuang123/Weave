@@ -26,6 +26,20 @@ pip install --no-build-isolation .
 WEAVE_SKIP_CUDA_BUILD=1 pip install --no-build-isolation .
 ```
 
+在 gfx942 EP8 上试用 HIP 选参器和主机端缓存时，先安装 ROCm 版 PyTorch、
+hipcc 和 C++17 编译器，再从干净的源码目录构建。
+
+```bash
+WEAVE_TARGET=rocm WEAVE_SKIP_CUDA_BUILD=1 WEAVE_BUILD_HIP_PICKER=1 \
+  WEAVE_BUILD_HIP_HOSTFAST=1 pip install --no-build-isolation .
+```
+
+主机缓存使用 PyTorch 自带的 pybind11 头文件。ROCm 安装包包含此扩展时，
+运行时可在两次更新之间复用选参结果。构建时省略 `WEAVE_BUILD_HIP_HOSTFAST`
+即可保留 Python 记账路径。自动调用 HIP 选参器还依赖
+[#601](https://github.com/ziyuhuang123/Weave/pull/601) 的运行时接入。
+同时安装这两项改动后，请在导入前另设 `WEAVE_HIP_PICKER=1`。
+
 ## 基础检查
 
 ```bash

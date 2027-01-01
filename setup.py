@@ -32,6 +32,7 @@ def _env_flag(*names: str) -> bool:
 # Either spelling counts: an explicit WEAVE_SKIP_CUDA_BUILD=0 must not mask a
 # DG_SKIP_CUDA_BUILD=1 that the caller also set.
 WEAVE_BUILD_HIP_PICKER = _env_flag("WEAVE_BUILD_HIP_PICKER")
+WEAVE_BUILD_HIP_HOSTFAST = _env_flag("WEAVE_BUILD_HIP_HOSTFAST")
 WEAVE_SKIP_CUDA_BUILD = _env_flag("WEAVE_SKIP_CUDA_BUILD", "DG_SKIP_CUDA_BUILD")
 WEAVE_TARGET = (os.getenv("WEAVE_TARGET", "auto").strip().lower() or "auto")
 WEAVE_USE_LOCAL_VERSION = os.getenv("WEAVE_USE_LOCAL_VERSION", "0").strip().lower() in ("1", "true", "yes")
@@ -212,6 +213,25 @@ def _make_hip_picker_extension():
     )
 
 
+def _make_hip_hostfast_extension():
+    # Optional host-only scalar cache. Neither the HIP picker nor metadata
+    # generation should require importing torch or building CUDA objects.
+    from importlib.util import find_spec
+
+    spec = find_spec("torch")
+    root = Path(spec.origin).parent / "include" if spec and spec.origin else None
+    if root is None or not (root / "pybind11" / "pybind11.h").is_file():
+        raise RuntimeError("WEAVE_BUILD_HIP_HOSTFAST=1 requires torch's pybind11 headers")
+    return setuptools.Extension(
+        name="weave_moe._hip_hostfast",
+        sources=["csrc/amd/host_fast_native.cpp"],
+        depends=["csrc/common/host_fast.hpp"],
+        include_dirs=[str(root)],
+        extra_compile_args=["-O3", "-std=c++17", "-fvisibility=hidden", "-ffp-contract=off", "-fno-fast-math"],
+        language="c++",
+    )
+
+
 def get_ext_modules():
     target = _resolved_target()
     # The conflict check must run for EVERY command (sdist/egg_info included), not only
@@ -222,13 +242,18 @@ def get_ext_modules():
         raise RuntimeError(
             "conflicting build config: WEAVE_TARGET=cuda with SKIP_CUDA_BUILD"
         )
+    if WEAVE_BUILD_HIP_HOSTFAST and not WEAVE_BUILD_HIP_PICKER:
+        raise RuntimeError("WEAVE_BUILD_HIP_HOSTFAST=1 requires WEAVE_BUILD_HIP_PICKER=1")
     if not _is_binary_build_cmd():
         return []
     if WEAVE_BUILD_HIP_PICKER:
         if target == "cuda" or (target == "auto" and not WEAVE_SKIP_CUDA_BUILD
                                 and _torch_flavour() == "cuda"):
             raise RuntimeError("the HIP picker requires an AMD build")
-        return [_make_hip_picker_extension()]
+        modules = [_make_hip_picker_extension()]
+        if WEAVE_BUILD_HIP_HOSTFAST:
+            modules.append(_make_hip_hostfast_extension())
+        return modules
     if not _should_build_cuda_ext():
         if not WEAVE_SKIP_CUDA_BUILD and target == "auto" and _torch_flavour() not in ("cuda", "rocm"):
             raise RuntimeError(
@@ -439,6 +464,8 @@ class CustomBuildPy(build_py):
         # Avoid deleting anything in a user-supplied build directory.
         package = Path(self.build_lib) / "weave_moe"
         if package.resolve() != (Path(current_dir) / "weave_moe").resolve():
+            if not WEAVE_BUILD_HIP_HOSTFAST and any(package.glob("_hip_hostfast.*so")):
+                raise RuntimeError(f"stale _hip_hostfast extension in {package}, use a fresh build directory")
             conflict = "_C" if WEAVE_BUILD_HIP_PICKER else "_hip_routing_native"
             if any(package.glob(conflict + ".*so")):
                 raise RuntimeError(
