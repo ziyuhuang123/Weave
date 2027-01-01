@@ -4,6 +4,8 @@ from __future__ import annotations
 import os
 from typing import Any, Dict, List, Optional, Tuple
 
+from ._ep8_ipc_arena import _rebind_ep8_output
+
 
 class _RuntimeExec:
     @staticmethod
@@ -308,14 +310,27 @@ class _RuntimeExec:
                int(self.buffer.x_sf.data_ptr()), int(self.buffer.topk_idx.data_ptr()),
                int(self.buffer.topk_weights.data_ptr()), self._weight_key)
         if key != self._ctx_key:
-            self._ctx = self.bench.allocate_ep8_general(
-                torch=torch, dist=self.dist, abi=self.abi, ep8_overlap_abi=self.ep8_overlap_abi,
-                ipc_arena=self.arena, rank=self.rank, world=self.world,
-                t_local=tokens, capacity=capacity, spec=self.spec, device=self.buffer.device,
-                ck_b=ck_b, ck_b_scale=ck_b_scale, ck_w2=ck_w2, ck_w2_scale=ck_w2_scale,
-                x_fp8=self.buffer.x, x_scale=self.buffer.x_sf,
-                ids=self.buffer.topk_idx, weights=self.buffer.topk_weights,
-                expert_map=self.expert_map, block_m=16, gemm_width=128, final_output=y)
+            previous_key = self._ctx_key
+            rebound = (
+                tokens is not None and tokens > 0
+                and previous_key is not None and self._ctx is not None
+                and key[:2] == previous_key[:2]
+                and key[3:] == previous_key[3:]
+                and _rebind_ep8_output(self._ctx, y, self.ep8_overlap_abi)
+            )
+            if not rebound:
+                self._ctx = self.bench.allocate_ep8_general(
+                    torch=torch, dist=self.dist, abi=self.abi,
+                    ep8_overlap_abi=self.ep8_overlap_abi,
+                    ipc_arena=self.arena, rank=self.rank, world=self.world,
+                    t_local=tokens, capacity=capacity, spec=self.spec,
+                    device=self.buffer.device,
+                    ck_b=ck_b, ck_b_scale=ck_b_scale,
+                    ck_w2=ck_w2, ck_w2_scale=ck_w2_scale,
+                    x_fp8=self.buffer.x, x_scale=self.buffer.x_sf,
+                    ids=self.buffer.topk_idx, weights=self.buffer.topk_weights,
+                    expert_map=self.expert_map, block_m=16, gemm_width=128,
+                    final_output=y)
             self._ctx_key = key
             self._last_kernarg_state = None
         # Selection identity is globally agreed, never based on local tensor pointers.
