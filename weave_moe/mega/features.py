@@ -90,26 +90,24 @@ def _extract_routing_vec_fallback(sym_buffer, num_tokens: int,
     if flat.dtype != torch.int64:
         flat = flat.to(torch.int64)
 
-    idx = (flat + 1).clamp(0, num_experts)
-    valid = (flat >= 0) & (flat < num_experts)
-    hist_pad = torch.zeros(num_experts + 1, dtype=torch.int32, device=dev)
-    hist_pad.scatter_add_(0, idx, valid.to(torch.int32))
-    hist_local = hist_pad[1:]
-    out_vec[:num_experts].copy_(hist_local)
+    # Invalid IDs contribute zero while every scatter index stays in range.
+    safe = flat.clamp(0, num_experts - 1)
+    valid = flat.eq(safe)
+    weights = valid.to(out_vec.dtype)
+    out_vec[:num_experts].scatter_add_(0, safe, weights)
 
     if world > 1:
-        rmask = torch.ones(world, dtype=torch.int32, device=dev)
-        rmask[rank] = 0
-        r_local = hist_local.view(world, epr).sum(dim=1, dtype=torch.int32) * rmask
-        out_vec[num_experts:num_experts + world].copy_(r_local)
-
-        ti_i64 = ti if ti.dtype == torch.int64 else ti.to(torch.int64)
-        valid_2d = (ti_i64 >= 0) & (ti_i64 < num_experts)
-        dst = torch.where(valid_2d, ti_i64 // epr, torch.full_like(ti_i64, -1))
-        ranks = torch.arange(world, dtype=torch.int64, device=dev)
-        ranks[rank] = -2
-        u_local = (dst.unsqueeze(-1) == ranks.view(1, 1, world)).any(dim=1).sum(dim=0, dtype=torch.int32)
-        out_vec[num_experts + world:num_experts + 2 * world].copy_(u_local)
+        # One count per token and owner yields both the assignment total and
+        # the number of unique remote transfers. Avoid the [T, K, W] mask.
+        owners = safe.view(ti.shape) // epr
+        counts = torch.zeros((ti.shape[0], world), dtype=out_vec.dtype, device=dev)
+        counts.scatter_add_(1, owners, weights.view(ti.shape))
+        counts[:, rank].zero_()
+        torch.sum(counts, dim=0, dtype=out_vec.dtype,
+                  out=out_vec[num_experts:num_experts + world])
+        counts.clamp_(max=1)
+        torch.sum(counts, dim=0, dtype=out_vec.dtype,
+                  out=out_vec[num_experts + world:num_experts + 2 * world])
 
 
 def extract_routing_vec(sym_buffer, num_tokens: int,
