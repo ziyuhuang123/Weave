@@ -83,15 +83,25 @@ class _RuntimeExec:
 
         build_err = None
         if not agreed:
-            # Exchanged generations invalidate every rank's entries together.
-            self._artifact_cache.clear()
-            self._entry_cache.clear()
-            if getattr(self, "_published", None) is not None:
-                self._published.clear()
-            if getattr(self, "_published_prebuilt", None) is not None:
-                self._published_prebuilt.clear()
-            if getattr(self, "_fast_entry_cache", None) is not None:
-                self._fast_entry_cache.clear()
+            # Building B for the first time does not invalidate an already
+            # verified A. Decide from collective 1, never a rank-local hit.
+            cold_variant = (key[0] == "manual" and uneven_layout is None and not lockstep
+                            and len({s[4] for s in states}) == 1
+                            and all(s[1] is None for s in states))
+            if cold_variant:
+                self._artifact_cache.pop(key, None)
+                if published is not None:
+                    published.pop(key, None)
+            else:
+                # A disagreement or generation change still invalidates all ranks.
+                self._artifact_cache.clear()
+                self._entry_cache.clear()
+                if published is not None:
+                    published.clear()
+                if getattr(self, "_published_prebuilt", None) is not None:
+                    self._published_prebuilt.clear()
+                if getattr(self, "_fast_entry_cache", None) is not None:
+                    self._fast_entry_cache.clear()
             if key[0] == "profile":
                 build_err = ("AMD EP8 profile artifact is missing or inconsistent across ranks: "
                              f"{key[1]}::{key[2]}")

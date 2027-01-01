@@ -239,6 +239,56 @@ def test_launcher_code_object_is_hashed_once_not_once_per_launch(ep8, monkeypatc
     assert rt.pool.bytes_hashed == first_size + co.stat().st_size
 
 
+@pytest.mark.parametrize("peer_state", ["missing", "different_generation", "present"])
+def test_building_second_variant_keeps_first_only_on_unanimous_miss(
+        ep8, monkeypatch, tmp_path, peer_state):
+    rt, y, l1, l2, _, first = _runtime(ep8, monkeypatch, tmp_path)
+    rt._published = {}
+    rt._published_prebuilt = {}
+    rt._fast_entry_cache = {}
+    rt._lockstep_verify = False
+    a, b = _Selection(), _Selection(variant="new")
+    path = tmp_path / "second.co"
+    path.write_bytes(b"second variant")
+    second = dict(first, co=str(path), co_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    builds = []
+
+    def resolve(model, env):
+        if not env:
+            return dict(first)
+        if not builds:
+            raise RuntimeError("variant is not published")
+        return dict(second)
+
+    def ensure(model, env, *, name):
+        builds.append(name)
+
+    original_gather = rt.dist.all_gather_object
+
+    def gather(out, value, group=None):
+        original_gather(out, value, group=group)
+        if rt.dist.gathers == 4:
+            peer = list(out[-1])
+            if peer_state == "different_generation":
+                peer[4] += 1
+            if peer_state == "present":
+                peer[1] = second["co_sha256"]
+            out[-1] = tuple(peer)
+
+    monkeypatch.setattr(b.config, "to_env_dict", lambda: {"WEAVE_V_HEAD": "8"})
+    monkeypatch.setattr(rt.registry, "resolve_manual", resolve)
+    monkeypatch.setattr(rt.registry, "ensure", ensure, raising=False)
+    monkeypatch.setattr(rt.dist, "all_gather_object", gather)
+    assert rt.prepare(y, l1, l2, a) == first
+    assert rt.prepare(y, l1, l2, b) == second
+    assert builds == ["new"]
+    assert rt.dist.gathers == 6
+    assert rt.prepare(y, l1, l2, a) == first
+    assert rt.dist.gathers == (6 if peer_state == "missing" else 9)
+    assert rt.bench.zero_calls == 3
+    assert rt.pool.kernarg_calls == 3
+
+
 def test_stale_artifact_sha_is_still_rejected(ep8, monkeypatch, tmp_path):
     rt, y, l1, l2, co, artifact = _runtime(ep8, monkeypatch, tmp_path)
     sel = _Selection()
