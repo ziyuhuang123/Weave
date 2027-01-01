@@ -215,11 +215,16 @@ class _RuntimeExec:
                          int(buf.topk_idx.data_ptr()), int(buf.topk_weights.data_ptr())) == f_buf_ptrs
                     and int(f_l1w.data_ptr()) == f_l1w_ptr and int(f_l1s.data_ptr()) == f_l1s_ptr
                     and int(f_l2w.data_ptr()) == f_l2w_ptr and int(f_l2s.data_ptr()) == f_l2s_ptr
-                    and (self.trust_weight_generation or (
-                        not f_l1w.is_inference() and not f_l1s.is_inference()
-                        and not f_l2w.is_inference() and not f_l2s.is_inference()
-                        and int(f_l1w._version) == f_l1w_ver and int(f_l1s._version) == f_l1s_ver
-                        and int(f_l2w._version) == f_l2w_ver and int(f_l2s._version) == f_l2s_ver))):
+                    # Match _tensor_generation for mixed regular/inference pairs.
+                    # Only inference tensors (saved as -1) lack a version counter.
+                    and (f_l1w_ver == -1 and self.trust_weight_generation
+                         if f_l1w.is_inference() else int(f_l1w._version) == f_l1w_ver)
+                    and (f_l1s_ver == -1 and self.trust_weight_generation
+                         if f_l1s.is_inference() else int(f_l1s._version) == f_l1s_ver)
+                    and (f_l2w_ver == -1 and self.trust_weight_generation
+                         if f_l2w.is_inference() else int(f_l2w._version) == f_l2w_ver)
+                    and (f_l2s_ver == -1 and self.trust_weight_generation
+                         if f_l2s.is_inference() else int(f_l2s._version) == f_l2s_ver)):
                 self._run_zero_sync()
                 return self._artifact
         # The snapshot describes the live entry, context and kernarg together.
