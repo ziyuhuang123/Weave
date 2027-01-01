@@ -112,6 +112,11 @@ def _cpp_default_block_m(mma: str, kb: str, E: int, K: int, W: int,
 class PeriodicEngine:
     """Per-process periodic batched selector engine (weak-keyed by buffer, GC-safe)."""
 
+    @classmethod
+    def from_startup_env(cls, env):
+        return cls(cuda_picker=getattr(env, "cuda_picker", False),
+                   hip_picker=getattr(env, "hip_picker", False))
+
     def __init__(self, *, cuda_picker=False, hip_picker=False):
         self._device_picker = cuda_picker or hip_picker
         self._cuda_picker = cuda_picker
