@@ -462,6 +462,51 @@ def test_sparse_decode_only_on_non_adaptive_hwmodel_default():
     assert periodic._hwmodel_has_adaptive_default(types.SimpleNamespace(hwmodel=None)) is True
 
 
+def test_h20_cold_decode_conserves_rows_with_per_expert_remainder(monkeypatch):
+    """S=127 must pass all 1016 rows to selection, not floor to 3 rows/expert (768)."""
+    import types
+
+    doc = hm.load_deploy_doc("sm90_nvidia_h20_78sm_ep8", "fp8xfp8")
+    variants = hm.variants_from_doc(doc)
+    cfg = object()
+    loaded = types.SimpleNamespace(hwmodel={"variants": variants}, variant_list=(cfg,))
+    seen = []
+
+    def capture_select_vec(_loaded, vec, E, W, global_tokens, cap):
+        seen.append(list(vec))
+        return 0, 1.0, "captured"
+
+    monkeypatch.setattr(periodic, "_select_vec", capture_select_vec)
+    res = periodic.PeriodicEngine()._synthetic(loaded, 127, 256, 8, 8, 0)
+
+    assert res[0] is cfg and len(seen) == 1
+    hist, r_in, u_in = periodic._sparse_uniform_vec(127, 256, 8, 8)
+    assert seen[0] == hist + r_in + u_in
+    assert sum(seen[0][:256]) == 127 * 8
+    assert all(0 < u < r for u, r in zip(u_in, r_in))
+    # Exact divisibility does not imply that every assignment needs a
+    # distinct token transfer. Price unique owners on both sides of the boundary.
+    periodic.PeriodicEngine()._synthetic(loaded, 128, 256, 8, 8, 0)
+    assert sum(seen[1][:256]) == 1024
+    assert seen[1][256:264] == [112] * 8
+    assert all(0 < u < 112 for u in seen[1][264:])
+
+
+def test_b200_adaptive_cold_sparse_decode_stays_default(monkeypatch):
+    """The remainder fix must not make adaptive sparse decode override the host default."""
+    import types
+
+    _doc, _hp, _hw, variants = _load()
+    loaded = types.SimpleNamespace(hwmodel={"variants": variants}, variant_list=(None,))
+
+    def unexpected_select_vec(*args):
+        raise AssertionError("adaptive sparse decode must not select a variant")
+
+    monkeypatch.setattr(periodic, "_select_vec", unexpected_select_vec)
+    res = periodic.PeriodicEngine()._synthetic(loaded, 16, 256, 8, 4, 0)
+    assert res[:2] == (None, "hwmodel")
+
+
 if __name__ == "__main__":
     for fn in [test_select_from_vec_deterministic, test_guard_keeps_default_on_small_gain,
                test_unseen_shape_no_calibration, test_periodic_dispatch_hwmodel_source,

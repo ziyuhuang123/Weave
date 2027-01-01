@@ -125,10 +125,10 @@ def _hwmodel_has_adaptive_default(loaded) -> bool:
 
 def _sparse_uniform_vec(global_tokens: int, E: int, K: int, W: int
                         ) -> Tuple[List[int], List[int], List[int]]:
-    """Expected routing vector under uniform routing when ``0 < global_tokens * K < E``.
+    """Expected routing vector for cold decode under uniform routing.
 
-    Conserves total rows ``S * K`` across ranks, sets each rank's active expert count to
-    the exact binomial expectation ``epr * (1 - (1 - K/E)^S)``, and computes ``u_in`` via
+    Conserves total rows ``S * K`` across ranks, rounds the expected number of active
+    experts ``epr * (1 - (1 - K/E)^S)`` per rank, and computes ``u_in`` via
     the exact hypergeometric rank-hit probability ``1 - C(E - epr, K) / C(E, K)``.
     Deterministic across all ranks with zero collective traffic.
     """
