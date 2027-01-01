@@ -222,7 +222,10 @@ class _RuntimeExec:
                         and int(f_l2w._version) == f_l2w_ver and int(f_l2s._version) == f_l2s_ver))):
                 self._run_zero_sync()
                 return self._artifact
-            self._fast_prepare_state = None
+        # The snapshot describes the live entry, context and kernarg together.
+        # A prebuilt, uneven or lockstep call skips the guard above and can
+        # replace those objects. Retire the snapshot before any full prepare.
+        self._fast_prepare_state = None
 
         import torch
 
