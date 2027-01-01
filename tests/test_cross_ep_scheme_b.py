@@ -470,6 +470,8 @@ def test_tau_us_marks_only_the_v2_fp8fp4_compiled_abi(monkeypatch):
 
     monkeypatch.setattr(mhc, "_comm_warps", lambda *args: 0)
     hp = SimpleNamespace(
+        raw_doc={"route_a_swap_ab": True},
+        hw_id="sm100_test",
         precision="fp8xfp4",
         p_peak=1000.0,
         b_mem=4000.0,
@@ -499,3 +501,25 @@ def test_tau_us_marks_only_the_v2_fp8fp4_compiled_abi(monkeypatch):
             assert "UMMA_N_GRANULARITY" not in curve.cfg
         else:
             assert curve.cfg["UMMA_N_GRANULARITY"] == expected
+
+    dims.update(kernel_base="v2", mma_type="fp8xfp4")
+    for hw_id, doc in (("sm100_test", {}), ("sm100_test", {"route_a_swap_ab": False}),
+                       ("other", {"route_a_swap_ab": True})):
+        hp.hw_id, hp.raw_doc = hw_id, doc
+        curve = CaptureCurve()
+        mhc._tau_us(variant, 128, dims, hp, None, curve)
+        assert "UMMA_N_GRANULARITY" not in curve.cfg
+
+
+def test_swapped_geometry_is_explicit_per_calibrated_profile():
+    import pytest
+
+    p = PROFILES / "hwmodel__sm100_nvidia_b200_152sm_ep4__fp8xfp4.json"
+    legacy = json.loads(p.read_bytes())
+    assert "route_a_swap_ab" not in cm.HwParams.from_dict(legacy).to_dict()
+    for flag in (True, False):
+        hp = cm.HwParams.from_dict(dict(legacy, route_a_swap_ab=flag))
+        assert cm.HwParams.from_dict(hp.to_dict()).raw_doc["route_a_swap_ab"] is flag
+    for bad in ("false", 1, None):
+        with pytest.raises(ValueError, match="route_a_swap_ab"):
+            cm.HwParams.from_dict(dict(legacy, route_a_swap_ab=bad))
