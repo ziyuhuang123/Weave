@@ -428,3 +428,84 @@ def test_gemmcurve_no_builtin_float_sum_version_drift():
         and node.func.id == "sum"
     ]
     assert sum_calls == [], f"builtin sum() breaks Python 3.10 vs 3.12+ 0-bit parity at lines {sum_calls}"
+
+
+def _m2_cfg(m2=None, stages=4):
+    cfg = {
+        "BM": 240, "BN": 128, "BK": 128, "MAIN_STAGES": stages,
+        "EPI_M": 24, "EPI_STAGES": 2,
+    }
+    if m2 is not None:
+        cfg["EPI_M2"] = m2
+    return cfg
+
+
+def _m2_curve(m2, i_hot):
+    return {
+        "cfg": _m2_cfg(m2),
+        "tau_task_us": 10.0,
+        "single_tile": {"i_hot": i_hot, "i_min": i_hot / 2.0, "d_cold": 0.1},
+    }
+
+
+@pytest.mark.parametrize("query_stages", (4, 0))
+def test_epi_m2_mismatch_rejects_exact_partial_and_single_tile_fallback(query_stages):
+    s24 = _m2_curve(24, 5.0)
+    curve = gc.GemmCurve(_make_curve_doc({"bm240s24": s24}, l2_bytes=0))
+
+    mismatch = _m2_cfg(8, query_stages)
+    assert curve._lookup(mismatch) is None
+    price = curve.tau(mismatch, p_peak_tflops=2500., b_mem_gbps=6000.,
+                      b_epi_gbps=6000., b_w=.5, b_a=1., b_o=2.)
+    assert price.source == "route_a_first_principles"
+    assert curve.single_tile_params(mismatch) is None
+    assert curve.single_tile_lut(mismatch) is None
+
+    # Qualified matches and legacy unqualified requests retain their old behavior.
+    assert curve._lookup(_m2_cfg(24, query_stages)) is s24
+    plain = _m2_cfg(None, query_stages)
+    assert curve._lookup(plain) is s24
+    assert curve.single_tile_params(plain)["i_hot"] == 5.0
+
+
+@pytest.mark.parametrize("query_stages", (4, 0))
+def test_epi_m2_legacy_fallback_requires_no_colliding_measured_conflict(query_stages):
+    legacy = _m2_curve(None, 3.0)
+    legacy_only = gc.GemmCurve(_make_curve_doc({"legacy": legacy}, l2_bytes=0))
+    query = _m2_cfg(8, query_stages)
+    assert legacy_only._lookup(query) is legacy
+    assert legacy_only.single_tile_params(query)["i_hot"] == 3.0
+
+    s24 = _m2_curve(24, 5.0)
+    for entries in ((("legacy", legacy), ("s24", s24)),
+                    (("s24", s24), ("legacy", legacy))):
+        curve = gc.GemmCurve(_make_curve_doc(dict(entries), l2_bytes=0))
+        assert curve._lookup(query) is None
+        assert curve.single_tile_params(query) is None
+        assert curve.single_tile_lut(query) is None
+
+        # A request that does not pin EPI_M2 keeps the original first-entry collision rule.
+        plain = _m2_cfg(None, query_stages)
+        assert curve._lookup(plain) is entries[0][1]
+        # The explicitly requested, measured EPI_M2=24 body remains available.
+        assert curve._lookup(_m2_cfg(24, query_stages)) is s24
+
+
+def test_compiled_default_neither_shadows_legacy_nor_loses_host_path():
+    legacy = _m2_curve(None, 3.0)
+    default = _m2_curve(24, 99.0)
+    default["shape_adaptive_bm"] = True
+    default["tau_by_bm"] = {"240": {"tau_task_us": 12.5}}
+
+    curve = gc.GemmCurve(
+        _make_curve_doc({"compiled_default": default, "legacy": legacy}, l2_bytes=0))
+    query = _m2_cfg(8, 0)
+    assert curve._lookup(query) is legacy
+    assert curve.single_tile_params(query)["i_hot"] == 3.0
+    assert curve.host_bm_tau(240) == 12.5
+
+    default_only = gc.GemmCurve(
+        _make_curve_doc({"compiled_default": default}, l2_bytes=0))
+    assert default_only._lookup(query) is None
+    assert default_only.single_tile_params(query) is None
+    assert default_only.host_bm_tau(240) == 12.5
