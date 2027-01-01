@@ -205,6 +205,11 @@ def rank_coeffs(v: Variant, dims: Dict[str, Any], hp: HwParams,
         t_head_fixed += hp.t_split_us
     elif hp.family == "hopper" and unified_tile and not split:
         t_head_fixed += hp.t_fused_us
+    # The two-layer mixed-BM path has its own dispatch prologue. Do not
+    # charge that setup to the equal-tile or compiled-default kernels.
+    if hp.family == "hopper" and unified_tile and split and hp.split_dispatch_setup_us:
+        key = f"w{warps}" + ("_dedup" if dedup else "")
+        t_head_fixed += hp.split_dispatch_setup_us.get(key, 0.0)
     return dict(
         tau=tau, alpha_wave=hp.alpha_wave, wpass_us=wpass_us, rho0=hp.rho0,
         kappa_l2_bytes=hp.kappa_l2 * hp.l2_capacity(hw),
