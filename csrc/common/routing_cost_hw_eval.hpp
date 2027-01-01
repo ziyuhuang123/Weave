@@ -1,5 +1,11 @@
 #pragma once
 // FixedBM hardware-model evaluators; included by routing_cost_core.hpp.
+#if defined(__CUDACC__)
+#define WEAVE_COST_HD __host__ __device__
+#else
+#define WEAVE_COST_HD
+#endif
+
 static constexpr int kHwCoeffStride = 24, kHwMetaStride = 10;
 static constexpr int kHwTileLutLen = 256;
 static constexpr int kHwAdLutLo = 16;
@@ -10,7 +16,7 @@ static constexpr int32_t kHwFlagHostBm = 1 << 2, kHwFlagPerExpert = 1 << 3;
 static constexpr int32_t kHwFlagAdditiveReload = 1 << 4, kHwFlagUnifiedTile = 1 << 5;
 static constexpr int32_t kHwFlagSymEpiOverlap = 1 << 6, kHwFlagHostBmCold = 1 << 7;
 // Shape-adaptive BLOCK_M choice, in exact host-evaluation order.
-static inline int hw_host_block_m(double mean_rows, int epr) {
+WEAVE_COST_HD static inline int hw_host_block_m(double mean_rows, int epr) {
     const double exp = mean_rows;
     const double covered = exp + (exp >= 240.0 ? 3.0 : 1.0) * std::sqrt(exp);
     int block_m = exp <= 10.0 ? 16 : 32;
@@ -26,7 +32,7 @@ static inline int hw_host_block_m(double mean_rows, int epr) {
     }
     return block_m;
 }
-static inline int hw_bm_column(const int32_t* bms, int n_bm, int bm) {
+WEAVE_COST_HD static inline int hw_bm_column(const int32_t* bms, int n_bm, int bm) {
     int best = 0;
     for (int i = 0; i < n_bm; ++i)
         if (bms[i] <= bm) best = i;
@@ -44,10 +50,10 @@ struct WeaveSelectionTerms {
     double margin = std::numeric_limits<double>::infinity();
     WeaveCostTerms terms;
 };
-static inline bool weave_is_pow2(int b) {
+WEAVE_COST_HD static inline bool weave_is_pow2(int b) {
     return b > 0 and (static_cast<uint32_t>(b) & (static_cast<uint32_t>(b) - 1u)) == 0u;
 }
-static inline unsigned weave_ctz_u32(uint32_t v) {
+WEAVE_COST_HD static inline unsigned weave_ctz_u32(uint32_t v) {
     unsigned s = 0u;
     while ((v & 1u) == 0u) {
         v >>= 1u;
@@ -64,7 +70,7 @@ struct WeaveEvalLutCache {
         int32_t ad_off = 0, slot = 0;
         int32_t bm1 = 0, bm2 = 0;
         int32_t n1 = 0, n2 = 0;
-        bool operator==(const Key& o) const {
+        WEAVE_COST_HD bool operator==(const Key& o) const {
             return kind == o.kind and ad_off == o.ad_off and slot == o.slot
                    and bm1 == o.bm1 and bm2 == o.bm2 and n1 == o.n1 and n2 == o.n2;
         }
@@ -76,7 +82,7 @@ struct WeaveEvalLutCache {
     };
     int count = 0;
     Entry entries[kMaxEntries]{};
-    inline bool lookup(const Key& k, int rank, double& out, int& slot_idx) const {
+    WEAVE_COST_HD inline bool lookup(const Key& k, int rank, double& out, int& slot_idx) const {
         slot_idx = -1;
         if (rank < 0 or rank >= kMaxRanks) return false;
         const uint64_t bit = 1ull << static_cast<unsigned>(rank);
@@ -92,7 +98,7 @@ struct WeaveEvalLutCache {
         }
         return false;
     }
-    inline void store(const Key& k, int rank, double val, int slot_idx) {
+    WEAVE_COST_HD inline void store(const Key& k, int rank, double val, int slot_idx) {
         if (rank < 0 or rank >= kMaxRanks) return;
         int idx = slot_idx;
         if (idx < 0) {
@@ -106,7 +112,7 @@ struct WeaveEvalLutCache {
     }
 };
 // FixedBM per-rank timeline, preserving the Python operation order exactly.
-static inline WeaveCostTerms weave_eval_hw_row_terms(
+WEAVE_COST_HD static inline WeaveCostTerms weave_eval_hw_row_terms(
         const double* p, const int32_t* m, const double* adtab, const int32_t* bms,
         int n_bm, const int64_t* row, const int64_t* hist, int hist_epr,
         WeaveEvalLutCache* lut_cache = nullptr, int rank_idx = -1) {
@@ -371,6 +377,68 @@ static inline void weave_assert_strict_rows(int row_stride, int n_bm) {
     WEAVE_COST_ASSERT(n_bm >= 0);
     WEAVE_COST_ASSERT(row_stride == 18 + n_bm);
 }
+// Feed candidates in table order on both host and device. Equal times retain
+// the first candidate. The guard can change the winner, never the order statistics.
+struct WeaveHwSelectionReducer {
+    int best_idx = 0, ref_idx = -1;
+    double best_us = std::numeric_limits<double>::infinity();
+    double ref_us = std::numeric_limits<double>::infinity();
+    double min1 = std::numeric_limits<double>::infinity();
+    double min2 = std::numeric_limits<double>::infinity();
+    WeaveCostTerms best_terms{}, ref_terms{};
+
+    template <bool WithTerms>
+    WEAVE_COST_HD void add_variant(
+            int v, int bm1_val, double worst,
+            const WeaveCostTerms& worst_terms,
+            int default_idx, int default_block_m) {
+        if (worst < best_us) {
+            best_us = worst;
+            best_idx = v;
+            if constexpr (WithTerms) best_terms = worst_terms;
+        }
+        if (default_idx >= 0) {
+            if (v == default_idx and worst < ref_us) {
+                ref_us = worst;
+                ref_idx = v;
+                if constexpr (WithTerms) ref_terms = worst_terms;
+            }
+        } else if (default_block_m > 0 and bm1_val == default_block_m and worst < ref_us) {
+            ref_us = worst;
+            ref_idx = v;
+            if constexpr (WithTerms) ref_terms = worst_terms;
+        }
+        if (worst < min1) {
+            min2 = min1;
+            min1 = worst;
+        } else if (worst < min2) {
+            min2 = worst;
+        }
+    }
+
+    template <bool WithTerms>
+    WEAVE_COST_HD WeaveSelectionTerms finish(
+            int num_variants, double guard_residual) {
+        if (guard_residual > 0.0 and ref_idx >= 0 and best_idx != ref_idx and ref_us > 0.0) {
+            if (best_us > ref_us * (1.0 - guard_residual)) {
+                best_idx = ref_idx;
+                best_us = ref_us;
+                if constexpr (WithTerms) best_terms = ref_terms;
+            }
+        }
+        const double margin = (num_variants > 1)
+            ? (best_us > 0.0 ? (min2 - best_us) / best_us
+                             : std::numeric_limits<double>::infinity())
+            : std::numeric_limits<double>::infinity();
+        WeaveSelectionTerms out;
+        out.index = best_idx;
+        out.us = best_us;
+        out.margin = margin;
+        if constexpr (WithTerms) out.terms = best_terms;
+        return out;
+    }
+};
+
 template <bool WithTerms>
 static WeaveSelectionTerms select_hwmodel_impl(
         const int64_t* feat_rows, int world, int row_stride, int n_bm,
@@ -381,12 +449,7 @@ static WeaveSelectionTerms select_hwmodel_impl(
     WEAVE_COST_ASSERT(num_variants > 0 and world > 0 and n_bm >= 0);
     const int tile_col = 7 + n_bm;
     WEAVE_COST_ASSERT(row_stride > tile_col);
-    int best_idx = 0, ref_idx = -1;
-    double best_us = std::numeric_limits<double>::infinity();
-    double ref_us = std::numeric_limits<double>::infinity();
-    double min1 = std::numeric_limits<double>::infinity();
-    double min2 = std::numeric_limits<double>::infinity();
-    WeaveCostTerms best_terms{}, ref_terms{};
+    WeaveHwSelectionReducer selection;
     WeaveEvalLutCache lut_cache{};
     WeaveEvalLutCache* cache_ptr =
         (hists != nullptr and hist_epr > 0 and world <= WeaveEvalLutCache::kMaxRanks)
@@ -408,33 +471,10 @@ static WeaveSelectionTerms select_hwmodel_impl(
                 if constexpr (WithTerms) worst_terms = t;
             }
         }
-        if (worst < best_us) {
-            best_us = worst; best_idx = v;
-            if constexpr (WithTerms) best_terms = worst_terms;
-        }
-        if (default_idx >= 0) {
-            if (v == default_idx and worst < ref_us) {
-                ref_us = worst; ref_idx = v;
-                if constexpr (WithTerms) ref_terms = worst_terms;
-            }
-        } else if (default_block_m > 0 and bm1_val == default_block_m and worst < ref_us) {
-            ref_us = worst; ref_idx = v;
-            if constexpr (WithTerms) ref_terms = worst_terms;
-        }
-        if (worst < min1) { min2 = min1; min1 = worst; }
-        else if (worst < min2) { min2 = worst; }
+        selection.add_variant<WithTerms>(
+            v, bm1_val, worst, worst_terms, default_idx, default_block_m);
     }
-    if (guard_residual > 0.0 and ref_idx >= 0 and best_idx != ref_idx and ref_us > 0.0) {
-        if (best_us > ref_us * (1.0 - guard_residual)) {
-            best_idx = ref_idx; best_us = ref_us;
-            if constexpr (WithTerms) best_terms = ref_terms;
-        }
-    }
-    const double margin = (num_variants > 1)
-        ? (best_us > 0.0 ? (min2 - best_us) / best_us : std::numeric_limits<double>::infinity())
-        : std::numeric_limits<double>::infinity();
-    WeaveSelectionTerms out;
-    out.index = best_idx; out.us = best_us; out.margin = margin;
-    if constexpr (WithTerms) out.terms = best_terms;
-    return out;
+    return selection.finish<WithTerms>(num_variants, guard_residual);
 }
+
+#undef WEAVE_COST_HD

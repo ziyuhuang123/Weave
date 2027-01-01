@@ -340,6 +340,8 @@ def test_p0_3_sb_table_packs_n_bm_and_never_infers_it(tmp_path):
 def test_p0_3_cpp_plan_accum_publishes_the_full_18_plus_n_bm_layout():
     """Static ABI check: the C++ reducer must mirror features.py column for column."""
     src = (ROOT / "csrc" / "nv" / "apis" / "routing_features.hpp").read_text(encoding="utf-8")
+    assert '#include "../../common/routing_plan.hpp"' in src
+    src += (ROOT / "csrc" / "common" / "routing_plan.hpp").read_text(encoding="utf-8")
     assert "const size_t cols = 18 + n_bm;" in src
     assert "const size_t cols = 8 + n_bm;" not in src
     for needle in ("full_tiers[5]", "full_firsts[5]", "cap_tiers[5]", "cap_firsts[5]",
