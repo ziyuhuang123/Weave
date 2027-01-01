@@ -259,8 +259,10 @@ def variants_roofline(family: str, hw=None, hwp=None, ep: int = 1, row_bytes: in
     if hwp is None:
         model_dims = _b300_ep2_judge_dims(row_bytes, model_dims)
     E = int(model_dims[0]) if model_dims is not None else 0
+    intermediate = int(model_dims[3]) if model_dims is not None else 0
     out = [v for v in out if static_legal(v.env, family, ep, row_bytes=row_bytes,
-                                          mma_type=mma_type, num_experts=E) is None]
+                                          mma_type=mma_type, num_experts=E,
+                                          intermediate_hidden=intermediate) is None]
     if keep:
         out = [v for v in out if v.name in keep]
     by_name: Dict[str, cm.Variant] = {}

@@ -210,7 +210,7 @@ def precompile_mega_moe_variants(sym_buffer: Any,
             _nv._PRECOMPILE_TLS.active = True
             _nv.weave_mega_moe(
                 ys[nt], l1_weights, l2_weights, sym_buffer,
-                config=cfg, num_global_tokens=nt * ep, tokens_uniform=True, **kwargs)
+                mma_type=mode, config=cfg, num_global_tokens=nt * ep, tokens_uniform=True, **kwargs)
         finally:
             # Nested finally restores Python and C++ TLS independently: an exception
             # while restoring one must still restore the other, and an exception

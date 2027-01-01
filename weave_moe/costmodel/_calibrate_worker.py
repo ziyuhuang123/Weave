@@ -178,7 +178,7 @@ def worker(local_rank: int, args):
     legal = []
     for v in variants:
         why = static_legal({**base, **v.env}, fam, ep=world, row_bytes=row_bytes, mma_type=mma,
-                           num_experts=E)
+                           num_experts=E, intermediate_hidden=I)
         if why:
             if rank == 0:
                 print(f"[cm-calib] drop {v.name}: {why}")

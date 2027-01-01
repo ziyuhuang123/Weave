@@ -406,7 +406,8 @@ def _rejected(hw: HardwareFingerprint, dims: Dict[str, Any], loaded: Any) -> Lis
         if v.name in kept:
             continue
         reason = static_legal(v.env, hw.family, int(dims["ep"]), row_bytes=rb,
-                              mma_type=str(dims["mma_type"]), num_experts=int(dims["E"]))
+                              mma_type=str(dims["mma_type"]), num_experts=int(dims["E"]),
+                              intermediate_hidden=int(dims["I"]))
         out.append({"name": v.name, "reason": str(reason or "illegal for this shape")})
     return out
 

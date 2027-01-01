@@ -177,9 +177,10 @@ def filter_legal_variants(variants: Sequence[Variant], dims: Dict[str, Any],
     ep = int(dims.get("ep", 0) or 0)
     rb = act_row_bytes(H, mma)
     E = int(dims.get("E", 0) or 0)
+    intermediate = int(dims.get("I", 0) or 0)
     return [v for v in variants
             if static_legal(v.env, family, ep, row_bytes=rb, mma_type=mma,
-                            num_experts=E) is None]
+                            num_experts=E, intermediate_hidden=intermediate) is None]
 
 _DEFAULT_PREFERRED_CACHE: Dict[Tuple[Any, ...], bool] = {}
 HW_COEFF_STRIDE = 24

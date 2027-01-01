@@ -138,6 +138,9 @@ class PrecompileCoverage(unittest.TestCase):
                 n = mega.precompile_mega_moe_variants(buf, None, None, mma_type="fp8xfp4")
         self.assertGreater(n, 0)
         self.assertEqual(len(calls), n)
+        # Every worker must use the mode that selected its plan, even when an
+        # ambient WEAVE_PRECISION_MODE would otherwise override the buffer.
+        self.assertEqual({kw["mma_type"] for _, kw in calls}, {"fp8xfp4"})
         self.assertEqual([w for w in caught if "precompile" in str(w.message)], [])
         self.assertEqual(guard, [True, False] * n,
                          "each worker must scope the guard to its own thread and restore it")

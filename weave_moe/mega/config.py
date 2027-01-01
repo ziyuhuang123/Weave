@@ -187,7 +187,7 @@ def _parse_gemm_bm_store(val: str) -> Tuple[int, int]:
 
 def static_legal(env: Mapping[str, str], family: str, ep: Optional[int] = None,
                  row_bytes: int = 0, mma_type: str = "",
-                 num_experts: int = 0) -> Optional[str]:
+                 num_experts: int = 0, intermediate_hidden: int = 0) -> Optional[str]:
     """Python mirror of cheap host DG_HOST_ASSERT checks.
 
     Returns a reason string when ``env`` is rejected up front, else ``None``.
@@ -202,6 +202,49 @@ def static_legal(env: Mapping[str, str], family: str, ep: Optional[int] = None,
     scatter_warps = int(env.get("WEAVE_SCATTER_WARPS", "0") or 0)
     mma = _canon_mma_simple(mma_type)
     if family == "blackwell" and mma == "fp8xfp4":
+        # plan_v2.hpp shares M and K across both GEMMs. Empty tuple fields
+        # are positional ("16::256" sets BK, not STORE_BLOCK_M).
+        block_m = block_k = 0
+        stores = []
+        for key in ("WEAVE_GEMM1_CONFIG", "WEAVE_GEMM2_CONFIG"):
+            raw = str(env.get(key, "") or "")
+            if raw in ("", "0", "auto"):
+                continue
+            fields = [0, 0, 0]
+            for idx, token in enumerate(raw.split(":")[:3]):
+                if not token:
+                    continue
+                # Match from_chars rather than accepting '+', whitespace or '_'.
+                digits = token.removeprefix("-")
+                if not (digits.isascii() and digits.isdecimal() and len(digits.lstrip("0")) <= 10):
+                    return f"{key} requires an integer {('BLOCK_M', 'STORE_BLOCK_M', 'BLOCK_K')[idx]}"
+                value = int(digits.lstrip("0") or "0") * (-1 if token.startswith("-") else 1)
+                if not -(1 << 31) <= value < (1 << 31):
+                    return f"{key} field {idx} exceeds the host int range"
+                fields[idx] = value
+            bm, store, bk = fields
+            if bm > 0:
+                # layout/mega_moe_inference.cuh::kCandidateBlockM
+                if bm not in (16, 32, 64, 80, 96, 128, 160, 192, 240, 256):
+                    return f"{key} has unsupported BLOCK_M={bm}"
+                if block_m and bm != block_m:
+                    return "fp8xfp4 requires matching BLOCK_M for both GEMMs"
+                block_m = bm
+            if store > 0:
+                stores.append(store)
+            if bk not in (0, 128, 256):
+                return f"{key} has unsupported BLOCK_K={bk}"
+            if block_k and bk and block_k != bk:
+                return "fp8xfp4 requires matching BLOCK_K for both GEMMs"
+            block_k = bk or block_k
+        # Defaults are legal by construction. Both explicit stores must
+        # divide the resolved warp-group tile, even if only GEMM2 sets M.
+        for store in stores:
+            if store % 8 or (block_m and (block_m // 2) % store):
+                return f"STORE_BLOCK_M={store} must be a multiple of 8 and divide BLOCK_M/2"
+        # FP8 dispatch uses one byte per hidden element. Zero means unknown.
+        if block_k and (row_bytes % block_k or intermediate_hidden % block_k):
+            return f"BLOCK_K={block_k} must divide hidden={row_bytes} and intermediate_hidden={intermediate_hidden}"
         if owner not in (None, "0", "epilogue_only"):
             return "v2 fp8xfp4 scatter is epilogue-owned; comm_only has no queue"
         if staging not in (None, "1", "smem"):
