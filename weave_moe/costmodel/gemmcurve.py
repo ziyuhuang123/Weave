@@ -108,6 +108,23 @@ class GemmCurve:
                 self.by_cfg_full[cfg_key_full(cfg)] = c
                 self.by_partial_full.setdefault(cfg_key_partial_full(cfg), c)
 
+    def _fallback_matches_epi_m2(
+        self, query_cfg: Dict[str, Any], measured_cfg: Dict[str, Any], *, partial: bool
+    ) -> bool:
+        """Allow an unqualified legacy fallback only without a measured EPI_M2 conflict."""
+        if "EPI_M2" not in query_cfg:
+            return True
+        wanted = int(query_cfg["EPI_M2"])
+        if "EPI_M2" in measured_cfg:
+            return int(measured_cfg["EPI_M2"]) == wanted
+
+        key_fn = cfg_key_partial if partial else cfg_key
+        identity = key_fn(measured_cfg)
+        # An older, unqualified record must not hide a known disagreement
+        # for the very same tuple, regardless of JSON insertion order.
+        return not any(key_fn(c["cfg"]) == identity and int(c["cfg"]["EPI_M2"]) != wanted
+                       for c in self.by_cfg_full.values())
+
     def _lookup(self, cfg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """Resolve a compiled GEMM config, preferring the EPI_M2-qualified identity."""
         if "EPI_M2" in cfg:
@@ -116,9 +133,15 @@ class GemmCurve:
                 c = self.by_partial_full.get(cfg_key_partial_full(cfg))
             if c is not None:
                 return c
+
+        partial = int(cfg.get("MAIN_STAGES", 0) or 0) == 0
         c = self.by_cfg.get(cfg_key(cfg))
-        if c is None and int(cfg.get("MAIN_STAGES", 0) or 0) == 0:
+        if c is None and partial:
             c = self.by_partial.get(cfg_key_partial(cfg))
+        if c is None:
+            return None
+        if not self._fallback_matches_epi_m2(cfg, c.get("cfg") or {}, partial=partial):
+            return None
         return c
 
     @staticmethod
@@ -191,10 +214,12 @@ class GemmCurve:
             bm = int(cfg["BM"])
             bk = int(cfg.get("BK", 128))
             es = int(cfg.get("EPI_STAGES", 2))
+            partial = int(cfg.get("MAIN_STAGES", 0) or 0) == 0
             for cand in self.by_cfg.values():
                 cc = cand.get("cfg") or {}
                 if (int(cc.get("BM", -1)) == bm and int(cc.get("BK", 128)) == bk
-                        and int(cc.get("EPI_STAGES", 2)) == es):
+                        and int(cc.get("EPI_STAGES", 2)) == es
+                        and self._fallback_matches_epi_m2(cfg, cc, partial=partial)):
                     c = cand
                     break
         return c
