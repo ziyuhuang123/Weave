@@ -77,8 +77,13 @@ static bool g_hint_warned = false;
 
 // periodic._token_bin: quarter-octave bin, round-half-to-even like Python round().
 static inline int64_t token_bin(double t) {
-    double v = 4.0 * std::log2(std::max(1.0, t));
-    return static_cast<int64_t>(std::nearbyint(v));
+    const double v = 4.0 * std::log2(std::max(1.0, t));
+    // nearbyint follows the caller's rounding mode. Python always rounds ties to even.
+    // v >= 0, so truncation is floor irrespective of the rounding mode.
+    const int64_t n = static_cast<int64_t>(v);
+    const double f = v - static_cast<double>(n);
+    const bool increment = f > 0.5 || (f == 0.5 && (n & 1) != 0);
+    return n + static_cast<int64_t>(increment);
 }
 
 // periodic._token_bucket: fixed decode edges, same float order as Python.
