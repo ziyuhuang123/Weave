@@ -343,10 +343,7 @@ class PeriodicEngine:
                     st.vec_table = cur_table
                     st.vec_guard = cur_guard
                     st.snapshot_payload = (snap_vec, float(st.vec_tokens), int(st.vec_bin))
-                    st.by_bin.clear()
-                    st.by_bin_ver += 1
-                    st.last_tokens = -1.0
-                    st.last_res = None
+                    st.invalidate_decisions()
                     st.used = st.sampled
         elif b.pipeline is not None and b.pipeline._side_inflight:
             b.pipeline.wait_if_side_inflight()

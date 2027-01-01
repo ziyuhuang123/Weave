@@ -337,6 +337,17 @@ class _Site:
     by_bin_ver: int = 0
     decode_ver: int = 0
 
+    def invalidate_decisions(self) -> None:
+        """Retire both sets of decisions derived from the previous routing sample."""
+        self.by_bin.clear()
+        self.by_bin_ver += 1
+        # Decode scales the most recent prefill histogram. The native mirror
+        # also needs its table replaced on the next hostfast sync.
+        self.decode.clear()
+        self.decode_ver += 1
+        self.last_tokens = -1.0
+        self.last_res = None
+
     @property
     def frozen_vec(self) -> Optional[Tuple[int, ...]]:
         if self._frozen_vec is None and self.vec is not None:
