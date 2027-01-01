@@ -161,7 +161,8 @@ class _RuntimeExec:
 
     def _run_zero_sync(self) -> None:
         """Reset per-step sync state using batch C++ hipMemsetAsync when available."""
-        barrier_reset = os.environ.get("WEAVE_AMD_PREPARE_BARRIER", "1") not in ("", "0")
+        barrier_reset = (not getattr(self, "_stream_reset", False) or
+                         os.environ.get("WEAVE_AMD_PREPARE_BARRIER", "0") not in ("", "0"))
         entry = self._entry
         ctx = self._ctx
         zero_fn = None
@@ -186,6 +187,12 @@ class _RuntimeExec:
                 ctx["zero_sync_only"](in_stream=True, zero_fn=zero_fn)
             else:
                 ctx["zero_sync_only"](in_stream=True)
+            # The first collective drains the previous launch on every rank.
+            # The second orders peer writes after ALL local clears. A single
+            # incoming fence lets an early sender race another rank's reset.
+            # Both operations enqueue dependencies on the current HIP stream.
+            self.dist.all_reduce(self._barrier_token, op=self.dist.ReduceOp.SUM,
+                                 group=self.group)
 
     def prepare(self, y, l1_weights, l2_weights, selection, artifact=None, local_error=None,
                 *, uneven_total=None):

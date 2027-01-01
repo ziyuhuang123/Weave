@@ -37,6 +37,7 @@ KEEP_TESTS = {
     "test_precompile_coverage.py", "test_stage_inputs_dispatch.py",
     "test_b3v2_v2_knob_contracts.py", "test_amd_ep8_co_registry.py",
     "test_amd_ep8_timer.py", "test_amd_ep8_host_caching.py",
+    "test_amd_stream_reset.py",
     "test_amd_ep8_repo_runtime.py", "test_amd_knob_build_matrix.py",
     "test_sglang_backend_adapter.py", "test_astra_r2_regressions.py",
     "test_astra_r4_regressions.py", "test_astra_r6_regressions.py",
