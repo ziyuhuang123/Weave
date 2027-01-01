@@ -507,6 +507,91 @@ def test_b200_adaptive_cold_sparse_decode_stays_default(monkeypatch):
     assert res[:2] == (None, "hwmodel")
 
 
+def _hopper_mixed_dedup_case():
+    hw_id = "sm90_nvidia_h20_78sm_ep8"
+    doc = hm.load_deploy_doc(hw_id, "fp8xfp8", kernel_base="v1")
+    assert doc is not None
+    hp = hm.HwParams.from_dict(doc)
+    hw = cm.find_hw_profile(hw_id)
+    dims = dict(E=256, K=8, H=2048, I=512, mma_type="fp8xfp8", ep=8)
+    candidates = [v for v in hm.variants_from_doc(doc)
+                  if v.name == "h16x32+comm+dw8"]
+    assert len(candidates) == 1
+    return hp, hw, candidates[0], dims
+
+
+def test_dispatch_setup_mixed_hopper_w8_dedup_and_nonnegative():
+    import dataclasses
+    from weave_moe.costmodel._model_rank_coeffs import rank_coeffs
+    hp, hw, v, dims = _hopper_mixed_dedup_case()
+    empty_hp = dataclasses.replace(hp, split_dispatch_setup_us={})
+    base = rank_coeffs(v, dims, empty_hp, hw)
+    costs = {"w4": 1.0, "w4_dedup": 2.0, "w8": 4.0, "w8_dedup": 8.0}
+    calibrated = rank_coeffs(
+        v, dims, dataclasses.replace(hp, split_dispatch_setup_us=costs), hw)
+    assert calibrated["t_head_fixed"] == base["t_head_fixed"] + 8.0
+    import pytest
+    for invalid in ({"w8_dedup": -8.0}, {"w4": math.inf}, {"w8": math.nan}, {"w2": 1.}, {"w8": True}):
+        with pytest.raises(ValueError, match="split_dispatch_setup_us"):
+            dataclasses.replace(hp, split_dispatch_setup_us=invalid)
+    assert hm.HwParams.from_dict(dataclasses.replace(hp, split_dispatch_setup_us=costs).to_dict()).split_dispatch_setup_us == costs
+    assert rank_coeffs(v, dims, dataclasses.replace(hp, split_dispatch_setup_us={"w8": 4.0}), hw) == base
+
+
+def test_dispatch_setup_explicit_overrides_select_effective_key():
+    import dataclasses
+    from weave_moe.costmodel._model_rank_coeffs import rank_coeffs
+    hp, hw, v, dims = _hopper_mixed_dedup_case()
+    empty_hp = dataclasses.replace(hp, split_dispatch_setup_us={})
+    costs = {"w4": 1.0, "w4_dedup": 2.0, "w8": 4.0, "w8_dedup": 8.0}
+    from weave_moe.costmodel._model_hwparams import _comm_warps, _effective_dedup
+    cases = (
+        ({"WEAVE_DEDUP_MODE": "0"}, 8, "w8"),
+        ({"WEAVE_DISPATCH_WARPS": "4"}, 4, "w4_dedup"),
+        ({"WEAVE_DISPATCH_WARPS": "4", "WEAVE_DEDUP_MODE": "0"}, 4, "w4"),
+    )
+    for extra, warps, key in cases:
+        variant = dataclasses.replace(v, env=dict(v.env, **extra))
+        dedup = 0.0 if extra.get("WEAVE_DEDUP_MODE") == "0" else 1.0
+        assert _comm_warps(variant, dims, hp) == warps
+        assert _effective_dedup(variant, dims, hp) == dedup
+        base = rank_coeffs(variant, dims, empty_hp, hw)["t_head_fixed"]
+        got = rank_coeffs(
+            variant, dims, dataclasses.replace(hp, split_dispatch_setup_us=costs), hw)
+        assert got["t_head_fixed"] == base + costs[key]
+
+
+def test_dispatch_setup_old_doc_roundtrip_and_rank_coeffs_equivalence():
+    import dataclasses
+    from weave_moe.costmodel._model_rank_coeffs import rank_coeffs
+    hp, hw, v, dims = _hopper_mixed_dedup_case()
+    old_doc = dict(hp.raw_doc)
+    old_doc.pop("split_dispatch_setup_us", None)
+    old_hp = hm.HwParams.from_dict(old_doc)
+    assert old_hp.split_dispatch_setup_us == {}
+    payload = old_hp.to_dict()
+    assert "split_dispatch_setup_us" not in payload
+    restored = hm.HwParams.from_dict(payload)
+    assert restored.split_dispatch_setup_us == {}
+    assert restored.to_dict() == payload
+    assert rank_coeffs(v, dims, old_hp, hw) == rank_coeffs(v, dims, restored, hw)
+
+
+def test_mixed_dispatch_setup_does_not_change_equal_tiles_or_default():
+    import dataclasses
+    from weave_moe.costmodel._model_rank_coeffs import rank_coeffs
+
+    hp, hw, _, dims = _hopper_mixed_dedup_case()
+    base = dataclasses.replace(hp, split_dispatch_setup_us={})
+    adjusted = dataclasses.replace(base, split_dispatch_setup_us={
+        "w4": 1.0, "w4_dedup": 2.0, "w8": 4.0, "w8_dedup": 8.0,
+    })
+    variants = [v for v in hm.variants_from_doc(hp.raw_doc) if v.block_m == v.bm2()]
+    assert any(not v.env for v in variants) and any(v.env for v in variants)
+    for v in variants:
+        assert rank_coeffs(v, dims, base, hw) == rank_coeffs(v, dims, adjusted, hw)
+
+
 if __name__ == "__main__":
     for fn in [test_select_from_vec_deterministic, test_guard_keeps_default_on_small_gain,
                test_unseen_shape_no_calibration, test_periodic_dispatch_hwmodel_source,
