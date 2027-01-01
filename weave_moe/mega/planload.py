@@ -81,6 +81,33 @@ def costmodel_plan(env, hw: HardwareFingerprint, sym_buffer, mma_type: str, lock
     return loaded
 
 
+def _bind_measured_curve(hp, dims, override_dir):
+    """Read a matching local GEMM probe once for both scoring and rank agreement."""
+    if not override_dir or hp.family not in ("blackwell", "hopper") or hp.layout == "sb":
+        return None
+    import json
+    from pathlib import Path
+    from ..costmodel import gemmcurve
+    from ..costmodel._model_hw_curve import ROUTE_A_ONLY
+
+    if ROUTE_A_ONLY:
+        return None
+    h, i, precision = dims["H"], dims["I"], dims["mma_type"]
+    path = Path(override_dir) / f"gemm__{hp.hw_id}__{h}_{i}_{precision}.json"
+    if not path.is_file():
+        return None
+    # Never reinterpret a probe for another kernel, device, EP or matrix.
+    doc = json.loads(path.read_bytes())
+    curve = gemmcurve.GemmCurve(doc)
+    if ((curve.hw_id, curve.H, curve.I, curve.precision, curve.num_sms)
+            != (hp.hw_id, h, i, precision, hp.num_sms)
+            or doc.get("kernel_base", dims["kernel_base"]) != dims["kernel_base"]
+            or doc.get("ep", dims["ep"]) != dims["ep"]):
+        raise ValueError("GEMM probe identity does not match the hardware plan")
+    hp._measured_curve = curve
+    return doc
+
+
 def hwmodel_plan(env, hw: HardwareFingerprint, sym_buffer, mma_type: str, kb: str, lock, cache
                  ) -> Tuple[Optional[Any], Optional[Dict[str, Any]]]:
     """Build a hardware-model plan (no per-model calibration) for this shape.
@@ -145,12 +172,14 @@ def hwmodel_plan(env, hw: HardwareFingerprint, sym_buffer, mma_type: str, kb: st
                 prof = costmodel.OpProfile(hw.hw_id, dict(dims), {}, variants, {})
                 doc_path = hwmodel.deploy_doc_path(hw.hw_id, mma_type, override_dir=env.costmodel_dir,
                                                    kernel_base=kb)
+                probe = _bind_measured_curve(hp, dims, env.costmodel_dir)
                 table = hwmodel.pack_hw_table(hp, l0, variants, dims)
                 vmap = {v.name: v for v in variants}
                 ordered = [vmap[str(n)] for n in table.names] if hasattr(table, "names") else list(variants)
                 from ..costmodel import gemmcurve as _gc
-                curve_docs = [_gc.curve_doc(str(doc.get("hw_id", hw.hw_id) or hw.hw_id),
-                                            H, I, mma_type)]
+                if probe is None:
+                    probe = _gc.curve_doc(str(doc.get("hw_id", hw.hw_id) or hw.hw_id), H, I, mma_type)
+                curve_docs = [probe]
                 digest = agreement.hwmodel_plan_digest(
                     hw_id=hw.hw_id, lag=env.effective_lag, dims=dims, doc=doc, l0=l0,
                     curve_docs=curve_docs,

@@ -17,6 +17,52 @@ HW_ID = "sm100_nvidia_b200_152sm_ep4"
 PREC = "fp8xfp4"
 
 
+def test_measured_override_is_bound_to_one_plan_and_its_digest(tmp_path):
+    import json
+    from threading import Lock
+    from types import SimpleNamespace
+
+    from weave_moe.costmodel import _model_hw_curve
+    from weave_moe.mega.planload import hwmodel_plan
+
+    hw = SimpleNamespace(hw_id=HW_ID, family="blackwell", ep=4)
+    buf = SimpleNamespace(num_experts=256, num_topk=8, hidden=2048, intermediate_hidden=512)
+    env = SimpleNamespace(costmodel_dir=str(tmp_path), effective_lag=12)
+    file = tmp_path / f"gemm__{HW_ID}__2048_512_{PREC}.json"
+    doc = dict(schema="weave_gemm_probe/v1", hw_id=HW_ID, precision=PREC,
+               H=2048, I=512, num_sms=152, kernel_base="v2", curves={})
+
+    def load():
+        plan, _ = hwmodel_plan(env, hw, buf, PREC, "v2", Lock(), {})
+        assert plan is not None
+        return plan
+
+    def curve(plan):
+        h = plan.hwmodel
+        return _model_hw_curve._curve_for(h["dims"], h["hp"], h["hw"])
+
+    original = load()
+    file.write_text(json.dumps(doc))
+    first = load()
+    assert curve(first).doc == doc
+    assert "_measured_curve" not in first.hwmodel["hp"].__dataclass_fields__
+    assert first.digest != original.digest
+    file.write_text(json.dumps(dict(doc, measurement="new")))
+    second = load()
+    assert curve(first).doc == doc
+    assert curve(second).doc["measurement"] == "new"
+    assert second.digest != first.digest
+    file.unlink()
+    assert load().digest == original.digest
+    assert curve(original).doc != doc
+
+    for invalid in (dict(kernel_base="v1"), dict(H=4096), dict(hw_id="other"),
+                    dict(num_sms=110), dict(precision="bf16")):
+        file.write_text(json.dumps(dict(doc, **invalid)))
+        plan, _ = hwmodel_plan(env, hw, buf, PREC, "v2", Lock(), {})
+        assert plan is None
+
+
 def _load():
     doc = hm.load_deploy_doc(HW_ID, PREC)
     assert doc is not None, "deployment hwmodel doc missing"
