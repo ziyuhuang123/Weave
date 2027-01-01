@@ -199,6 +199,32 @@ class AMDCoRegistry(_build_ops._AMDCoBuild):
             raise RuntimeError("missing required AMD EP8 build sources: " + ", ".join(missing))
 
         include_dirs = self._include_dirs(paths)
+        # Only share lookups within this scan. A new key (including the
+        # post-build check) must see added headers and working-tree edits.
+        candidates: Dict[Path, Optional[Path]] = {}
+        shared: Dict[str, Optional[Path]] = {}
+
+        def probe(path: Path) -> Optional[Path]:
+            if path not in candidates:
+                candidates[path] = _absolute(path) if path.is_file() else None
+            return candidates[path]
+
+        def resolve_include(parent: Path, include: str) -> Optional[Path]:
+            # The source-local directory has priority even for a spelling
+            # already found (or missed) on the shared include path.
+            local = probe(parent / include)
+            if local is not None:
+                return local
+            if include not in shared:
+                for directory in include_dirs:
+                    path = probe(directory / include)
+                    if path is not None:
+                        shared[include] = path
+                        break
+                else:
+                    shared[include] = None
+            return shared[include]
+
         pending = [self.ep8 / "megamoe_amd_ep8.hip"]
         while pending:
             source = pending.pop()
@@ -207,9 +233,7 @@ class AMDCoRegistry(_build_ops._AMDCoBuild):
             except OSError as exc:
                 raise RuntimeError(f"cannot read AMD EP8 source {source}: {exc}") from exc
             for include in _INCLUDE_RE.findall(text):
-                candidates = [source.parent / include]
-                candidates.extend(directory / include for directory in include_dirs)
-                resolved = next((_absolute(candidate) for candidate in candidates if candidate.is_file()), None)
+                resolved = resolve_include(source.parent, include)
                 if resolved is not None and resolved not in files:
                     files[resolved] = resolved
                     pending.append(resolved)

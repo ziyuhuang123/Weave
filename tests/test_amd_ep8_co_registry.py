@@ -6,6 +6,7 @@ import json
 import subprocess
 import sys
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -348,3 +349,120 @@ def test_bundled_mi308x_profile_detected_as_portable_not_local_co(tmp_path: Path
         "method": {"amd_artifacts": {"auto": {"co": "/abs/path/P.co"}}}
     }), encoding="utf-8")
     assert mod.AMDEP8Runtime._profile_has_variant_artifact(str(local_prof), "auto") is True
+
+
+def test_source_sha256_cached_lookup_matches_include_semantics(
+    fake_registry, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    registry, _, env = fake_registry
+    include_dir = registry.ep8 / "include"
+    monkeypatch.setattr(registry, "_include_dirs", lambda paths: [include_dir])
+
+    main = registry.ep8 / "megamoe_amd_ep8.hip"
+    main.write_text(
+        '#include "config.hpp"\n'
+        '#include "branch.hpp"\n'
+        '#include "branch.hpp"\n',
+        encoding="utf-8",
+    )
+
+    main_config = registry.ep8 / "config.hpp"
+    include_config = include_dir / "config.hpp"
+    branch = include_dir / "branch.hpp"
+    shared = include_dir / "shared.hpp"
+    main_config.write_text("#define CONFIG main\n", encoding="utf-8")
+    include_config.write_text("#define CONFIG include\n", encoding="utf-8")
+    branch.write_text(
+        '#include "config.hpp"\n'
+        '#include "shared.hpp"\n'
+        '#include "../include/shared.hpp"\n',
+        encoding="utf-8",
+    )
+    shared.write_text("#define SHARED 1\n", encoding="utf-8")
+
+    csrc = registry._csrc_amd()
+    expected_paths = [
+        main,
+        registry.ep8 / "build_one.sh",
+        registry.ep8 / "build_runtime.sh",
+        csrc / "host_launcher.cpp",
+        csrc / "ipc_driver.cpp",
+        registry.amd / "tools" / "relax_amdgpu_inline_branches_v1.py",
+        registry.amd / "tools" / "audit_isa.py",
+        main_config,
+        include_config,
+        branch,
+        shared,
+    ]
+    expected = {
+        str(path.resolve(strict=False)): amd_co.sha256_file(path)
+        for path in expected_paths
+    }
+
+    assert registry._source_sha256(registry._paths(env)) == expected
+
+
+def test_source_sha256_lookup_count_and_per_call_invalidation(
+    fake_registry, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    registry, _, env = fake_registry
+    include_dir = registry.ep8 / "include"
+    monkeypatch.setattr(registry, "_include_dirs", lambda paths: [include_dir])
+
+    main = registry.ep8 / "megamoe_amd_ep8.hip"
+    main.write_text(
+        '#include "branch.hpp"\n'
+        '#include "branch.hpp"\n'
+        '#include "missing.hpp"\n'
+        '#include "missing.hpp"\n',
+        encoding="utf-8",
+    )
+    branch = include_dir / "branch.hpp"
+    branch.write_text(
+        '#include "leaf.hpp"\n'
+        '#include "leaf.hpp"\n'
+        '#include "missing.hpp"\n'
+        '#include "missing.hpp"\n',
+        encoding="utf-8",
+    )
+    leaf = include_dir / "leaf.hpp"
+    leaf.write_text("#define LEAF 1\n", encoding="utf-8")
+    missing = include_dir / "missing.hpp"
+
+    paths = registry._paths(env)
+    leaf_key = str(leaf.resolve(strict=False))
+    missing_key = str(missing.resolve(strict=False))
+    watched = {"branch.hpp", "leaf.hpp", "missing.hpp"}
+    stat_calls = Counter()
+    resolve_calls = Counter()
+    original_is_file = Path.is_file
+    original_absolute = amd_co._absolute
+
+    def counted_is_file(path: Path) -> bool:
+        if path.name in watched:
+            stat_calls[path] += 1
+        return original_is_file(path)
+
+    def counted_absolute(path: Path, base=None) -> Path:
+        if path.name in watched:
+            resolve_calls[path] += 1
+        return original_absolute(path, base)
+
+    monkeypatch.setattr(Path, "is_file", counted_is_file)
+    monkeypatch.setattr(amd_co, "_absolute", counted_absolute)
+
+    first = registry._source_sha256(paths)
+
+    # The uncached loop performs 14 stat calls and 4 canonicalizations here.
+    assert (sum(stat_calls.values()), sum(resolve_calls.values())) == (5, 2)
+    assert missing_key not in first
+    original_leaf_sha = first[leaf_key]
+
+    # Negative lookups and hashes must not survive into the next call.
+    missing.write_text("#define NOW_PRESENT 1\n", encoding="utf-8")
+    leaf.write_text("#define LEAF 2\n", encoding="utf-8")
+    second = registry._source_sha256(paths)
+
+    assert second[missing_key] == amd_co.sha256_file(missing)
+    assert second[leaf_key] == amd_co.sha256_file(leaf)
+    assert second[leaf_key] != original_leaf_sha
