@@ -483,3 +483,40 @@ def test_validation_error_invalidates_fast_prepare_state(ep8, monkeypatch, tmp_p
     with pytest.raises(RuntimeError, match="launch rejected"):
         rt.prepare(bad_y, l1, l2, sel, artifact=dict(artifact))
     assert rt._fast_prepare_state is None
+
+
+def test_output_only_detour_reuses_an_abi_aware_context(ep8, monkeypatch, tmp_path):
+    rt, y, l1, l2, artifact = _fast_runtime(ep8, monkeypatch, tmp_path)
+    sel = _FastSelection(config=_Config("default"))
+    other = _Tensor((8, 2048), y.dtype, y.device, 8008)
+    allocate = rt.bench.allocate_ep8_general
+
+    @dataclass(frozen=True)
+    class Output:
+        final_output: int
+
+        def pack(self):
+            return self.final_output.to_bytes(8, "little")
+
+    def build(**kwargs):
+        ctx = allocate(**kwargs)
+        out = kwargs["final_output"]
+        ov1 = Output(out.data_ptr())
+        ctx.update(t_local=out.size(0), output_storage=out, common_ov1={}, ov1_full=ov1,
+                   non_ipc_zero_tensors=[out], full_kernarg=bytes(792) + ov1.pack(),
+                   extension=types.SimpleNamespace(pack_with_ck=lambda: bytes(792)))
+        return ctx
+
+    rt.ep8_overlap_abi = types.SimpleNamespace(Ov1Extension=Output)
+    monkeypatch.setattr(rt.bench, "allocate_ep8_general", build)
+    rt.prepare(y, l1, l2, sel)
+    original = rt._ctx
+    for out, supplied in [(other, artifact), (y, None), (other, None)]:
+        rt.prepare(out, l1, l2, sel, artifact=supplied)
+        assert rt._ctx is original and original["final_output"] is out
+        assert rt._last_kernarg_state[2] is original["full_kernarg"]
+        assert original["full_kernarg"][-8:] == out.data_ptr().to_bytes(8, "little")
+    assert rt.bench.alloc_calls == 1 and rt.bench.zero_calls == 4
+    l1[0]._version += 1
+    rt.prepare(y, l1, l2, sel)
+    assert rt.bench.alloc_calls == 2

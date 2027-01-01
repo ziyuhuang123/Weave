@@ -2,10 +2,43 @@
 from __future__ import annotations
 
 import ctypes
+from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
 
 from ._ep8_weights_ref import ALIGN_BYTES, ModelSpec, align_up
+
+
+def _rebind_ep8_output(ctx: dict[str, Any], output: Any, abi: Any) -> bool:
+    """Update only the destination of a nonempty EP8 cell, keeping scratch alive."""
+    if not ctx or not ctx.get("t_local") or ctx.get("ov1_full") is None:
+        return False
+    old = ctx["final_output"]
+    if (old is not ctx["output_storage"]
+            or not isinstance(ctx["ov1_full"], abi.Ov1Extension)):
+        return False
+    clear = ctx["non_ipc_zero_tensors"]
+    slots = [i for i, tensor in enumerate(clear) if tensor is old]
+    if not slots:
+        return False
+
+    output_ptr = int(output.data_ptr())
+    ov1 = replace(ctx["ov1_full"], final_output=output_ptr)
+    kernarg = ctx["extension"].pack_with_ck() + ov1.pack()
+    if len(kernarg) != len(ctx["full_kernarg"]):
+        raise RuntimeError("EP8 output rebind changed the kernarg size")
+
+    # Commit only after packing succeeds; zero_full closes over `clear`.
+    for i in slots:
+        clear[i] = output
+    ctx["common_ov1"]["final_output"] = output_ptr
+    ctx.update(
+        final_output=output,
+        output_storage=output,
+        ov1_full=ov1,
+        full_kernarg=kernarg,  # Fresh immutable bytes invalidate _last_kernarg_state.
+    )
+    return True
 
 
 def install_general_ep8_abi(abi: Any, ep8_overlap_abi: Any) -> None:
