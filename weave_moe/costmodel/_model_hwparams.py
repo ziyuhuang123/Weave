@@ -76,6 +76,7 @@ class HwParams:
     raw_doc: Dict[str, Any] = field(default_factory=dict, repr=False, compare=False)
     # Mixed-BM Hopper dispatch cost above t0, keyed by the effective warp count and dedup mode.
     split_dispatch_setup_us: Dict[str, float] = field(default_factory=dict)
+    split_start_weight_passes: float = 0.0
 
     def __post_init__(self) -> None:
         hb = float(self.head_bytes)
@@ -88,6 +89,13 @@ class HwParams:
         if any(type(t) not in (float, int) or not math.isfinite(t) or t < 0 for t in setup.values()):
             raise ValueError("split_dispatch_setup_us values must be finite and nonnegative")
         self.split_dispatch_setup_us = dict(setup)
+        passes = self.split_start_weight_passes
+        if (isinstance(passes, bool) or not isinstance(passes, (int, float))
+                or passes < 0.0 or passes > 2.0 or not math.isfinite(passes)):
+            raise ValueError(
+                "split_start_weight_passes must be finite, nonnegative, <= 2, and not bool"
+            )
+        self.split_start_weight_passes = float(passes)
 
     @property
     def rho_0(self) -> float:
@@ -192,6 +200,8 @@ class HwParams:
             d["t_fused_us"] = self.t_fused_us
         if self.split_dispatch_setup_us:
             d["split_dispatch_setup_us"] = dict(self.split_dispatch_setup_us)
+        if self.split_start_weight_passes:
+            d["split_start_weight_passes"] = self.split_start_weight_passes
         d["split_comp_mult"] = self.split_comp_mult
         if self.t_tail:
             d["t_tail"] = self.t_tail

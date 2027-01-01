@@ -32,6 +32,7 @@ PROFILES = ROOT / "weave_moe" / "costmodel" / "profiles"
 HWPARAMS_FIELDS_DIGEST = "b9eed73859582f7e4fabe245935e7588f1a7521a06a79fecaa7b861bde060d38"
 # The additional dispatch table is empty for every shipped profile. Keep
 # checking the original field stream as well as the complete expanded schema.
+HWPARAMS_WITH_START_PASSES_DIGEST = "64b1908608c8b04fc9ea3df491c0cdd5be65093a2689fa515321d4a86ffe3060"
 HWPARAMS_WITH_SPLIT_SETUP_DIGEST = "8746f51c72b27ddc325ac72fc9fcfca98d911a8ecef79d05c839dcb6126b032f"
 PROFILES_SHA256_DIGEST = "5c949211b29f8699803081a84ce85774f5e252dab2145eacc53b700080792dc9"
 NON_RECALIBRATED_PROFILES_SHA256_DIGEST = "eb85b5c42530cf8e644dfb4f84937967a4bd7b30d54bdc9165aa78bc70b99a94"
@@ -85,21 +86,28 @@ def test_every_shipped_hwparams_doc_matches_frozen_field_snapshot():
     assert docs, "no shipped hwmodel documents found"
     digest = hashlib.sha256()
     expanded = hashlib.sha256()
+    complete = hashlib.sha256()
     for p in docs:
         d = json.loads(p.read_text())
         ours = HwParams.from_dict(d)
         assert ours.split_dispatch_setup_us == {}, p.name
+        assert ours.split_start_weight_passes == 0.0, p.name
         digest.update(p.name.encode())
         expanded.update(p.name.encode())
+        complete.update(p.name.encode())
         for f in HwParams.__dataclass_fields__:
             if f == "raw_doc":
                 continue
             record = f"{f}={getattr(ours, f)!r}\n".encode()
+            complete.update(record)
+            if f == "split_start_weight_passes":
+                continue
             expanded.update(record)
             if f != "split_dispatch_setup_us":
                 digest.update(record)
     assert digest.hexdigest() == HWPARAMS_FIELDS_DIGEST, "HwParams.from_dict fields drifted"
     assert expanded.hexdigest() == HWPARAMS_WITH_SPLIT_SETUP_DIGEST
+    assert complete.hexdigest() == HWPARAMS_WITH_START_PASSES_DIGEST
 
 
 @pytest.mark.parametrize("hwid,doc,ep,kb", [
