@@ -1,6 +1,12 @@
 #pragma once
 
 // Tiered5 CDNA3 evaluators; included by routing_cost_core.hpp.
+#if defined(__HIPCC__)
+#define WEAVE_COST_HD __host__ __device__
+#else
+#define WEAVE_COST_HD
+#endif
+
 static constexpr int kSbCoeffStride = 32;
 static constexpr int kSbMetaStride = 5;
 static constexpr int kSbTierCount = 5;
@@ -8,7 +14,7 @@ static constexpr int kSbAdLutLen = 4 * kSbTierCount;
 static constexpr int32_t kSbFlagAdaptive = 1 << 0;
 static constexpr int32_t kSbFlagOwnerComm = 1 << 1;
 
-static inline double sb_ceil_div(double a, double b) {
+WEAVE_COST_HD static inline double sb_ceil_div(double a, double b) {
     return b > 0.0 ? std::ceil(a / b) : 0.0;
 }
 
@@ -40,7 +46,7 @@ static inline std::tuple<int, int> sb_hot_plan(int hot, bool mode_full) {
     return {k, 0};
 }
 
-static inline WeaveCostTerms weave_eval_sb_row_terms(
+WEAVE_COST_HD static inline WeaveCostTerms weave_eval_sb_row_terms(
         const double* p, const double* adtab, int ad_off, bool adaptive, bool owner_comm,
         double n_act, double rows, double K1, double K2,
         const double* tiers, const double* firsts, double hot,
@@ -129,6 +135,47 @@ static inline WeaveCostTerms weave_eval_sb_row_terms(
     return out;
 }
 
+// Packed per-rank evaluation shared by host and HIP. Adaptive variants always
+// consume the five-tier features rather than fixed-row K1/K2 arithmetic.
+WEAVE_COST_HD static inline WeaveCostTerms weave_eval_sb_packed(
+        const double* p, const int32_t* m, const double* adtab,
+        const int64_t* row, int n_bm, double mean_rows = 0.0) {
+    const int r_col = 2 + n_bm;
+    const int u_col = 3 + n_bm;
+    const int h_col = 4 + n_bm;
+    const int tile_col = 7 + n_bm;
+    const int tier_col = 8 + n_bm;
+    const int first_col = 13 + n_bm;
+    const int c1 = 2 + static_cast<int>(m[0]);
+    const int c2 = 2 + static_cast<int>(m[1]);
+    const int32_t flags = m[2];
+    const int ad_off = static_cast<int>(m[3]);
+    const bool adaptive = (flags & kSbFlagAdaptive) != 0;
+    const bool owner_comm = (flags & kSbFlagOwnerComm) != 0;
+    const double n_act = static_cast<double>(row[0]);
+    const double d_rows = static_cast<double>(row[1]);
+    double K1, K2;
+    double tiers[kSbTierCount] = {0.0, 0.0, 0.0, 0.0, 0.0};
+    double firsts[kSbTierCount] = {0.0, 0.0, 0.0, 0.0, 0.0};
+    if (adaptive) {
+        K1 = static_cast<double>(row[tile_col]);
+        K2 = K1;
+        for (int t = 0; t < kSbTierCount; ++t) {
+            tiers[t] = static_cast<double>(row[tier_col + t]);
+            firsts[t] = static_cast<double>(row[first_col + t]);
+        }
+    } else {
+        K1 = static_cast<double>(row[c1]);
+        K2 = static_cast<double>(row[c2]);
+    }
+    const double d_uin = static_cast<double>(row[u_col]);
+    const double d_hot = static_cast<double>(row[h_col]);
+    const double d_rin = static_cast<double>(row[r_col]);
+    return weave_eval_sb_row_terms(
+        p, adtab, ad_off, adaptive, owner_comm, n_act, d_rows, K1, K2,
+        tiers, firsts, d_hot, d_uin, mean_rows, d_rin);
+}
+
 template <bool WithTerms>
 static WeaveSelectionTerms select_sb_amd_impl(
         const int64_t* feat_rows, int world, int row_stride, int n_bm,
@@ -136,94 +183,33 @@ static WeaveSelectionTerms select_sb_amd_impl(
         int num_variants, int default_idx, int default_block_m,
         double guard_residual) {
     WEAVE_COST_ASSERT(num_variants > 0 and world > 0 and n_bm >= 0);
-    const int r_col = 2 + n_bm;
-    const int u_col = 3 + n_bm;
-    const int h_col = 4 + n_bm;
-    const int tile_col = 7 + n_bm;
-    const int tier_col = 8 + n_bm;
-    const int first_col = 13 + n_bm;
     WEAVE_COST_ASSERT(row_stride == 18 + n_bm);
     double mean_rows = 0.0;
     for (int j = 0; j < world; ++j)
         mean_rows += static_cast<double>(
             feat_rows[static_cast<size_t>(j) * static_cast<size_t>(row_stride) + 1]);
     mean_rows = mean_rows / static_cast<double>(world > 1 ? world : 1);
-    int best_idx = 0, ref_idx = -1;
-    double best_us = std::numeric_limits<double>::infinity();
-    double ref_us = std::numeric_limits<double>::infinity();
-    double min1 = std::numeric_limits<double>::infinity();
-    double min2 = std::numeric_limits<double>::infinity();
-    WeaveCostTerms best_terms{}, ref_terms{};
+    WeaveHwSelectionReducer selection;
     for (int v = 0; v < num_variants; ++v) {
         const double* p = params + static_cast<size_t>(v) * kSbCoeffStride;
         const int32_t* m = meta + kHwMetaHeader + static_cast<size_t>(v) * kSbMetaStride;
-        const int c1 = 2 + static_cast<int>(m[0]);
-        const int c2 = 2 + static_cast<int>(m[1]);
-        const int32_t flags = m[2];
-        const int ad_off = static_cast<int>(m[3]);
         const int bm1_val = static_cast<int>(m[4]);
-        const bool adaptive = (flags & kSbFlagAdaptive) != 0;
-        const bool owner_comm = (flags & kSbFlagOwnerComm) != 0;
         double worst = 0.0;
         WeaveCostTerms worst_terms{};
         for (int j = 0; j < world; ++j) {
             const int64_t* row = feat_rows
                 + static_cast<size_t>(j) * static_cast<size_t>(row_stride);
-            const double n_act = static_cast<double>(row[0]);
-            const double d_rows = static_cast<double>(row[1]);
-            double K1, K2;
-            double tiers[kSbTierCount] = {0.0, 0.0, 0.0, 0.0, 0.0};
-            double firsts[kSbTierCount] = {0.0, 0.0, 0.0, 0.0, 0.0};
-            if (adaptive) {
-                K1 = static_cast<double>(row[tile_col]);
-                K2 = K1;
-                for (int t = 0; t < kSbTierCount; ++t) {
-                    tiers[t] = static_cast<double>(row[tier_col + t]);
-                    firsts[t] = static_cast<double>(row[first_col + t]);
-                }
-            } else {
-                K1 = static_cast<double>(row[c1]);
-                K2 = static_cast<double>(row[c2]);
-            }
-            const double d_uin = static_cast<double>(row[u_col]);
-            const double d_hot = static_cast<double>(row[h_col]);
-            const double d_rin = static_cast<double>(row[r_col]);
-            const WeaveCostTerms t = weave_eval_sb_row_terms(
-                p, adtab, ad_off, adaptive, owner_comm, n_act, d_rows, K1, K2,
-                tiers, firsts, d_hot, d_uin, mean_rows, d_rin);
+            const WeaveCostTerms t = weave_eval_sb_packed(
+                p, m, adtab, row, n_bm, mean_rows);
             if (t.T_rank > worst) {
                 worst = t.T_rank;
                 if constexpr (WithTerms) worst_terms = t;
             }
         }
-        if (worst < best_us) {
-            best_us = worst; best_idx = v;
-            if constexpr (WithTerms) best_terms = worst_terms;
-        }
-        if (default_idx >= 0) {
-            if (v == default_idx and worst < ref_us) {
-                ref_us = worst; ref_idx = v;
-                if constexpr (WithTerms) ref_terms = worst_terms;
-            }
-        } else if (default_block_m > 0 and bm1_val == default_block_m and worst < ref_us) {
-            ref_us = worst; ref_idx = v;
-            if constexpr (WithTerms) ref_terms = worst_terms;
-        }
-        if (worst < min1) { min2 = min1; min1 = worst; }
-        else if (worst < min2) { min2 = worst; }
+        selection.add_variant<WithTerms>(
+            v, bm1_val, worst, worst_terms, default_idx, default_block_m);
     }
-    if (guard_residual > 0.0 and ref_idx >= 0 and best_idx != ref_idx and ref_us > 0.0) {
-        if (best_us > ref_us * (1.0 - guard_residual)) {
-            best_idx = ref_idx; best_us = ref_us;
-            if constexpr (WithTerms) best_terms = ref_terms;
-        }
-    }
-    const double margin = num_variants > 1
-        ? (best_us > 0.0 ? (min2 - best_us) / best_us
-                         : std::numeric_limits<double>::infinity())
-        : std::numeric_limits<double>::infinity();
-    WeaveSelectionTerms out;
-    out.index = best_idx; out.us = best_us; out.margin = margin;
-    if constexpr (WithTerms) out.terms = best_terms;
-    return out;
+    return selection.finish<WithTerms>(num_variants, guard_residual);
 }
+
+#undef WEAVE_COST_HD

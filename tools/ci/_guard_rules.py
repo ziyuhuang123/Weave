@@ -60,6 +60,7 @@ KEEP_TESTS = {
     "test_astra_r6_regressions_part3.py",
     "test_astra_r8_regressions_part2.py",
     "test_astra_r8_regressions_part3.py",
+    "test_hip_routing_picker.py",
     "test_costmodel_amd.py",
     "test_costmodel_fit.py",
     "test_costmodel_variants.py",

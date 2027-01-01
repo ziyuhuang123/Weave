@@ -1,6 +1,6 @@
 #pragma once
 // FixedBM hardware-model evaluators; included by routing_cost_core.hpp.
-#if defined(__CUDACC__)
+#if defined(__CUDACC__) || defined(__HIPCC__)
 #define WEAVE_COST_HD __host__ __device__
 #else
 #define WEAVE_COST_HD
