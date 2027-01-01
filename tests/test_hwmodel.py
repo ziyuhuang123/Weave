@@ -5,6 +5,9 @@ compiled_default guard, the periodic._select_vec dispatch (costmodel vs hwmodel 
 and selection for a repo-external shape with no per-model calibration.
 """
 import math
+from dataclasses import replace
+
+import pytest
 import sys
 from pathlib import Path
 
@@ -606,3 +609,77 @@ if __name__ == "__main__":
                test_generic_deploy_doc_never_steers_another_kernel_base]:
         fn()
         print("PASS", fn.__name__)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [True, False, -0.1, 2.1, float("nan"), float("inf"), float("-inf"), "0.5", None],
+)
+def test_split_start_weight_passes_rejects_invalid(value):
+    hp, _, _, _ = _hopper_mixed_dedup_case()
+    with pytest.raises(ValueError):
+        replace(hp, split_start_weight_passes=value)
+
+
+def test_split_start_weight_passes_serialization():
+    hp, _, _, _ = _hopper_mixed_dedup_case()
+
+    assert hp.split_start_weight_passes == 0.0
+    assert "split_start_weight_passes" not in hp.to_dict()
+
+    configured = replace(hp, split_start_weight_passes=2.0)
+    payload = configured.to_dict()
+    assert payload["split_start_weight_passes"] == 2.0
+    assert type(hp).from_dict(payload).split_start_weight_passes == 2.0
+
+
+def test_split_start_weight_passes_linear_and_capped():
+    from weave_moe.costmodel._model_rank_coeffs import rank_coeffs
+    hp, hw, v, dims = _hopper_mixed_dedup_case()
+
+    linear_hp = replace(hp, split_dispatch_setup_us={"w8_dedup": 1.0}, t_fused_us=100.0, split_start_weight_passes=0.0)
+    linear_base = rank_coeffs(v, dims, linear_hp, hw)
+    linear = rank_coeffs(
+        v, dims, replace(linear_hp, split_start_weight_passes=0.25), hw
+    )
+    increment = linear_base["wpass_us"] * 0.25
+    assert increment < 2.0 * linear_hp.t_fused_us
+    assert linear["t_head_fixed"] - linear_base["t_head_fixed"] == pytest.approx(
+        increment
+    )
+
+    capped_hp = replace(hp, split_dispatch_setup_us={"w8_dedup": 1.0}, t_fused_us=1e-4, split_start_weight_passes=0.0)
+    capped_base = rank_coeffs(v, dims, capped_hp, hw)
+    capped = rank_coeffs(
+        v, dims, replace(capped_hp, split_start_weight_passes=2.0), hw
+    )
+    assert capped_base["wpass_us"] * 2.0 > 2e-4
+    assert capped["t_head_fixed"] - capped_base["t_head_fixed"] == pytest.approx(
+        2e-4
+    )
+
+
+@pytest.mark.parametrize(
+    "case", ["no_setup", "zero_fused", "non_hopper", "equal_bm", "compiled_default"]
+)
+def test_split_start_weight_passes_gating(case):
+    from weave_moe.costmodel._model_rank_coeffs import rank_coeffs
+    hp, hw, v, dims = _hopper_mixed_dedup_case()
+    hp = replace(hp, split_dispatch_setup_us={"w8_dedup": 1.0}, t_fused_us=1.0, split_start_weight_passes=0.0)
+
+    if case == "no_setup":
+        hp = replace(hp, split_dispatch_setup_us={})
+    elif case == "zero_fused":
+        hp = replace(hp, t_fused_us=0.0)
+    elif case == "non_hopper":
+        hp = replace(hp, family="blackwell")
+    elif case == "equal_bm":
+        v = replace(v, block_m=v.bm2())
+    else:
+        v = replace(v, name="compiled_default", env={})
+
+    baseline = rank_coeffs(v, dims, hp, hw)["t_head_fixed"]
+    enabled = rank_coeffs(
+        v, dims, replace(hp, split_start_weight_passes=2.0), hw
+    )["t_head_fixed"]
+    assert enabled == baseline

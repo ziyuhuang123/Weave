@@ -210,6 +210,10 @@ def rank_coeffs(v: Variant, dims: Dict[str, Any], hp: HwParams,
     if hp.family == "hopper" and unified_tile and split and hp.split_dispatch_setup_us:
         key = f"w{warps}" + ("_dedup" if dedup else "")
         t_head_fixed += hp.split_dispatch_setup_us.get(key, 0.0)
+        if hp.split_start_weight_passes > 0.0 and hp.t_fused_us > 0.0:
+            # Bound the empirical start cost by the two fused prologue steps.
+            t_head_fixed += min(wpass_us * hp.split_start_weight_passes,
+                                2.0 * hp.t_fused_us)
     return dict(
         tau=tau, alpha_wave=hp.alpha_wave, wpass_us=wpass_us, rho0=hp.rho0,
         kappa_l2_bytes=hp.kappa_l2 * hp.l2_capacity(hw),
