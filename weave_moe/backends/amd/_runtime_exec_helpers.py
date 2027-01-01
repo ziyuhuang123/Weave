@@ -159,6 +159,25 @@ class _RuntimeExec:
             raise ValueError("AMD EP8 launch requires a runtime selection")
         return tokens
 
+    def _reset_fence(self) -> None:
+        """Match synchronous dist.all_reduce, including versions returning Work."""
+        dist, group, token = self.dist, self.group, self._barrier_token
+        if (isinstance(group, getattr(dist, "ProcessGroup", ()))
+                and hasattr(dist, "AllreduceOptions")):
+            opts = getattr(self, "_reset_opts", None)
+            if opts is None:
+                opts = dist.AllreduceOptions()
+                opts.reduceOp = dist.ReduceOp.SUM
+                # Newer bindings can enqueue the stream dependency directly.
+                if hasattr(opts, "asyncOp"):
+                    opts.asyncOp = False
+                self._reset_opts = opts
+            work = group.allreduce([token], opts)
+            if work is not None:
+                work.wait()
+        else:
+            dist.all_reduce(token, op=dist.ReduceOp.SUM, group=group)
+
     def _run_zero_sync(self) -> None:
         """Reset per-step sync state using batch C++ hipMemsetAsync when available."""
         barrier_reset = (not getattr(self, "_stream_reset", False) or
@@ -181,8 +200,7 @@ class _RuntimeExec:
                 import torch
                 self._barrier_token = torch.zeros((1,), dtype=torch.int32,
                                                   device=self.buffer.device)
-            self.dist.all_reduce(self._barrier_token, op=self.dist.ReduceOp.SUM,
-                                 group=self.group)
+            self._reset_fence()
             if zero_fn is not None:
                 ctx["zero_sync_only"](in_stream=True, zero_fn=zero_fn)
             else:
@@ -191,8 +209,7 @@ class _RuntimeExec:
             # The second orders peer writes after ALL local clears. A single
             # incoming fence lets an early sender race another rank's reset.
             # Both operations enqueue dependencies on the current HIP stream.
-            self.dist.all_reduce(self._barrier_token, op=self.dist.ReduceOp.SUM,
-                                 group=self.group)
+            self._reset_fence()
 
     def prepare(self, y, l1_weights, l2_weights, selection, artifact=None, local_error=None,
                 *, uneven_total=None):
