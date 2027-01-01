@@ -300,6 +300,69 @@ def test_production_published_steady_state_issues_zero_collectives_and_zero_disk
     assert rt.dist.gathers == gathers_dbg + 3
 
 
+def test_profile_retarget_invalidates_cached_artifact(ep8, monkeypatch, tmp_path):
+    rt, y, l1, l2, co_a, artifact_a = _runtime(ep8, monkeypatch, tmp_path)
+
+    co_b = tmp_path / "kernel_b.co"
+    co_b.write_bytes(b"\xb6" * 4096)
+    artifact_b = dict(
+        artifact_a,
+        co=str(co_b),
+        co_sha256=hashlib.sha256(co_b.read_bytes()).hexdigest(),
+    )
+
+    profile = tmp_path / "op.json"
+    rt._lockstep_verify = True
+
+    def publish(artifact):
+        profile.write_text(json.dumps({
+            "method": {"amd_artifacts": {"auto": {"co": artifact["co"]}}}
+        }), encoding="utf-8")
+
+    def resolve_profile(path, variant):
+        rt.registry.profile_calls += 1
+        document = json.loads(Path(path).read_text(encoding="utf-8"))
+        selected_co = document["method"]["amd_artifacts"][variant]["co"]
+        selected = artifact_a if selected_co == str(co_a) else artifact_b
+        return dict(selected)
+
+    monkeypatch.setattr(rt.registry, "resolve_profile", resolve_profile)
+    sel = _Selection(
+        source="costmodel", variant="auto", profile_path=str(profile))
+
+    publish(artifact_a)
+    rt.prepare(y, l1, l2, sel)
+    assert rt.registry.profile_calls == 1
+    assert rt._artifact["co"] == str(co_a)
+
+    # Both code objects remain valid and unchanged; only the profile target changes.
+    publish(artifact_b)
+    rt.prepare(y, l1, l2, sel)
+
+    assert rt.registry.profile_calls == 2
+    assert rt._artifact["co"] == str(co_b)
+    assert rt._artifact["co_sha256"] == artifact_b["co_sha256"]
+
+
+def test_explicit_generation_refreshes_cached_profile_metadata(ep8, monkeypatch, tmp_path):
+    rt, y, l1, l2, co, artifact = _runtime(ep8, monkeypatch, tmp_path)
+    rt._published = {}
+    rt._published_prebuilt = {}
+    rt._fast_entry_cache = {}
+    rt._lockstep_verify = False
+    sel = _Selection(source="costmodel", variant="auto", profile_path=str(tmp_path / "op.json"))
+    profile = Path(sel.profile_path)
+    profile.write_text(json.dumps({"method": {"amd_artifacts": {"auto": {"co": str(co)}}}}))
+    rt.prepare(y, l1, l2, sel)
+    assert rt.registry.profile_calls == 1
+    assert rt._profile_probe_cache and rt._profile_path_cache
+
+    rt.invalidate_artifact_cache()
+    assert not rt._profile_probe_cache and not rt._profile_path_cache
+    rt.prepare(y, l1, l2, sel)
+    assert rt.registry.profile_calls == 2
+
+
 def test_costmodel_profile_json_is_parsed_once_not_once_per_launch(ep8, monkeypatch, tmp_path):
     rt, y, l1, l2, co, artifact = _runtime(ep8, monkeypatch, tmp_path)
     profile = tmp_path / "op.json"
