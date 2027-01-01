@@ -204,3 +204,62 @@ def test_selection(evaluate, tag, shape, monkeypatch):
                 assert torch.equal(times.cpu().view(torch.int64), expected.view(torch.int64)), name
                 assert hist.cpu().tolist() == scaled[:E], name
                 assert rows.cpu().tolist() == reduce_routing_vec(scaled, E, world, tab.bms), name
+
+
+@pytest.mark.parametrize("tag,shape", [("B", (512, 10, 4096, 1024)), ("H", (256, 8, 2048, 512))])
+def test_fixed_cuda_binding(tag, shape):
+    from weave_moe import _C
+    from weave_moe.costmodel import model
+
+    picker = getattr(_C, "_FixedRoutingPicker", None)
+    if picker is None:
+        pytest.skip("set WEAVE_BUILD_CUDA_PICKER=1 and rebuild the extension")
+
+    tab = load_table(tag, shape)
+    device = torch.cuda.current_device()
+    stream = torch.cuda.Stream()
+    e, w = shape[0], tab.world
+    meta = list(tab.meta_buf)
+
+    def prepare(header):
+        return picker(
+            device, e, w, tab.default_idx, list(tab.bms), list(tab.params_buf), header, list(tab.adtab_buf)
+        )
+
+    with torch.cuda.stream(stream):
+        for col, value in [(0, 0), (2, 0), (4, -1), (6, 1), (7, len(tab.adtab_buf)), (8, 257), (12, 0)]:
+            bad = meta.copy()
+            bad[col] = value
+            with pytest.raises(RuntimeError):
+                prepare(bad)
+
+        plan = prepare(meta)
+        vec = torch.zeros(e + 2 * w, dtype=torch.int32, device=device)
+        idx = torch.empty(1, dtype=torch.int32, device=device)
+        times = torch.empty(2, dtype=torch.float64, device=device)
+        for wrong in (vec[:-1], vec.long(), vec.cpu(), torch.empty_like(vec).repeat(2)[::2]):
+            with pytest.raises(RuntimeError):
+                plan.run(wrong, -1, 0.0, 1.0, idx, times)
+        with pytest.raises(RuntimeError):
+            plan.run(vec, -1, 0.0, 1.0, vec[:1], times)
+        for scale in (float("nan"), 0.0, float("inf")):
+            with pytest.raises(RuntimeError):
+                plan.run(vec, -1, 0.0, scale, idx, times)
+        plan.run(vec, 64, 0.1, 0.5, idx, times)
+        graph = torch.cuda.CUDAGraph()
+        with torch.cuda.graph(graph, stream=stream):
+            plan.run(vec, 64, 0.1, 0.5, idx, times)
+        for name, h in histograms(e, w, tab.epr):
+            totals = [sum(h[r * tab.epr : (r + 1) * tab.epr]) for r in range(w)]
+            cpu = torch.tensor(h + totals + totals, dtype=torch.int32, device="cpu")
+            expected = model.select_hw_table_vec(
+                tab, cpu, e, w, default_block_m=64, guard_residual=0.1, scale=0.5
+            )
+            vec.copy_(cpu)
+            graph.replay()
+            assert idx.item() == expected[0], name
+            expected_times = torch.tensor(expected[1:], dtype=torch.float64, device="cpu")
+            assert torch.equal(times.cpu().view(torch.int64), expected_times.view(torch.int64)), name
+
+    with torch.cuda.stream(torch.cuda.Stream()), pytest.raises(RuntimeError, match="creation stream"):
+        plan.run(vec, -1, 0.0, 1.0, idx, times)
