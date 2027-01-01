@@ -169,3 +169,67 @@ def test_empty_cell_keeps_its_backing_storage():
     before = snapshot(ctx)
     assert not _rebind_ep8_output(ctx, FakeOutput(0xC000), ep8_overlap_abi)
     assert_unchanged(ctx, before)
+
+
+def seed_packets(ctx):
+    from weave_moe.backends.amd._ep8_ipc_arena import _output_packets
+    ctx["output_packets"] = _output_packets(
+        ctx["extension"], ctx["extension"].pack_with_ck(), ctx["ov1_full"],
+        ctx["full_kernarg"],
+    )
+
+
+def test_packet_cache_is_bounded_and_preserves_packet_bytes(monkeypatch):
+    import weakref
+
+    ctx = make_context()
+    seed_packets(ctx)
+    old = weakref.ref(ctx["final_output"])
+    initial = ctx["full_kernarg"]
+    original = ctx["ov1_full"]
+    prefix = ctx["extension"].pack_with_ck()
+    with monkeypatch.context() as m:
+        m.setattr(ctx["extension"], "pack_with_ck", lambda: pytest.fail("repacked prefix"))
+        for i in range(3):
+            assert _rebind_ep8_output(ctx, FakeOutput(0xB000 + i * 128), ep8_overlap_abi)
+        assert old() is None
+        with monkeypatch.context() as block:
+            block.setattr(ep8_overlap_abi.Ov1Extension, "pack", lambda _: pytest.fail("repacked"))
+            assert _rebind_ep8_output(ctx, FakeOutput(0xA000), ep8_overlap_abi)
+            assert ctx["full_kernarg"] is initial
+            assert ctx["ov1_full"] is original
+        for i in range(8):
+            assert _rebind_ep8_output(ctx, FakeOutput(0xD000 + i * 128), ep8_overlap_abi)
+            assert len(ctx["output_packets"][4]) == 4
+            assert ctx["full_kernarg"] == prefix + ctx["ov1_full"].pack()
+    assert 0xA000 not in ctx["output_packets"][4]
+
+
+@pytest.mark.parametrize("changed", ["extension", "ov1_full", "full_kernarg"])
+def test_replaced_metadata_disables_packet_reuse(changed):
+    from dataclasses import replace
+
+    ctx = make_context()
+    seed_packets(ctx)
+    if changed == "extension":
+        ctx[changed] = SimpleNamespace(pack_with_ck=lambda: b"x" * 528)
+    elif changed == "ov1_full":
+        ctx[changed] = replace(ctx[changed], hidden=256, n2_blocks=2)
+    else:
+        ctx[changed] = bytes(bytearray(ctx[changed]))
+    assert _rebind_ep8_output(ctx, FakeOutput(0xA000), ep8_overlap_abi)
+    assert ctx["output_packets"] is None
+    assert ctx["full_kernarg"] == ctx["extension"].pack_with_ck() + ctx["ov1_full"].pack()
+
+
+def test_cache_is_unchanged_after_packing_failure(monkeypatch):
+    ctx = make_context()
+    seed_packets(ctx)
+    before = snapshot(ctx)
+    original_entries = dict(ctx["output_packets"][4])
+    monkeypatch.setattr(ep8_overlap_abi.Ov1Extension, "pack", lambda _: b"")
+    with pytest.raises(RuntimeError, match="kernarg size"):
+        _rebind_ep8_output(ctx, FakeOutput(0xF000), ep8_overlap_abi)
+    monkeypatch.undo()
+    assert_unchanged(ctx, before)
+    assert ctx["output_packets"][4] == original_entries
