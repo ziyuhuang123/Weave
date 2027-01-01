@@ -133,8 +133,8 @@ def route_a_tau_us(H: int, I: int, cfg: Dict[str, Any], num_sms: int,
     costs ``max(tensor-core time, memory time)``:
 
     * tensor-core: ``F_task / (P_cluster * util)``, where ``util = BM / (ceil(BM/atom)*atom)``
-      is the UMMA M-atom fill fraction -- the *hardware* reason a 16-row tile cannot reach
-      the peak a 240-row tile reaches, with no per-BM coefficient.
+      is the fill fraction along the tile-height axis. With SwapAB, the two-SM
+      instruction holds M at 256 and maps BLOCK_M to N in multiples of 16.
     * memory: Little's Law caps the achievable streaming bandwidth at
       ``num_sms * MAIN_STAGES * S_stage / L_HBM`` bytes in flight over the HBM latency;
       ``B_eff = min(B_mem, that)``.  Deeper stage rings (larger MAIN_STAGES / BK) buy more
@@ -146,7 +146,7 @@ def route_a_tau_us(H: int, I: int, cfg: Dict[str, Any], num_sms: int,
     bk = max(1, int(cfg["BK"]))
     stages = max(1, int(cfg["MAIN_STAGES"]))
     epi_stages = max(1, int(cfg.get("EPI_STAGES", 2)))
-    atom = UMMA_M_PER_SM * CLUSTER_SIZE
+    atom = 16 if cfg.get("UMMA_N_GRANULARITY") == 16 else UMMA_M_PER_SM * CLUSTER_SIZE
     util = bm / (math.ceil(bm / atom) * atom)
     clusters = max(1, num_sms // CLUSTER_SIZE)
     p_cluster = p_peak_tflops * 1e12 * CLUSTER_SIZE / max(1, num_sms)

@@ -119,6 +119,12 @@ def _tau_us(v: Variant, bm: int, dims: Dict[str, Any], hp: HwParams,
     from . import gemmcurve as gc
     b_w, b_a, b_o = byte_widths(dims.get("mma_type", hp.precision))
     cfg = gemm_cfg_for(v, bm)
+    if dims.get("kernel_base") == "v2" and dims.get("mma_type", hp.precision) == "fp8xfp4":
+        # The SM100 FP8 x FP4 v2 mainloop swaps the operands. Its UMMA M
+        # extent is fixed at 256 and UMMA N follows BLOCK_M in steps of 16.
+        # Only the analytical fallback needs this hint. It is outside the
+        # measured configuration key.
+        cfg = dict(cfg, UMMA_N_GRANULARITY=16)
     entry = curve.tau(cfg, p_peak_tflops=hp.p_peak, b_mem_gbps=hp.b_mem,
                       b_epi_gbps=hp.b_epi, b_w=b_w, b_a=b_a, b_o=b_o)
     return entry.tau_us * hp._eff_for(hp.tc_dw_eff, _comm_warps(v, dims, hp)), entry.source
