@@ -400,5 +400,83 @@ class SelectorTests(unittest.TestCase):
         self.assertFalse(per._routing_vec_equal(t1, t3))
 
 
+class TestDecodeCacheInvalidation(unittest.TestCase):
+    @staticmethod
+    def _choose(loaded, vec, e, w, tokens, cap=0, scale=1.0):
+        vals = vec.tolist() if hasattr(vec, "tolist") else list(vec)
+        idx = int(len(set(vals[:e])) > 1)
+        return idx, float(vals[0]), ("balanced", "skewed")[idx]
+
+    @staticmethod
+    def _prefill(s, buf, count):
+        for _ in range(count):
+            s.select(buf, 256, MMA, site=0, num_global_tokens=2048, defer_sample=True)
+            s.record_sample(buf, 256, site=0)
+
+    @staticmethod
+    def _decode(s, buf):
+        return s.select(buf, 16, MMA, site=0, num_global_tokens=64, defer_sample=True)
+
+    def test_recompute_invalidates_cached_sample_based_decode(self):
+        from unittest import mock
+        from weave_moe.mega import hostfast as hf
+        per = M["periodic"]
+        with tempfile.TemporaryDirectory() as tmp:
+            s = make_selector(write_profile(tmp, make_profile()), lag=1)
+            buf = FakeBuffer(uniform_topk(256), E, 1, 0)
+            cur = [global_routing_vec(feat, [buf] * 4, [256] * 4)]
+            with install(all_reduce=lambda v, op=None, group=None: (
+                    fill_group_sum(v, cur[0], 4, E + 2 * 4))), \
+                    mock.patch.object(per, "_select_vec", side_effect=self._choose), \
+                    mock.patch.object(hf, "_step", None):
+                self._prefill(s, buf, 2)
+                first = self._decode(s, buf)
+                buf.set_topk(skewed_topk(256))
+                cur[0] = global_routing_vec(feat, [buf] * 4, [256] * 4)
+                self._prefill(s, buf, per.RECOMPUTE_N + per.CONSUME_LAG)
+                refreshed = self._decode(s, buf)
+            self.assertEqual(first.variant, "balanced")
+            self.assertEqual(refreshed.variant, "skewed")
+
+    def test_drop_invalidates_python_and_cpp_mirror_decode_cache(self):
+        from unittest import mock
+        from weave_moe.mega import hostfast as hf
+        per = M["periodic"]
+        mirror = {}
+
+        def fake_sync(bid, sid, buf_t, site_t):
+            mirror.clear()
+            mirror.update(dict(site_t[10]))
+
+        def fake_step(bid, sid, nt, g, recompute_n, consume_lag):
+            if 0 <= g <= per.DECODE_GLOBAL_TOKENS:
+                bucket = per._token_bucket(g, E, 1)
+                packed = 1000 + bucket * 1024 + per._token_bin(g)
+                return mirror.get(bucket, mirror.get(packed, -1))
+            return -1
+
+        with tempfile.TemporaryDirectory() as tmp:
+            s = make_selector(write_profile(tmp, make_profile()), lag=1)
+            buf = FakeBuffer(skewed_topk(256), E, 1, 0)
+            glob = global_routing_vec(feat, [buf] * 4, [256] * 4)
+            with install(all_reduce=lambda v, op=None, group=None: (
+                    fill_group_sum(v, glob, 4, E + 2 * 4))), \
+                    mock.patch.object(per, "_select_vec", side_effect=self._choose), \
+                    mock.patch.object(hf, "_step", fake_step), \
+                    mock.patch.object(hf, "_sync", fake_sync), \
+                    mock.patch.object(hf, "_sync_scalars", lambda *a: None), \
+                    mock.patch.object(hf, "_sync_record", lambda *a: None), \
+                    mock.patch.object(hf, "_pull", lambda bid: None):
+                self._prefill(s, buf, 2)
+                sampled = self._decode(s, buf)
+                st = s._periodic._bufs[buf].sites[0]
+                self.assertTrue(st.decode)
+                s._periodic._drop_sample(st)
+                self._prefill(s, buf, 1)
+                after_drop = self._decode(s, buf)
+            self.assertEqual(sampled.variant, "skewed")
+            self.assertEqual(after_drop.variant, "balanced")
+
+
 if __name__ == "__main__":
     unittest.main()

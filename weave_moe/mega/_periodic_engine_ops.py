@@ -72,10 +72,7 @@ def drop_sample(self, st: _Site) -> None:
     st.vec_mv = None
     st.vec_mv_src = None
     st.snapshot_payload = (None, 0.0, -999999)
-    st.by_bin.clear()
-    st.by_bin_ver += 1
-    st.last_tokens = -1.0
-    st.last_res = None
+    st.invalidate_decisions()
 
 
 def synthetic(self, loaded, global_tokens: int, E: int, K: int, W: int,
