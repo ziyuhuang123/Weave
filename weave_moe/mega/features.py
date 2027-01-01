@@ -118,6 +118,16 @@ def extract_routing_vec(sym_buffer, num_tokens: int,
             and getattr(sym_buffer.topk_idx, "is_cuda", False)):
         _CPP_EXTRACT(sym_buffer.topk_idx, int(num_tokens), int(num_experts), int(world), int(rank), out_vec)
         return
+    if (getattr(out_vec, "is_cuda", False)
+            and getattr(sym_buffer.topk_idx, "is_cuda", False)
+            and getattr(getattr(sys.modules.get("torch"), "version", None), "hip", None)):
+        import torch
+        if not torch.cuda.is_current_stream_capturing():
+            backend = _load_sibling("_features_triton")
+            if backend.extract_routing_vec(
+                    sym_buffer.topk_idx, int(num_tokens), int(num_experts),
+                    int(world), int(rank), out_vec):
+                return
     _extract_routing_vec_fallback(sym_buffer, int(num_tokens), int(num_experts), int(world), int(rank), out_vec)
 
 
