@@ -16,6 +16,44 @@ from _costmodel_helpers import (  # noqa: E402
 
 
 class CostModelTests(unittest.TestCase):
+    def _v2(self, g1="0", g2="0"):
+        env = {"WEAVE_GEMM1_CONFIG": g1, "WEAVE_GEMM2_CONFIG": g2}
+        return cfgmod.static_legal(env, "blackwell", row_bytes=4096,
+                                   mma_type="fp8xfp4", intermediate_hidden=768)
+
+    def test_blackwell_v2_candidate_m_and_48(self):
+        for bm in (16, 32, 64, 80, 96, 128, 160, 192, 240, 256, 48):
+            for legs in ((str(bm), "0"), ("0", str(bm))):
+                err = self._v2(*legs)
+                self.assertEqual(err is None, bm != 48, (bm, legs, err))
+
+    def test_blackwell_v2_defaults_and_auto(self):
+        for legs in (("0", "0"), ("", "auto"), ("auto", "64"), ("240", "auto")):
+            self.assertIsNone(self._v2(*legs), legs)
+        self.assertIsNone(cfgmod.static_legal({}, "blackwell", mma_type="fp8xfp4"))
+
+    def test_blackwell_v2_requires_matching_m(self):
+        self.assertIn("matching BLOCK_M", self._v2("64", "128"))
+        self.assertIsNone(self._v2("64", "64"))
+
+    def test_blackwell_v2_accepts_legal_split_store_tiles(self):
+        for legs in (("240:24", "240:8"), ("240:8", "240:24"),
+                     ("96:24", "96"), ("192:32", "192:48")):
+            self.assertIsNone(self._v2(*legs), legs)
+
+    def test_blackwell_v2_rejects_bad_store_tiles(self):
+        for legs in (("80:16", "80"), ("80", "80:16"),
+                     ("96:7", "96"), ("240:16", "240")):
+            self.assertIn("STORE_BLOCK_M", self._v2(*legs))
+
+    def test_blackwell_v2_unknown_m_defers_or_uses_other_leg(self):
+        for legs in ((":24", "0"), ("0", ":24"), (":24", "96"), ("96", ":24")):
+            self.assertIsNone(self._v2(*legs), legs)
+        for legs in ((":24", "80"), ("80", ":24"), (":7", "0"), ("0", ":7")):
+            self.assertIn("STORE_BLOCK_M", self._v2(*legs))
+        for legs in (("x:8", "0"), ("96:invalid", "96"), ("0", "96:1_6")):
+            self.assertIsNotNone(self._v2(*legs))
+
     def test_blackwell_shared_block_k_must_divide_both_gemms(self):
         def check(g1, g2, intermediate=640):
             env = {"WEAVE_GEMM1_CONFIG": g1, "WEAVE_GEMM2_CONFIG": g2}
