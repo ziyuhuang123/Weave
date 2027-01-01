@@ -366,6 +366,36 @@ def _fast_runtime(ep8, monkeypatch, tmp_path):
     return rt, y, l1, l2, artifact
 
 
+def test_hwmodel_metadata_changes_reuse_same_config(ep8, monkeypatch, tmp_path):
+    from dataclasses import replace
+    from weave_moe.costmodel.selector import Selection
+    from weave_moe.mega.config import WeaveConfig
+
+    rt, y, l1, l2, _ = _fast_runtime(ep8, monkeypatch, tmp_path)
+    sel = Selection(config=WeaveConfig(), source="hwmodel", profile_path="h",
+                    variant="v", features_age=1, sample_step=3, predicted_us=100.)
+    rt.prepare(y, l1, l2, sel)
+    original = rt._resolve
+    misses = []
+
+    def resolve(s, *a, **kw):
+        misses.append(s)
+        return original(s, *a, **kw)
+
+    monkeypatch.setattr(rt, "_resolve", resolve)
+    fresh = replace(sel, features_age=0, sample_step=4, predicted_us=81.)
+    rt.prepare(y, l1, l2, fresh)
+    assert not misses
+    assert rt._selection is fresh
+    assert rt.bench.zero_calls == 2
+    for change in (dict(variant="u"), dict(profile_path="h2"),
+                   dict(config=WeaveConfig()), dict(source="explicit")):
+        other = replace(fresh, **change)
+        rt.prepare(y, l1, l2, other)
+        assert misses.pop() is other
+        fresh = other
+
+
 def test_fast_prepare_state_hits_and_invalidates_safely(ep8, monkeypatch, tmp_path):
     """Steady-state fast prepare skips validation/resolve but catches shape/version/inference changes."""
     rt, y, l1, l2, _artifact = _fast_runtime(ep8, monkeypatch, tmp_path)
