@@ -269,16 +269,49 @@ def test_hip_hostfast_wheel_and_import(tmp_path):
         assert any("_hip_routing_native" in name for name in zf.namelist())
         assert any("_hip_hostfast" in name for name in zf.namelist())
         zf.extractall(stage)
+    # Read the platform's actual FE constants. Only the disposable child
+    # process below changes its floating-point environment.
+    subprocess.run(
+        ["g++", "-x", "c++", "-fPIC", "-shared", "-o", "rounding.so", "-"],
+        input="""
+        #include <cfenv>
+        extern "C" int set_mode(int i) {
+            const int modes[] = {FE_TONEAREST, FE_TOWARDZERO, FE_DOWNWARD, FE_UPWARD};
+            return std::fesetround(modes[i]);
+        }
+        """,
+        text=True,
+        cwd=stage,
+        check=True,
+    )
     env = os.environ.copy()
     env.pop("PYTHONPATH", None)
     subprocess.run(
         [
             sys.executable, "-c",
-            "import sys; from weave_moe import _hip_hostfast as m; "
-            "assert 'torch' not in sys.modules; "
-            "m.weave_hostfast_reset(); "
-            "assert m.weave_hostfast_step(7, 1, 16, 128, 16, 1) == -1; "
-            "m.weave_hostfast_drop(7)",
+            """
+import ctypes, math, sys
+from weave_moe import _hip_hostfast as m
+assert "torch" not in sys.modules
+set_mode = ctypes.CDLL("./rounding.so").set_mode
+expected = [round(4 * math.log2(max(t, 1))) for t in range(129)]
+# With E=256 and K=8, decode requests all land in coarse bucket zero.
+# Map each fine-grained split key to a distinct result id.
+site = (0, False, 0., 0, -1, -1, 0, -1., -1, [], [(1000+j, j) for j in range(30)])
+buf = (1, 256, 8, 1024, 8, 0, 0, -1, False, 0, -1, -1, 0, -1,
+       False, False, -1, -1, True, False, 0, True, [])
+for mode in range(4):
+    assert set_mode(mode) == 0
+    m.weave_hostfast_reset()
+    assert m.weave_hostfast_step(7, 1, 16, 128, 16, 1) == -1
+    m.weave_hostfast_sync(7, 1, buf, site)
+    for t, key in enumerate(expected):
+        got = m.weave_hostfast_step(7, 1, t, t, 16, 12)
+        assert got == key, (mode, t, key, got)
+    assert m.weave_hostfast_pull(7)[0] == len(expected)
+    m.weave_hostfast_drop(7)
+    assert not m.weave_hostfast_pull(7)
+""",
         ],
         cwd=stage,
         env=env,
