@@ -72,6 +72,26 @@ def _load():
     return doc, hp, hw, variants
 
 
+def test_route_a_cache_isolates_plan_capacity(monkeypatch):
+    from dataclasses import replace
+
+    from weave_moe.costmodel import _model_hw_curve as curves
+
+    _, hp, hw, _ = _load()
+    monkeypatch.setattr(curves, "_CURVE_CACHE", {})
+    # No measured probe for this synthetic matrix. Simulate several
+    # analytical fits in the same process, under the same device ID.
+    dims = dict(H=5632, I=1536, mma_type=PREC)
+    initial = replace(hp, l2_bytes=32 << 20)
+    more_l2 = replace(initial, l2_bytes=64 << 20)
+    fewer_sms = replace(initial, num_sms=initial.num_sms - 2)
+    first = curves._curve_for(dims, initial, hw)
+    assert first.l2_bytes == initial.l2_bytes
+    assert curves._curve_for(dims, more_l2, hw).l2_bytes == more_l2.l2_bytes
+    assert curves._curve_for(dims, fewer_sms, hw).num_sms == fewer_sms.num_sms
+    assert curves._curve_for(dims, initial, hw) is first
+
+
 def _vec(E, W, per_expert, r_in=None, u_in=None):
     v = [per_expert] * E + [0] * W + [0] * W
     if r_in is not None:

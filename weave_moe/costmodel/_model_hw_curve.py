@@ -108,13 +108,15 @@ def _curve_for(dims: Dict[str, Any], hp: HwParams, hw: HwProfile):
     local = getattr(hp, "_measured_curve", None)
     if local is not None and (local.hw_id, local.H, local.I, local.precision) == key:
         return local
-    cached = _CURVE_CACHE.get(key)
+    # The fallback constructor also depends on the active capacity.
+    # Analytical fits may vary either input under one hardware ID.
+    cache_key = (*key, int(hp.num_sms), int(hp.l2_capacity(hw)))
+    cached = _CURVE_CACHE.get(cache_key)
     if cached is None:
         cached = gc.GemmCurve.load(*key)
         if cached is None:
-            cached = gc.route_a_curve(key[0], key[1], key[2], key[3],
-                                      hp.num_sms, hp.l2_capacity(hw))
-        _CURVE_CACHE[key] = cached
+            cached = gc.route_a_curve(*cache_key)
+        _CURVE_CACHE[cache_key] = cached
     return cached
 
 def _tau_us(v: Variant, bm: int, dims: Dict[str, Any], hp: HwParams,
