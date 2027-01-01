@@ -313,7 +313,7 @@ class _RuntimeExec:
             previous_key = self._ctx_key
             rebound = (
                 tokens is not None and tokens > 0
-                and self._ctx is not None and previous_key is not None
+                and previous_key is not None and self._ctx is not None
                 and key[:2] == previous_key[:2]
                 and key[3:] == previous_key[3:]
                 and _rebind_ep8_output(self._ctx, y, self.ep8_overlap_abi)
