@@ -223,14 +223,18 @@ def _stage_floor(cfg: Dict[str, Any], gk: str, nb: float, C: float,
     return max(0.0, fs[n // 2] if n % 2 else 0.5 * (fs[n // 2 - 1] + fs[n // 2]))
 
 def _big_tier_corr(cfg: Dict[str, Any], gk: str, nb: float, C: float,
-                   e16: float, e32: float, e64: float, alpha: float = 1.0) -> float:
+                   e16: float, e32: float, e64: float, alpha: float = 1.0, *,
+                   mixed_tier_cost: str = "legacy") -> float:
     """Residual per-row efficiency of the 128/256 adaptive tiers relative to a 64-row tile.
 
-    A t-row tile runs t/64 times the mainloop work of a 64-row tile, so its wave time is
-    work-proportional.  The adaptive curve's own big-tier points pin the leftover efficiency
-    ratio: floor-corrected measurement divided by work-scaled prediction under the timeline's
-    own f_wave.  Points whose big tiles carry <50% of the work are dropped (floor-dominated).
+    A t-row tile does t/64 times the work of a 64-row tile. A mixed probe
+    measures the whole stage. Curves marked ``residual_v1`` subtract the 16/32/64-row
+    work after removing the stage floor. Both tile groups use the wave
+    correction for the full probe. Unmarked curves retain the original
+    floor-only estimator because their hardware models were fit with it.
     """
+    if mixed_tier_cost not in ("legacy", "residual_v1"):
+        raise ValueError(f"Unknown mixed_tier_cost: {mixed_tier_cost!r}")
     if e64 <= 0.0:
         return 1.0
     floor = _stage_floor(cfg, gk, nb, C, e16, e32, e64, alpha)
@@ -246,8 +250,12 @@ def _big_tier_corr(cfg: Dict[str, Any], gk: str, nb: float, C: float,
         if big <= 0.0:
             continue
         work = 0.25 * nt[0] + 0.5 * nt[1] + nt[2] + big
-        pred = big * e64 * (nb / C) * _anchor_fw(tiles, nb, C, alpha)
+        fw = _anchor_fw(tiles, nb, C, alpha)
+        pred = big * e64 * (nb / C) * fw
         meas = float(p[gk]) - floor
+        if mixed_tier_cost == "residual_v1":
+            small = (nt[0] * e16 + nt[1] * e32 + nt[2] * e64) * (nb / C)
+            meas -= small * fw
         if pred > 1e-9 and meas > 0.0:
             ratios.append((big / work, meas / pred))
     if not ratios:
@@ -363,7 +371,7 @@ def _curve_tile_times(curve: Dict[str, Any], key: str, stage: str, adaptive: boo
             anb = float(acfg.get(nb_key, default_nb) or default_nb)
             aC = float(acfg.get("num_sms", C) or C)
             corr = _big_tier_corr(acfg, gk, anb, aC, e16 / scale, e32 / scale, e64 / scale,
-                                  hp.alpha_wave)
+                                  hp.alpha_wave, mixed_tier_cost=curve.get("mixed_tier_cost", "legacy"))
         e128 = max(e64, 2.0 * e64 * corr)
         e256 = max(e128, 4.0 * e64 * corr)
         # Work-consistency floor: no tier may be cheaper per row than the measured big-tier

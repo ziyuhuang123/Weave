@@ -26,6 +26,7 @@ KEEP_TESTS = {
     "test_costmodel_golden_0bit.py", "test_costmodel_holdout_gate.py", "test_costmodel.py",
     "test_hwmodel.py", "test_hwmodel_sb_contract.py", "test_schb_physics.py",
     "test_cross_ep_scheme_b.py", "test_shipped_profile_hw_id.py",
+    "test_amd_mixed_tier_cost.py",
     "test_unified_v5_contracts.py", "test_gemmcurve_r30_contracts.py",
     "test_cost_core_include_order.py",
     "test_runtime_selector.py", "test_sm90_global_token_agreement.py",
