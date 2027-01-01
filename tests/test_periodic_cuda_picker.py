@@ -239,3 +239,34 @@ def test_snapshot_picker_is_opt_in():
     assert not capture_startup_env({}).cuda_picker
     assert not capture_startup_env({"WEAVE_CUDA_PICKER": "0"}).cuda_picker
     assert capture_startup_env({"WEAVE_CUDA_PICKER": "1"}).cuda_picker
+
+
+def test_hip_ep8_and_cuda_flags_do_not_cross_enable(monkeypatch):
+    from weave_moe.mega import _hip_picker
+
+    e = fixed_env(monkeypatch)
+    p = e.pipe
+    factory = Mock(return_value=e.picker)
+    monkeypatch.setattr(_hip_picker, "HipPicker", factory)
+    monkeypatch.setattr(_hip_picker, "available", lambda pipe: True)
+    fr.register(p, e.loaded, 1, 10, 64, 0, cuda=False, hip=True)
+    e.factory.assert_not_called()
+    p._torch.version.hip = "7"
+    fr.register(p, e.loaded, 1, 10, 64, 0, hip=True)
+    assert p._fixed_slots == {}
+    p.world = 8
+    e.table.world, e.table.epr = 8, 1
+    fr.register(p, e.loaded, 1, 10, 64, 0, hip=True)
+    assert p._fixed_slots == {}
+    e.table.layout = "tiered5"
+    fr.register(p, e.loaded, 1, 10, 64, 0)
+    factory.assert_not_called()
+    fr.register(p, e.loaded, 1, 10, 64, 0, hip=True)
+    factory.assert_called_once_with(p, e.table)
+    p._gen = p._event_ready_gen = 1
+    p._cpu[35:37] = [24, 32]
+    fr.after_all_reduce(p, p._red)
+    st = NS(idx=1, used=10, sampled=10, tag=(3, 4), vec_table=e.table, vec_guard=0.5)
+    assert fr.select(p, st, e.loaded, 64, 0) == (1, 0.75, "v1")
+    assert fr.select(p, st, e.loaded, 64, 0) is None
+    e.factory.assert_not_called()
