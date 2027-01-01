@@ -226,10 +226,11 @@ def _big_tier_corr(cfg: Dict[str, Any], gk: str, nb: float, C: float,
                    e16: float, e32: float, e64: float, alpha: float = 1.0) -> float:
     """Residual per-row efficiency of the 128/256 adaptive tiers relative to a 64-row tile.
 
-    A t-row tile runs t/64 times the mainloop work of a 64-row tile, so its wave time is
-    work-proportional.  The adaptive curve's own big-tier points pin the leftover efficiency
-    ratio: floor-corrected measurement divided by work-scaled prediction under the timeline's
-    own f_wave.  Points whose big tiles carry <50% of the work are dropped (floor-dominated).
+    A t-row tile does t/64 times the work of a 64-row tile. A mixed probe
+    measures the whole stage. Subtract the stage floor and the 16/32/64-row
+    waves before estimating the residual cost per large tile. Both terms
+    use the wave correction for the full probe. Prefer probes with at least
+    half their work in large tiles. Keep lower shares as a fallback.
     """
     if e64 <= 0.0:
         return 1.0
@@ -246,8 +247,10 @@ def _big_tier_corr(cfg: Dict[str, Any], gk: str, nb: float, C: float,
         if big <= 0.0:
             continue
         work = 0.25 * nt[0] + 0.5 * nt[1] + nt[2] + big
-        pred = big * e64 * (nb / C) * _anchor_fw(tiles, nb, C, alpha)
-        meas = float(p[gk]) - floor
+        fw = _anchor_fw(tiles, nb, C, alpha)
+        small = (nt[0] * e16 + nt[1] * e32 + nt[2] * e64) * (nb / C)
+        pred = big * e64 * (nb / C) * fw
+        meas = float(p[gk]) - floor - small * fw
         if pred > 1e-9 and meas > 0.0:
             ratios.append((big / work, meas / pred))
     if not ratios:
