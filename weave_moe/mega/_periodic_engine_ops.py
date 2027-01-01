@@ -115,10 +115,9 @@ def synthetic(self, loaded, global_tokens: int, E: int, K: int, W: int,
         hwm = getattr(loaded, "hwmodel", None)
         # For physical hwmodel whose compiled default is NOT itself shape-adaptive
         # (e.g. Hopper's fixed-BM h_split, unlike Blackwell hostbm or CDNA3 Tiered5),
-        # cold sparse decode (0 < S*K < E) evaluates the exact S*K-conserving sparse
-        # uniform-expectation vector with hypergeometric u_in instead of falling back
-        # to a bloated fixed-BM default.
-        if (per_expert == 0 and total_rows > 0 and hwm is not None
+        # conserve all S*K assignments and count distinct owners separately.
+        # Floor division loses the remainder even when each expert has a row.
+        if (total_rows > 0 and hwm is not None
                 and not module._hwmodel_has_adaptive_default(loaded)):
             hist, r_in, u_in = module._sparse_uniform_vec(int(global_tokens), E, K, W)
         else:
