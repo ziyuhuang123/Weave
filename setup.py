@@ -30,6 +30,7 @@ def _env_flag(*names: str) -> bool:
 
 # Either spelling counts: an explicit WEAVE_SKIP_CUDA_BUILD=0 must not mask a
 # DG_SKIP_CUDA_BUILD=1 that the caller also set.
+WEAVE_BUILD_CUDA_PICKER = _env_flag("WEAVE_BUILD_CUDA_PICKER")
 WEAVE_SKIP_CUDA_BUILD = _env_flag("WEAVE_SKIP_CUDA_BUILD", "DG_SKIP_CUDA_BUILD")
 WEAVE_TARGET = (os.getenv("WEAVE_TARGET", "auto").strip().lower() or "auto")
 WEAVE_USE_LOCAL_VERSION = os.getenv("WEAVE_USE_LOCAL_VERSION", "0").strip().lower() in ("1", "true", "yes")
@@ -238,18 +239,35 @@ def get_ext_modules():
             "-Wl,-Bsymbolic",
             f"-Wl,--version-script={os.path.join(current_dir, 'csrc', 'nv', 'weave_moe.map')}",
         ]
+    sources = [
+        "csrc/nv/python_api.cpp",
+        "csrc/nv/apis/sm100_fp8_fp4_mega_moe.cpp",
+    ]
+    compile_args = cxx_flags
+    if WEAVE_BUILD_CUDA_PICKER:
+        routing_pick = os.path.join(current_dir, "csrc", "nv", "routing_pick.cu")
+        if not os.path.isfile(routing_pick):
+            raise RuntimeError(
+                "weave-moe: WEAVE_BUILD_CUDA_PICKER=1 but csrc/nv/routing_pick.cu "
+                "is missing; refusing to build _C without the requested kernel."
+            )
+        sources.append("csrc/nv/routing_pick.cu")
+        compile_args = {
+            "cxx": [*cxx_flags, "-DWEAVE_CUDA_ROUTING_PICKER=1"],
+            "nvcc": [
+                "-std=c++17", "-O3", "--fmad=false", "--expt-relaxed-constexpr",
+                "-Xcompiler=-ffp-contract=off",
+            ],
+        }
     return [
         CUDAExtension(
             name="weave_moe._C",
-            sources=[
-                "csrc/nv/python_api.cpp",
-                "csrc/nv/apis/sm100_fp8_fp4_mega_moe.cpp",
-            ],
+            sources=sources,
             depends=_extension_depends(),
             include_dirs=build_include_dirs,
             libraries=["cudart", "nvrtc"],
             library_dirs=[f"{CUDA_HOME}/lib64"],
-            extra_compile_args=cxx_flags,
+            extra_compile_args=compile_args,
             extra_link_args=link_flags,
         )
     ]
@@ -342,8 +360,23 @@ def _select_preferred_cxx() -> str:
     return ""
 
 
-class CustomBuildExt(build_ext):
+def _build_ext_base():
+    # Only the opt-in binary build has a CUDA translation unit. Keep sdist,
+    # metadata, CPU checks and ROCm independent of the CUDA build machinery.
+    if WEAVE_BUILD_CUDA_PICKER and _is_binary_build_cmd() and _should_build_cuda_ext():
+        from torch.utils.cpp_extension import BuildExtension
+        return BuildExtension.with_options(use_ninja=False)
+    return build_ext
+
+
+class CustomBuildExt(_build_ext_base()):
     def build_extensions(self):
+        # Distutils ignores changes to compiler flags and source membership.
+        # Invalidate both the final binary and cached host objects on transitions.
+        stamp = Path(self.build_temp) / "weave_cuda_picker.enabled"
+        if self.extensions and stamp.is_file() != WEAVE_BUILD_CUDA_PICKER:
+            self.force = self.compiler.force = True
+
         preferred_cxx = _select_preferred_cxx()
         if preferred_cxx:
             cc = str(Path(preferred_cxx).with_name(Path(preferred_cxx).name.replace("g++", "gcc")))
@@ -364,6 +397,12 @@ class CustomBuildExt(build_ext):
             if isinstance(cur_c, list) and cur_c:
                 self.compiler.set_executable("compiler", [cc, *cur_c[1:]])
         super().build_extensions()
+        if self.extensions:
+            if WEAVE_BUILD_CUDA_PICKER:
+                stamp.parent.mkdir(parents=True, exist_ok=True)
+                stamp.write_text("1", encoding="ascii")
+            elif stamp.is_file():
+                stamp.unlink()
 
 
 class CustomBuildPy(build_py):

@@ -17,6 +17,9 @@
 #include "apis/locality_domain.hpp"
 #include "apis/weave_knobs.hpp"
 #include "apis/routing_features.hpp"
+#ifdef WEAVE_CUDA_ROUTING_PICKER
+#include "apis/routing_pick.hpp"
+#endif
 #include "apis/mega_moe.hpp"
 #include "apis/sm90_mega.hpp"
 #include "apis/mega_mhc.hpp"
@@ -48,6 +51,9 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     deep_gemm::locality_domain::register_apis(m);
     deep_gemm::weave_api::register_apis(m);
     deep_gemm::routing_features::register_apis(m);
+#ifdef WEAVE_CUDA_ROUTING_PICKER
+    deep_gemm::routing_features::register_cuda_picker(m);
+#endif
     deep_gemm::mega::register_apis(m);
     deep_gemm::mega::register_sm90_apis(m);
     deep_gemm::mega_mhc::register_apis(m);
