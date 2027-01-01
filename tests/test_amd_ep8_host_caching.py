@@ -441,6 +441,35 @@ def test_fast_prepare_state_hits_and_invalidates_safely(ep8, monkeypatch, tmp_pa
     assert rt._fast_prepare_state is None
 
 
+@pytest.mark.parametrize("index", range(4))
+def test_managed_inference_does_not_hide_regular_weight_updates(
+        ep8, monkeypatch, tmp_path, index):
+    rt, y, l1, l2, _ = _fast_runtime(ep8, monkeypatch, tmp_path)
+    rt.trust_weight_generation = True
+    sel = _FastSelection(config=_Config("default"))
+    tensors = (*l1, *l2)
+    managed = tensors[(index + 1) % 4]
+    managed.is_inference = lambda: True
+    del managed._version  # No version counter on inference tensors.
+    rt.prepare(y, l1, l2, sel)
+    initial = rt._fast_prepare_state
+    assert initial is not None
+    rt.prepare(y, l1, l2, sel)
+    assert rt._fast_prepare_state is initial
+    assert rt.bench.alloc_calls == 1
+    tensors[index]._version += 1
+    rt.prepare(y, l1, l2, sel)
+    assert rt.bench.alloc_calls == 2
+    assert rt._fast_prepare_state is not initial
+    assert rt.bench.zero_calls == 3
+
+    rt.trust_weight_generation = False
+    monkeypatch.setattr(rt, "_content_fingerprint", lambda t: "unmanaged")
+    rt.prepare(y, l1, l2, sel)
+    assert rt._fast_prepare_state is None
+    assert rt.bench.alloc_calls == 3
+
+
 def test_prebuilt_detour_restores_live_context_and_kernarg(ep8, monkeypatch, tmp_path):
     rt, y, l1, l2, artifact = _fast_runtime(ep8, monkeypatch, tmp_path)
     alloc = rt.bench.allocate_ep8_general
