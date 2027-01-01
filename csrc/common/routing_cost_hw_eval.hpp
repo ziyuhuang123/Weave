@@ -15,6 +15,16 @@ static constexpr int32_t kHwFlagAdaptive = 1 << 0, kHwFlagSplit = 1 << 1;
 static constexpr int32_t kHwFlagHostBm = 1 << 2, kHwFlagPerExpert = 1 << 3;
 static constexpr int32_t kHwFlagAdditiveReload = 1 << 4, kHwFlagUnifiedTile = 1 << 5;
 static constexpr int32_t kHwFlagSymEpiOverlap = 1 << 6, kHwFlagHostBmCold = 1 << 7;
+// Python rounds both LUT coordinates to nearest, ties to even. nearbyint on
+// the host follows the caller's FP mode. Clamp before converting to int.
+WEAVE_COST_HD static inline int hw_lut_coord(double value, int low, int high) {
+    if (value <= low) return low;
+    if (value >= high) return high;
+    const int n = static_cast<int>(value);
+    const double fraction = value - static_cast<double>(n);
+    return n + static_cast<int>(fraction > 0.5 || (fraction == 0.5 && (n & 1)));
+}
+
 // Shape-adaptive BLOCK_M choice, in exact host-evaluation order.
 WEAVE_COST_HD static inline int hw_host_block_m(double mean_rows, int epr) {
     const double exp = mean_rows;
@@ -150,9 +160,7 @@ WEAVE_COST_HD static inline WeaveCostTerms weave_eval_hw_row_terms(
     if (adaptive) {
         const double tiles = static_cast<double>(row[tile_col]);
         const double pad = static_cast<double>(row[pad_col]);
-        bm_eff = tiles > 0.0 ? static_cast<int>(std::nearbyint(pad / tiles)) : bm1_val;
-        if (bm_eff < kHwAdLutLo) bm_eff = kHwAdLutLo;
-        if (bm_eff > kHwAdLutHi) bm_eff = kHwAdLutHi;
+        bm_eff = hw_lut_coord(tiles > 0.0 ? pad / tiles : bm1_val, kHwAdLutLo, kHwAdLutHi);
         K = tiles;
         slot = bm_eff - kHwAdLutLo;
     } else if (hostbm) {
@@ -168,9 +176,7 @@ WEAVE_COST_HD static inline WeaveCostTerms weave_eval_hw_row_terms(
     }
     const double* lut_ptr = adtab + static_cast<size_t>(ad_off)
                             + static_cast<size_t>(slot) * kHwTileLutLen;
-    int m_eff = K > 0.0 ? static_cast<int>(std::nearbyint(d_rows / K)) : 1;
-    if (m_eff < 1) m_eff = 1;
-    if (m_eff > kHwTileLutLen) m_eff = kHwTileLutLen;
+    const int m_eff = K > 0.0 ? hw_lut_coord(d_rows / K, 1, kHwTileLutLen) : 1;
     const double tt = lut_ptr[m_eff - 1];
     const int64_t J = split
         ? row[c1] * n1 + row[c2] * n2
